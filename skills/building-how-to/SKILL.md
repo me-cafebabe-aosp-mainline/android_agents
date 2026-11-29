@@ -1,0 +1,191 @@
+---
+name: building-how-to
+description: How to build in AOSP source tree. Use when building components using AOSP build system in AOSP source tree. (TODO)
+---
+
+# Building how-to
+
+This skill describes how to build in AOSP source tree.
+
+Note: Not all distributions follows the common steps, some of them might invent their own alternative, with description on their wiki or README in their manifest repository.
+
+## Typical steps to prepare for building
+
+1. Setup the build environment:
+
+```bash
+source build/envsetup.sh
+```
+
+More commands are available only after doing that, including build system commands, and commands from host build output.
+
+At the meantime, the script automatically globs `vendorsetup.sh` scripts from `device` `vendor` `product` directories and invokes them.
+
+2. Select the product, build flavor, and release.
+
+More environment variables are available only after doing that.
+
+AOSP uses `lunch` command for this.
+
+This is output of `lunch --help` command from Android 17:
+
+```
+The lunch command selects the configuration to use for subsequent
+Android builds.
+
+Usage: lunch TARGET_PRODUCT [TARGET_RELEASE [TARGET_BUILD_VARIANT]]
+
+  Choose the product, release and variant to use. If not
+  supplied, TARGET_RELEASE will be 'trunk_staging' and
+  TARGET_BUILD_VARIANT will be 'eng'
+
+
+Usage: lunch TARGET_PRODUCT-TARGET_RELEASE-TARGET_BUILD_VARIANT
+
+  Chose the product, release and variant to use. This
+  legacy format is maintained for compatibility.
+
+
+Note that the previous interactive menu and list of hard-coded
+list of curated targets has been removed. If you would like the
+list of products, release configs for a particular product, or
+variants, run the following as individual commands:
+list_products, list_releases, or list_variants
+respectively.
+```
+
+`TARGET_PRODUCT` usually looks like this:
+- `aosp_<device codename>`
+- `lineage_<device codename>`
+
+Usually the device trees defines the products.
+Product does not exactly equal to device; Multiple products may belong to one same device.
+
+`TARGET_BUILD_VARIANT` could be one of:
+- `user`: Optimized for performance and security, for end users. Bad for device bringup, for example, SELinux could not be turned into Permissive mode.
+- `userdebug`: `user` but keeps the ability to debug. LineageOS's official release builds picks this rather than `user`. In practice, this is enough for device bringup. Prefer using that for device bringup.
+- `eng`: For engineering.
+
+Products are defined by `PRODUCT_MAKEFILES` in `AndroidProducts.mk` files from many places.
+`lunch` takes `TARGET_PRODUCT [TARGET_RELEASE [TARGET_BUILD_VARIANT]]` or the one-argument form `product-release-variant`.
+`COMMON_LUNCH_CHOICES` is leftover menu data in the form `product-variant`.
+
+`TARGET_RELEASE` is set to a release configuration. A section below explains it.
+
+Many distributions have their own alternative to `lunch` command,
+which is usually a bash function defined on their `vendor/<distribution>/**/envsetup.sh`.
+
+LineageOS's `breakfast` command wraps `lunch` command.
+It's simpler to use, because it only expects the user to supply the device codename.
+It automatically picks the current release for `TARGET_RELEASE`, which is the one that LineageOS focuses on.
+LineageOS adds `roomservice.py`; `lunch` runs it to automatically sync the wanted device repositories. See `repositories-management` skill.
+
+## More information about TARGET_RELEASE
+
+This was introduced in Android 14.
+
+To list the available release configs, run `ls build/release/release_configs/|cut -d '.' -f 1`.
+
+There are usually these release configs: `[a-z]p[0-9]a` (example: `cp2a`) and `trunk_staging`.
+
+The former one corresponds to each Android QPR versions, used for releases;
+the latter one is only used for AOSP development.
+
+Distributions commonly uses only the latest one from the former one
+(the last one when ordered alphabetically), they barely take care of any other configurations.
+
+While AOSP holds the release configurations in `build/release`,
+distributions have their own additions in `vendor/<distribution>/release`.
+
+## About build variables
+
+Build variables are mostly Makefile variables, from the Makefile build system itself and the product Makefile chain.
+
+For the accurate loading sequence of Makefile variables, please inspect the Makefile build system in `build/make/core` carefully.
+
+Environment variables, soong config variables, and release config variables, are also available in the same domain.
+
+Soong config variables are passed to build variable `SOONG_CONFIG_<namespace>_<variable>`.
+
+Use this command to get the final value of a build variable: `get_build_var <variable>`.
+
+Some special devices might require custom environment variables to be set before build.
+
+## More build system commands
+
+See `hmm` command output for details.
+
+The major types of these commands:
+- Select build configuration
+- Enter frequently used directories quickly
+- Build specified module(s)
+- Flashing the device
+- Grep on certain types of local files
+- List and locate available modules
+- (LineageOS addition) Gerrit Code Review operations
+- (LineageOS addition) Add git remotes
+
+## The build output
+
+- Root of all outputs: `out`
+- Host output: `out/host`
+- Device output: `out/target/product/<device>`
+- Device intermediates: `<device output>/obj`
+- (LineageOS addition) Inline kernel building intermediates: `<device intermediates>/{DTB_OBJ,DTBO_OBJ,KERNEL_OBJ}`
+
+To clean rebuild for a device, usually just deleting the device output directory is good to go.
+
+Dirty rebuilding a device also works, which means the device output directory is kept.
+
+The build system can always make the build output match with latest changes
+(only except for a small number of modules where custom build rules is used).
+
+In LineageOS, the command `cout` is used to enter the device output directory directly.
+
+## Build partition images
+
+Frequently used PHONY targets for partition images:
+- `bootimage`
+- `initbootimage`
+- `vendorbootimage`
+- `recoveryimage`
+- `odm_dlkmimage`
+- `system_dlkmimage`
+- `vendor_dlkmimage`
+- `odmimage`
+- `systemimage`
+- `systemextimage`
+- `productimage`
+- `vendorimage`
+
+For more of such PHONY targets, check out `build/make/core/{Makefile,main.mk}`.
+
+Build the wanted partition images by running `m` with the corresponding PHONY targets as arguments.
+
+## Build OTA package
+
+AOSP have the PHONY target `otapackage` and its variants.
+
+Distributions usually define their own PHONY target for OTA package,
+in `vendor/<distribution>/build/tasks/*.mk`.
+It usually just depend on AOSP `otapackage` with their own extra steps.
+
+LineageOS's custom PHONY target for OTA package is called `bacon`.
+
+LineageOS have a command called `brunch <device>` that does `breakfast <device>` and `mka bacon` together.
+
+## Build for fastboot to flash all partitions
+
+Running `m` with no arguments builds all the partition images.
+
+After building, run `fastboot flashall` to flash all the partition images.
+
+Alternatively, if you want the ZIP package of these instead,
+run `m updatepackage` to build it, and flash using `fastboot update <package>`.
+
+All devices requires specifying `board-info.txt` that contains at least `require board=<board>`
+for this feature to work. Can specify one explicitly via `TARGET_BOARD_INFO_FILE`.
+
+Fastboot knows what partitions to flash and how, by fastboot info file, which is like a script. 
+The build system could automatically generate it,
+however some special devices might need their own one, specified by `TARGET_BOARD_FASTBOOT_INFO_FILE`.
