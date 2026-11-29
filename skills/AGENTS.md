@@ -1,0 +1,12 @@
+# AGENTS.md - //agents/skills
+
+## Design principles
+
+- Prefer telling the persistent concepts and the overall picture rather than actual steps, because AOSP behavior changes often.
+
+## Rules of maintaining agent skills in this directory
+
+- Follow common best practices for the `description` field in the skill header. There is no need to see how the existing skills do it.
+- Follow the `git-commit-style` skill.
+- Keep it readable and maintainable for human developers.
+- Keep each skill reasonably small and tidy.

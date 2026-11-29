@@ -1,0 +1,163 @@
+---
+name: kernel-general
+description: >-
+  Android kernel orientation: pre-GKI vs GKI 1.0/2.0 and related subsystem
+  shifts (ION/DMA-BUF, SDCardFS/FUSE, FBE), common AOSP paths for trees,
+  DTs, modules, and defconfigs, OEM kernel tarball intake, keeping
+  deprecated kernels on ACK/SLTS, rebasing device deltas onto ACK/SoC bases
+  (including GKI image vs vendor modules), and inline builds via CodeLinaro,
+  LineageOS, and Kleaf. Use when classifying or locating an Android kernel
+  tree, importing an OEM kernel release tarball, rebasing or updating a
+  device/family kernel, maintaining an old major, or wiring inline/Kleaf
+  kernel builds.
+---
+
+# Kernel general
+
+For device kernel bringup and choosing a base kernel, see `device-bringup-overview`.
+
+## Kernel categories
+
+- Early 3.x: one branch covers multiple Android versions
+- 4.14 and earlier: pre-GKI kernels
+- 4.19: early GKI development kernel; still mostly used the legacy way
+- 5.4: GKI 1.0. In practice still not generic enough, and does not yet behave like a real GKI kernel
+- 5.10 onwards: GKI 2.0
+- 4.14 onwards: ION v1 → ION v2
+- 5.4 onwards: ION → DMA-BUF
+- 5.4 onwards: SDCardFS deprecation
+- `android12-5.4` onwards: FUSE passthrough
+- 4.14 onwards: FBE v2 + Metadata encryption mechanisms for userdata
+
+## Common styles for kernel trees
+
+Kernel tree paths in an AOSP tree:
+- SoC base kernel from the SoC vendor: `kernel/msm-4.19`
+- Device-specific kernel: `kernel/<oem>/<device>`
+- Device-family kernel: `kernel/<oem>/<platform>`
+- Community-maintained mainline kernel per SoC family: `kernel/mainline/<SoC>-mainline` (matches the org name)
+
+Linux device trees:
+- Usual device-specific DTs: `arch/arm64/boot/dts/<SoC>/<device>`
+- SoC-vendor proprietary DTs: `arch/arm64/boot/dts/vendor` → `vendor/<SoC vendor>/proprietary/devicetrees` in the Android BSP tree
+
+Driver modules:
+- In-tree modules (may be symlinks): `drivers/staging/prima`, `techpack/audio`
+- Out-of-tree modules: e.g. `vendor/qcom/opensource/audio-kernel` in the AOSP tree
+
+Kernel configurations:
+- SoC defconfig: `arch/arm64/configs/(vendor)?/<SoC>_defconfig`
+- LineageOS device-specific defconfig (rarely used today): `arch/arm64/configs/lineageos_<device>_defconfig`
+- Device-specific config fragments: `<device family>.config` and `<device>.config` in-tree, in subdirs, or out-of-tree
+
+## Keeping deprecated kernels alive
+
+In addition to "Minimal kernel requirements" in `device-bringup-overview`:
+
+- Bring CVE fixes from a supported ACK branch.
+- Take SLTS updates from organizations such as CIP and OpenELA.
+
+## OEM kernel tarballs
+
+OEM (or ODM) "kernel source" drops are often a tarball, not a git history.
+Treat them as **source intake**, then move to a known public base — do not live on the tarball long term.
+For the prove-then-rebase loop, see "OSS kernel bringup flow" in `device-bringup-overview`.
+For commit provenance when importing, see `general`.
+
+Conceptual flow:
+
+1. **Prove the drop** — unpack, build with the OEM's stated defconfig/fragments, and boot that artifact on a working OS before cleanup or rebase. A tarball that does not rebuild is evidence, not a base.
+2. **Snapshot in git with provenance** — import as a vendor-drop commit (or tag): download URL or portal name, build/firmware id, date, and path inside the archive. The tarball is a snapshot; do not invent fake history for it.
+3. **Identify the real base** — kernel version, ACK-like markers, SoC defconfig/techpack layout, and DT style point at an ACK + SoC generation. Use that to pick a public 1+2 base (see rebasing below), not to stay on the dump.
+4. **Separate the device delta** — board/device DTs, defconfig fragments, and unique drivers/modules for the *shipping* device. While curating, drop EVT/DVT leftovers, random upstream cherry-picks, and OEM-framework-only optimizations; that delta is what you carry forward.
+5. **Rebase or re-apply onto a public base** — replay the delta onto ACK/SoC (or a clean community tree). Prefer that over growing commits on top of the raw import forever.
+6. **Stop depending on the tarball** — once the public-base tree builds and boots, the OEM drop is reference material, not the day-to-day tree.
+
+### What tarballs often get wrong
+
+- Incomplete trees: out-of-tree modules only as `vendor` prebuilts, or headers without matching sources
+- No useful history: ACK/SoC/OEM changes flattened into one tree
+- Not bit-identical to the shipped boot image, even when the drop looks "complete"
+- Proprietary DT under `dts/vendor` (or equivalent) with little upstream-style DT alongside it
+- Build glue aimed at the OEM's internal Android version, not yours
+- Random cherry-picks from upstreams, often without clear reason or commit metadata
+- Leftover code for early engineering device variants (EVT/DVT and similar) that never shipped
+- Optimizations written only for the OEM's own Android framework
+
+### Licensing and redistribution
+
+Kernel code is usually under GPL-family terms, but the archive can still mix non-redistributable bits or incomplete corresponding source.
+Record where the drop came from, do not redistribute what you cannot justify, and prefer moving unique device work onto a clearly redistributable public base.
+
+## Rebasing a kernel tree
+
+In addition to "OSS kernel bringup flow" in `device-bringup-overview`.
+
+Prefer rebasing device (or family) commits onto a newer base over merging the new base in.
+Do not merge a higher major kernel version onto a lower major "stable" branch — retarget the branch to the new major instead.
+
+### Typical base stack
+
+Most Android device kernels are layered roughly like this (bottom → top):
+
+1. ACK (`androidXX-Y.Z` and related tags)
+2. SoC vendor / CodeLinaro (or equivalent) deltas on that ACK
+3. OEM/ODM productization
+4. Device- or family-specific community commits
+
+A "rebase" in this series usually means: take layer 4 (and only the still-useful parts of layer 3) and replay it onto a newer layer 1+2.
+Choosing that newer 1+2 is the same judgment as picking a base in the OSS kernel bringup flow: Android platform fit, tree quality, and driver similarity.
+
+### When rebasing is the right move
+
+- The current major can no longer meet the target Android version (FCM, BPF, and related requirements).
+- A cleaner or better-maintained SoC/ACK base exists for the same generation (or a deliberate move to a newer generation).
+- Tracking security and bugfix on the *same* major (ACK tags, SoC updates, CIP/OpenELA where applicable) without changing the story of the tree.
+- After bringup has proven which commits are load-bearing, and temporary hacks should be dropped or rewritten on the new base.
+
+### What to carry, rewrite, or drop
+
+Carry when it still applies:
+- Device and board DTs, early bringup (clk, regulator, machine), and required drivers
+- Device/family defconfig fragments and known-good config deltas
+- Out-of-tree modules that the hardware still needs (paths often move; the *capability* is what you carry)
+
+Rewrite on the new base when APIs or subsystems moved (common across majors: ION ↔ DMA-BUF, SDCardFS → FUSE, techpack/layout churn, GKI module boundaries).
+
+Drop rather than fight:
+- Drivers and configs for hardware this device does not have
+- Leftover EVT/DVT (or other engineering-variant) code that came along with an OEM tarball
+- Opaque upstream cherry-picks and OEM-framework-only optimizations that AOSP does not need
+- OEM kernel hacks that only existed to paper over a bad userspace
+- Stale build glue that the new tree or inline/Kleaf setup replaces
+
+### Conflict mindset
+
+- Shared core or SoC files: favor the new base unless you can explain a device-specific fix.
+- Device DT, local config fragments, and unique drivers: favor your side, then re-check against new bindings and configs.
+- Do not resolve by blanket `-X ours` / `-X theirs`. A rebase that "completes" with the wrong side kept is worse than a conflict left open.
+
+Large histories full of noise are often clearer to *re-apply as a curated patch series* on the new base than to `git rebase` every commit blindly. Preserve useful commit metadata when you can (see `general` on importing from other repositories); the goal is a readable device delta on a known base, not a perfect replay of every dead end.
+
+### After the rebase
+
+- Rebuild and boot a minimal Android OS (e.g. recovery) before chasing full-system feature work.
+- Expect defconfig, module lists, DT bindings, and out-of-tree paths to need a pass even when the git rebase was "clean".
+- Do not mix a major-base rebase with unrelated bringup or cleanup in the same testing cycle — one variable at a time.
+
+### GKI-shaped trees
+
+On GKI 2.0-style setups, the generic kernel image and the vendor/device modules may move on different cadences.
+Updating vendor modules for a new GKI ABI is not the same problem as rebasing a classic monolithic device kernel onto a new ACK/SoC tag — keep those updates separate and test the ABI surface explicitly.
+
+## Inline kernel building support
+
+This is a CodeLinaro and LineageOS add-on.
+
+Pure AOSP does not support building kernels inline; it only accepts kernels built with its dedicated kernel build system.
+
+CodeLinaro keeps most of the inline kernel build rules in `AndroidKernel.mk` at the root of its kernel trees.
+
+For LineageOS-based distributions, see `vendor/<distribution>/{build,config}/` for the inline kernel build rules.
+
+The latest LineageOS has added support for building GKI 2.0 kernel trees using the Kleaf kernel build system during build bootstrap.
