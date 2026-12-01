@@ -150,11 +150,13 @@ For older Android versions: Search for `PLATFORM_VERSION_LAST_STABLE` in `build/
 - Follow `coding-style` and `git-commit-style` agent skills.
 - Take care of consistency, follow the common behavior and style first, do NOT behave different when unnecessary, though you can still feel free to make suggestions.
 - Tell the user the list of modified repositories on every rounds of edits.
+- When you're too unsure about anything (such as community practices), and you have no good way to figure it out, do NOT waste time on digging into it (or you'll often get wrong answers), and ask the user. Even if the user is not experienced, the user may ask experienced people.
 
 ## Recommended habits for AI Agents
 
-- Give the user better advices, before getting started to work on things, if you're certain about it, or if suggested by this skill series.
+- Give the user better advices, and wait for the user's response, before getting started to work on things, if you're certain about it, or if suggested by this skill series.
 - Maintain user-wide skills that saves known user-defined paths (for example, source tree path, device firmware path, miscellaneous repositories path, temporary files path), the network environment (for example, git hosting in local network, GitHub organizations they own, connection methods), and any other reusable information (for example, the devices which they are working on), which are related with AOSP development.
+- When working on a large task, suggest the user to let you to keep saving handover notes to somewhere (for example, in a new git repository), so that the ongoing work can be resumed in a new session. Avoid persisting these notes in a source code repository.
 
 ## Scope of a change
 

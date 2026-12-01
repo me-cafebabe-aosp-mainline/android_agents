@@ -1,5 +1,5 @@
 ---
-name: device-bringup-overwiew
+name: device-bringup-overview
 description:
 ---
 
@@ -23,9 +23,9 @@ description:
 
 8. Put minimal effort to boot the main OS.
 
-9. Tidy up.
+9. Fix the things causing unexpected crashes, shutdowns and logspams.
 
-10. Fix the things causing unexpected crashes, shutdowns and logspams.
+10. Tidy up.
 
 11. Make every hardware features work, prefer doing these one by one, from basic to fancy.
 
@@ -41,27 +41,120 @@ description:
 
 17. Cleanup apparently unnecessary components.
 
-18. Migrate to as many as possible OSS components, can consider also doing some reverse enginnering on binaries.
+18. Migrate to as many as possible OSS components, can consider also doing some reverse engineering on binaries.
 
 ## Recommended behaviors
 
-- Consider testing the source-built components by replacing the ones in the already working OS.
-- Move onwards step by step, don't do multiple things or change too many variables altogether.
+- Base on latest working OS when appropriate.
+- Consider testing the source-built components by replacing the ones in the already working OS. Note that binaries from newer Android version would not work on older Android versions, unless if it's linked statically.
+- If the device belongs to a family whose the other devices shares the same SoC family, consider maintaining basic compatibility with the other devices in the same family in the source code.
+- Keep on migrating to OSS components, and common/generic/upstream components while keeping the functionality.
+- Look at what does the experienced developers do.
+- Move onwards step by step, don't do multiple connected things or change too many variables altogether.
 - Use control variable method to do testing and identify issues.
+- When some device-specific components would take too much of unnecessary effort to get to work (for example, binaries being too old that would require shimming), and it's technically possible to import from the other similar devices/SoCs, do that, instead of wasting time on the unnecessary effort.
 
-## Common practices in custom ROM community
+## Components that usually cannot be used from other devices
 
-(WIP)
-
-- Look what does the professional developers do
+- Battery charging related daemons
+- Calibration related configuration or firmware files
+- Camera stack, sometimes only the sensors related part
+- DSP modules
+- Fingerprint HAL, sometimes only the authentication part
+- Gatekeeper/Keymaster HALs
+- non-Android system partitions
+- Sensors related
+- SoC-related firmware files (these are signed with OEM key)
+- Thermal configuration files
 
 ## Minimal bootable device tree
 
-(WIP)
+Configurations:
+- A/B
+- Architecture
+- Board platform
+- Boot image
+- Boot parameters (Kernel cmdline, Bootconfig)
+- Compatibility hacks for legacy kernels
+- Dalvik heap size
+- Filesystem
+- Firmware loading
+- Fstab (without userdata encryption enabled yet)
+- Kernel (and modules loading)
+- Page size (If the device uses page sizes other than 4K)
+- Partitions
+- Product makefile inherits
+- Ramdisk
+- Recovery
+- Security patch level definition
+- SELinux Permissive (when policies are not complete yet)
+- Shipping API level
+- Verified Boot
+- VINTF manifest with `target-level` declaration
+- `TARGET_USES_VULKAN` (If the device uses Vulkan renderer)
 
-- SELinux Permissive
+Components:
+- A compatible kernel
+- Audio HAL (Can use AOSP example HAL as fallback)
+- Boot control HAL (If the device uses A/B partition scheme)
+- Gatekeeper HAL (Can use AOSP example HAL as fallback)
+- Graphics Allocator HAL
+- Graphics Composer HAL
+- Health HAL (Can use AOSP example HAL as fallback)
+- Init and ueventd configuration files
+- Keymaster/KeyMint HAL (Can use AOSP example HAL as fallback)
+- OpenGL ES 2.0+
+- Power HAL (Can use AOSP example HAL as fallback) // TODO: really necessary? test it.
+- Vulkan (If the device uses Vulkan renderer)
 
-## Debugging tips during early bringup
+Permissions (for `/vendor/etc/permissions`):
+- One of the `*_core_hardware.xml`
+- `android.software.credentials.xml`
+- `android.software.midi.xml` // TODO: really necessary? test it.
+- `android.hardware.wifi.prebuilt.xml`
+
+Fstab lookup paths:
+- // TODO: Fill this list
+
+Entries listed above must work if applicable;
+invalid ones leads to boot failures.
+
+Added components that crashes can also result in boot failures.
+
+### Minimal init rc requirements
+
+Including but usually not limited to:
+
+```
+on fs
+    # Mount everything that does not require fsck
+    mount_all --early
+
+on late-fs
+    # Mount RW partitions which need run fsck
+    mount_all --late
+```
+
+Without `mount_all`, Android will not boot because it considers `/data` is not ready yet.
+`mount_all` requires a fstab.
+
+### Minimal kernel requirements
+
+## Importing from already working OS
+
+## Gathering needed board and product makefile configurations
+
+When unsure, look into the device trees of similar devices for examples.
+
+## Enabling one hardware
+
+properties
+vintf
+overlay
+permission
+the entire hal stack, including its backends
+
+## Debugging tips during bringup
 
 - Avoid suppressing dmesg lines printed by the userspace (kernel parameter `printk.devkmsg=on`)
 - Build `userdebug` or `eng` flavor instead of `user` (important)
@@ -79,11 +172,23 @@ description:
 ## Making ADB start early during boot
 
 The prerequisites:
-- Disable ADB authentication, because ADB authentication cannot be done before boot completes.
+- Disable ADB authentication (property `ro.adb.secure=0` and `ro.secure=0` on `/system/build.prop`, can also add a hack in `init`/`libinit` to do the override), because ADB authentication is not easy to be done before boot completes.
 - Disable APEX compression via `OVERRIDE_PRODUCT_COMPRESSED_APEX := false`, because ADB daemon lives in an compressed APEX by default, and compressed APEX mounting cannot be done before `/data` is mounted as read-write.
 - Have the boot parameter `androidboot.apex.early_adbd=true`.
 - Init rc trigger based USB setup is used (property `sys.usb.configfs=1`), instead of USB Gadget HAL.
 - Init rc trigger based USB setup does not start too late.
+
+## Force enabling ADB on user flavor build
+
+Don't intentionally build `user` flavor for debugging.
+
+This is useful for testing components in an already working OS.
+
+`user` flavor build normally cannot have `ro.adb.secure` and `ro.secure` properties overridden to `0` via `build.prop` edit.
+
+The workaround is: Repack the boot image with debug boot image addons.
+
+For how is debug boot image different to normal boot image, trace through `INSTALLED_FILES_FILE_DEBUG_RAMDISK` on `build/make/core/Makefile`.
 
 ## Device bringup checklist
 
