@@ -32,7 +32,7 @@ description: Map of notable AOSP source tree paths. Use when looking for where a
 | (LineageOS addition) `hardware/lineage/generic-ims` | Generic IMS |
 | (LineageOS addition) `hardware/lineage/interfaces` | Generic HALs, middleware HALs, LineageOS-specific HALs |
 | `hardware/qcom` | AOSP forks of Qualcomm HALs, used for only Qualcomm Pixel devices |
-| (LineageOS addition) `hardware/qcom-caf` | Qualcomm HALs from CodeLinaro with adaptions |
+| (LineageOS addition) `hardware/qcom-caf` | Qualcomm HALs from CodeLinaro (formerly CodeAurora, so it's called "caf") with adaptions |
 | (LineageOS addition) `hardware/qcom-caf/common` | Common Qualcomm makefiles, maintained by the community. Previously in `vendor/<distribution>` |
 | `kernel/configs` | Kernel configurations, lifetimes |
 | (LineageOS-specific) `lineage/scripts` | Useful scripts for device bringup, maintenance |

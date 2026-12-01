@@ -81,7 +81,7 @@ especially for open-source hardware support.
 
 A lot of custom ROM projects around just uses LineageOS as base and adds their own UI/UX enhancement bits on it.
 
-CodeLinaro (formerly CodeAurora) is the site where Qualcomm publishes their open-source parts of their source tree to.
+CodeLinaro (formerly CodeAurora, "CAF" in short) is the site where Qualcomm publishes their open-source parts of their source tree to.
 
 LineageOS tries to use as many as possible components from CodeLinaro to enable Qualcomm hardware, but not for anything else.
 

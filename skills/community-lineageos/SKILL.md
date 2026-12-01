@@ -1,6 +1,6 @@
 ---
 name: community-lineageos
-description: LineageOS community practices that the wiki does not spell out. Use when LineageOS Gerrit, submitting a device port, TheMuppets vendor blobs, GitHub PRs vs Gerrit, charter, hudson, lineage_wiki, LineageOS repository naming, or AI-assisted LineageOS patches.
+description: LineageOS community practices that the wiki does not spell out. Use when LineageOS Gerrit, submitting a device port, TheMuppets vendor blobs, GitHub PRs vs Gerrit, charter, hudson, lineage_wiki, LineageOS abbreviates (los, laos, laod), LineageOS repository naming, or AI-assisted LineageOS patches.
 ---
 
 # LineageOS community
@@ -15,6 +15,16 @@ For common public information, look into LineageOS Wiki (local `lineage_wiki` cl
 - Add a device to the wiki: `pages/internal/adding_device.md` (https://wiki.lineageos.org/addingdevice-howto.html)
 - Proprietary blobs: `pages/internal/working_with_blobs.md` (https://wiki.lineageos.org/proprietary_blobs.html)
 
+## LineageOS abbreviates
+
+People calls it:
+- "los" (The most commonly used one)
+- "laos" (people with poor english thinks it's "Line Age OS")
+- "laod" ("laos" with a typo, as "s" and "d" stays close on the keyboard)
+- "lin"
+
+LineageOS officially only agrees on "lineage".
+
 ## Source code hosting
 
 The main place is https://github.com/LineageOS
@@ -22,7 +32,7 @@ The main place is https://github.com/LineageOS
 Mirror sites exist, refer to the skill `work-behind-internet-firewall`.
 
 Proprietary vendor blobs repositories are mainly hosted at https://github.com/TheMuppets
-The older branches and the ones with high DMCA takedown risk are hosted at https://gitlab.com/The-Muppets
+Some older branches and the ones with high DMCA takedown risk are hosted at https://gitlab.com/The-Muppets
 
 The naming convention of the repositories is:
 - `vendor/oem/device` -> `proprietary_vendor_oem_device`
