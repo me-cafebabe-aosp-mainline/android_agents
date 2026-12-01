@@ -64,7 +64,7 @@ Blobs compatibility, but that's relatively minor
 
 ## The flow for upgrading existing device tree to a higher Android version
 
-1. Have the device tree put in higher Android version's worktree.
+1. Have the device tree put into higher Android version's worktree.
 
 2. Build it with a debugging flavor, and resolve the build errors.
 
@@ -81,7 +81,7 @@ Blobs compatibility, but that's relatively minor
 - Initialize git when creating a new repository from scratch.
 - Keep on migrating to OSS components, and common/generic/upstream components while keeping the functionality.
 - Move onwards step by step, don't do multiple connected things or change too many variables altogether.
-- Use control variable method to do testing and identify issues.
+- Use control variable method to do testing and identify complicated issues.
 - When some device-specific components would take too much of unnecessary effort to get to work (for example, binaries being too old that would require shimming to run), and it's confirmed to be technically possible to import from the other similar devices/SoCs, do that, instead of wasting time on the unnecessary effort.
 
 ## Components that usually cannot be used from other devices
