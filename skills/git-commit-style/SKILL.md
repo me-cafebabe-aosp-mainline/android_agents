@@ -25,6 +25,7 @@ Why first, then what. Every sentence should tell the reader something the diff d
 
 - Start with the problem or constraint, not a walkthrough of the patch.
 - Keep history and consequences when they explain the change.
+- Tell the state of testing or verification if it would be useful.
 - One idea per sentence. Short paragraphs, blank line between topics.
 - Lists for parallel items.
 - Do not justify obvious choices at length.
@@ -32,7 +33,7 @@ Why first, then what. Every sentence should tell the reader something the diff d
 
 The message matches the diff: no extra claims, no missing behavior.
 
-No host paths, user names, `lunch`/`breakfast` targets, or device serials in the message.
+No host paths, user names, device serials, or other personal information in the message.
 
 ## Trailers
 

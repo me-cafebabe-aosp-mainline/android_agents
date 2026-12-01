@@ -5,6 +5,15 @@ description:
 
 # Device bringup overview
 
+## Things to know before bringing up the device on a given Android version
+
+// TODO
+
+whether if already have working android OS or not
+FCM and target level
+Kernel compatibility
+Blobs compatibility, but that's relatively minor
+
 ## Before starting to work on the device
 
 1. Backup personal data.
@@ -29,15 +38,15 @@ description:
 
 6. Include the components that are immediately helpful, such as shared configurations and SELinux policies for a SoC family.
 
-7. Put minimal effort to boot the minimal OS, which is usually the recovery image.
+7. Put minimal effort to boot the minimal Android OS, which is usually the recovery image.
 
 8. Make basic features work, such as: basic display, input devices, serial port, USB, disk partition access.
 
-9. Put minimal effort to boot the main OS.
+9. Put minimal effort to boot the main Android OS.
 
 10. Fix the things causing unexpected crashes, shutdowns and logspams.
 
-11. Tidy up.
+11. Tidy up the temporary changes and hacks, remove the things that are proven to be unnecessary.
 
 12. Make every hardware features work, prefer doing these one by one, from basic to fancy.
 
@@ -51,9 +60,7 @@ description:
 
 17. Do fine tunings, such as: display cutout, rounded corners.
 
-18. Cleanup apparently unnecessary components.
-
-19. Migrate to as many as possible OSS components, can consider also doing some reverse engineering on binaries.
+18. Migrate to as many as possible OSS components, can consider also doing some reverse engineering on binaries.
 
 ## The flow for upgrading existing device tree to a higher Android version
 
@@ -68,13 +75,14 @@ description:
 ## Recommended behaviors
 
 - Base on latest working OS when appropriate.
-- Consider testing the source-built components by replacing the ones in the already working OS. Note that binaries from newer Android version would not work on older Android versions, unless if it's linked statically.
+- Commit every changes, even for temporary hacks (with "DNM" flag in this case).
+- Consider testing the source-built components by replacing the ones in the already working Android OS. Note that binaries from newer Android version would not work on older Android versions, unless if it's linked statically.
 - If the device belongs to a family whose the other devices shares the same SoC family, consider maintaining basic compatibility with the other devices in the same family in the source code.
+- Initialize git when creating a new repository from scratch.
 - Keep on migrating to OSS components, and common/generic/upstream components while keeping the functionality.
-- Look at what does the experienced developers do.
 - Move onwards step by step, don't do multiple connected things or change too many variables altogether.
 - Use control variable method to do testing and identify issues.
-- When some device-specific components would take too much of unnecessary effort to get to work (for example, binaries being too old that would require shimming), and it's technically possible to import from the other similar devices/SoCs, do that, instead of wasting time on the unnecessary effort.
+- When some device-specific components would take too much of unnecessary effort to get to work (for example, binaries being too old that would require shimming to run), and it's confirmed to be technically possible to import from the other similar devices/SoCs, do that, instead of wasting time on the unnecessary effort.
 
 ## Components that usually cannot be used from other devices
 
@@ -118,6 +126,7 @@ Configurations:
 Components:
 - A compatible kernel
 - Audio HAL (Can use AOSP example HAL as fallback)
+- Bluetooth HAL (Can use AOSP example HAL as fallback)
 - Boot control HAL (If the device uses A/B partition scheme)
 - Gatekeeper HAL (Can use AOSP example HAL as fallback)
 - Graphics Allocator HAL
@@ -125,23 +134,38 @@ Components:
 - Health HAL (Can use AOSP example HAL as fallback)
 - Init and ueventd configuration files
 - Keymaster/KeyMint HAL (Can use AOSP example HAL as fallback)
+- Memtrack HAL (Can use AOSP example HAL as fallback) // TODO: really necessary? test it.
 - OpenGL ES 2.0+
 - Power HAL (Can use AOSP example HAL as fallback) // TODO: really necessary? test it.
 - Vulkan (If the device uses Vulkan renderer)
 
 Permissions (for `/vendor/etc/permissions`):
 - One of the `*_core_hardware.xml`
+- `android.hardware.wifi.prebuilt.xml`
 - `android.software.credentials.xml`
 - `android.software.midi.xml` // TODO: really necessary? test it.
-- `android.hardware.wifi.prebuilt.xml`
-
-Fstab lookup paths:
-- // TODO: Fill this list
 
 Entries listed above must work if applicable;
 invalid ones leads to boot failures.
 
 Added components that crashes can also result in boot failures.
+
+### Hardware component selection
+
+`androidboot.hardware` boot parameter is a selector for:
+- Fstab in ramdisk and partitions: `/fstab.<hardware>`
+- Hardware init rc: `/vendor/etc/init/hw/init.<hardware>.rc`
+- libhardware HAL module: `/vendor/lib/hw/<domain>.<hardware>.rc`
+
+`ro.hardware.<domain>` is a selector for:
+- libhardware HAL moduls: `/vendor/lib/hw/<domain>.<hardware>.rc`
+
+Check out `GetFstabPath()` and `GetRecoveryFstabPath()`
+on `system/fs/fs_mgr/libfstab/fstab.cpp`
+for more details about fstab selection.
+
+Check out `hardware/libhardware/hardware.c`
+for more details about libhardware HAL module selection.
 
 ### Minimal init rc requirements
 
@@ -162,15 +186,41 @@ Without `mount_all`, Android will not boot because it considers `/data` is not r
 
 ### Minimal kernel requirements
 
-## Using already working OS image as base for bringup
+// TODO
 
-If you have access to the working OS's root shell, run `ldd <ELF file>` for the most accurate ELF dependency chain.
+## Using already working Android OS image as base for bringup
+
+Compare its `odm` and `vendor` partition file list against the one from OSS build,
+see what is missing in the OSS one, to know what to import initially.
+Also take care of the file type (some entries could be symlink)
+and the file attributes (for example, SELinux label on executables).
+
+Handle files that have common path but usually contain vendor additions;
+For example, `build.prop` and `etc/vintf/manifest.xml`.
+These also have parts that overlaps with OSS build; check carefully.
+
+Not all types of the findings should be imported as plain unmodified file;
+Some types requires working at content level instead of filesystem level.
+
+If you have access to the working Android OS's root shell,
+run `ldd <ELF file>` to get the most accurate ELF dependency chain,
+or inspect the other items.
+
+OEM defined HAL interfaces are never used by AOSP.
+Keep these only if there is known users of these.
+
+SoC vendor defined HAL interfaces are usually used by their own system sided apps,
+or the other services in `vendor` partition.
 
 ## Gathering needed board and product makefile configurations
 
+// TODO
+
 When unsure, look into the device trees of similar devices for examples.
 
-## Enabling one hardware
+## Enabling one type of hardware
+
+// TODO
 
 First of all, get the entire HAL stack to run, including its backends.
 
@@ -178,6 +228,15 @@ properties
 vintf
 overlay
 permission
+
+### For types of hardware unsupported by AOSP
+
+Check whether if LineageOS's `hardware/lineage/interfaces`
+contain a HAL or HAL interface that matches with the hardware.
+
+If yes, make use of it.
+
+If no, implement a new HAL interface, the HAL and the control app.
 
 ## Debugging tips during bringup
 
@@ -207,7 +266,7 @@ The prerequisites:
 
 Don't intentionally build `user` flavor for debugging.
 
-This is useful for testing components in an already working OS.
+This is useful for testing components in an already working Android OS.
 
 `user` flavor build normally cannot have `ro.adb.secure` and `ro.secure` properties overridden to `0` via `build.prop` edit.
 
@@ -258,6 +317,8 @@ Minor:
 - Screen casting
 
 ## Addressing SELinux denials while bringing up the device
+
+// TODO
 
 Get the paths labeled on the device first, then address denials.
 

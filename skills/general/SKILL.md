@@ -24,7 +24,9 @@ Not everyone maintaining the skill series are native English speakers;
 Even if they are, they probably don't speak in too formal way either.
 AI can feel free to improve the wording.
 
-During use of this skill series, if you find anything important that worth getting applied to the skill, tell the user a brief about that.
+During use of this skill series, if you find anything important that worth getting applied to the skill, tell the user a brief about that, and suggest the user to contribute the findings to the upstream repository.
+
+Read `AGENTS.md` at parent directory of this skill for how to maintain this skill series.
 
 This skill series focuses on latest available AOSP version.
 
@@ -136,6 +138,7 @@ For older Android versions: Search for `PLATFORM_VERSION_LAST_STABLE` in `build/
 
 ## Miscellaneous notes
 
+- It is possible to do runtime selection of APEX packages, which is called "Multi-install APEX"; Check `GetApexSelectFilenameFromProp()` in `system/apex/apexd` for details.
 - Service executables defined on init rc must have assigned a valid SELinux label (other than the default label) so that it's allowed to be started. Though, LineageOS lifts that limit.
 
 ## Rules for AI Agents
@@ -150,12 +153,13 @@ For older Android versions: Search for `PLATFORM_VERSION_LAST_STABLE` in `build/
 
 - Always read the component's agent instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, etc) when working on a component. These instructions usually defines how to properly do the things. If agent instructions doesn't exist, check for README and docs.
 - Always try to follow latest standards and best practices when it's feasible. Don't default to use deprecated things when new alternative exist.
+- Ask the user what can be touched on the connected device, before touching it, if unsure. for example, some connected devices are primarily used as daily driver, so the personal data must stay intact.
 - Confirm the implementation plan with the user before implementing anything that isn't small. Refactoring the plan is always easier than refactoring the code.
 - Do NOT only aim to finish the given task, always think in higher level: whether if this would affect/benefit the others. For example, if something would break for the others, don't make it happen; if something deserves to be commonized, don't let it stay separate. Follow the Scope of a change section below.
 - Follow `coding-style` and `git-commit-style` agent skills.
 - Take care of consistency, follow the common behavior and style first, do NOT behave different when unnecessary, though you can still feel free to make suggestions.
 - Tell the user the list of modified repositories on every rounds of edits.
-- When you're too unsure about anything (such as community practices), and you have no good way to figure it out, do NOT waste time on digging into it (or you'll often get wrong answers), and ask the user. Even if the user is not experienced, the user may ask experienced people.
+- When you're too unsure about anything (such as community practices), and you have no good way to figure it out, do NOT waste time on digging into it (or you'll often get wrong answers), look at what does the experienced developers do or ask the user. Even if the user is not experienced, the user may ask experienced people.
 
 ## Recommended habits for AI Agents
 

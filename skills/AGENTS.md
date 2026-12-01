@@ -4,8 +4,11 @@
 
 Heavily WIP. Those empty skills are meant to be written later.
 
+## Design principles
+
+- Prefer telling the persistent concepts and the overall picture rather than actual steps, because AOSP behavior changes often.
+
 ## Rules of maintaining agent skills in this directory
 
-- Keep it readable and maintainable for human developers
-- Keep one single skill reasonably small and tidy
-- Exact steps only for the frequently used path. Name the other options; `repo help`, `--help`, or the component docs cover them.
+- Keep it readable and maintainable for human developers.
+- Keep one single skill reasonably small and tidy.
