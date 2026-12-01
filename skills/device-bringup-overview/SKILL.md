@@ -5,7 +5,17 @@ description:
 
 # Device bringup overview
 
-## The main flow
+## Before starting to work on the device
+
+1. Backup personal data.
+
+2. Learn how to recover the device from bad state for just in case.
+
+3. Unlock its bootloader to allow loading custom OS.
+
+4. Backup unique data of the device, such as the partitions which cannot be found from the public firmware package.
+
+## The main bringup flow
 
 1. Collect as much as possible of the device's useful information, while it's still running a properly working OS.
 
@@ -17,31 +27,43 @@ description:
 
 5. Fill in the very basic parts, such as: architecture, boot image, kernel, partitioning, product makefile, debugging tricks.
 
-6. Put minimal effort to boot the minimal OS, which is usually the recovery image.
+6. Include the components that are immediately helpful, such as shared configurations and SELinux policies for a SoC family.
 
-7. Make basic features work, such as: basic display, input devices, serial port, USB, disk partition access.
+7. Put minimal effort to boot the minimal OS, which is usually the recovery image.
 
-8. Put minimal effort to boot the main OS.
+8. Make basic features work, such as: basic display, input devices, serial port, USB, disk partition access.
 
-9. Fix the things causing unexpected crashes, shutdowns and logspams.
+9. Put minimal effort to boot the main OS.
 
-10. Tidy up.
+10. Fix the things causing unexpected crashes, shutdowns and logspams.
 
-11. Make every hardware features work, prefer doing these one by one, from basic to fancy.
+11. Tidy up.
 
-12. Make every device-specific software features work, such as: DeviceAsWebcam, external storage mounting, IMS.
+12. Make every hardware features work, prefer doing these one by one, from basic to fancy.
 
-13. Perform overall stability test.
+13. Make every device-specific software features work, such as: DeviceAsWebcam, external storage mounting, IMS.
 
-14. Write SELinux policy rules and enforce SELinux.
+14. Perform overall stability test.
 
-15. Invite more people to test.
+15. Write SELinux policy rules and enforce SELinux.
 
-16. Do fine tunings, such as: display cutout, rounded corners.
+16. Invite more people to test.
 
-17. Cleanup apparently unnecessary components.
+17. Do fine tunings, such as: display cutout, rounded corners.
 
-18. Migrate to as many as possible OSS components, can consider also doing some reverse engineering on binaries.
+18. Cleanup apparently unnecessary components.
+
+19. Migrate to as many as possible OSS components, can consider also doing some reverse engineering on binaries.
+
+## The flow for upgrading existing device tree to a higher Android version
+
+1. Have the device tree put in higher Android version's worktree.
+
+2. Build it with a debugging flavor, and resolve the build errors.
+
+3. Test it on the device, collect any seen issues.
+
+4. Fix the seen issues, and repeat from step 2, until all the issues are resolved.
 
 ## Recommended behaviors
 
@@ -140,7 +162,9 @@ Without `mount_all`, Android will not boot because it considers `/data` is not r
 
 ### Minimal kernel requirements
 
-## Importing from already working OS
+## Using already working OS image as base for bringup
+
+If you have access to the working OS's root shell, run `ldd <ELF file>` for the most accurate ELF dependency chain.
 
 ## Gathering needed board and product makefile configurations
 
@@ -148,11 +172,12 @@ When unsure, look into the device trees of similar devices for examples.
 
 ## Enabling one hardware
 
+First of all, get the entire HAL stack to run, including its backends.
+
 properties
 vintf
 overlay
 permission
-the entire hal stack, including its backends
 
 ## Debugging tips during bringup
 
@@ -231,3 +256,14 @@ Minor:
 - Performance tuning
 - Rounded corners
 - Screen casting
+
+## Addressing SELinux denials while bringing up the device
+
+Get the paths labeled on the device first, then address denials.
+
+Do not run unrelated things, to avoid getting unrelated denials.
+
+Let the policies belong to its corresponding repository,
+don't address denials of everything in one single place.
+
+Recommended to use selogger.

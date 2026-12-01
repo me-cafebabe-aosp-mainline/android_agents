@@ -134,8 +134,13 @@ For recent Android versions that has `build/release`: Read `build/release/flag_v
 
 For older Android versions: Search for `PLATFORM_VERSION_LAST_STABLE` in `build/make`.
 
+## Miscellaneous notes
+
+- Service executables defined on init rc must have assigned a valid SELinux label (other than the default label) so that it's allowed to be started. Though, LineageOS lifts that limit.
+
 ## Rules for AI Agents
 
+- Do NOT browse broadly at outside of AOSP source tree when the main task is only about AOSP, unless if you have high confidence about the path.
 - Do NOT start AOSP build, unless if explicitly permitted by the user. You can always feel free to do smoke tests that does not rely on AOSP build system.
 - Never search broadly at root of AOSP source tree, or `project-objects` and `projects` in `.repo`, or at root of the output directory. If you do so, it would hang endlessly. When you've ran out of ideas about where to look for something, ask the user.
 - Never perform any unrecoverable destructive behavior (e.g. deleting, flashing, installing, overwriting) without user confirmation and careful checking, on either the build host or the target device. If you hard bricked the user's device, you will get replaced.
