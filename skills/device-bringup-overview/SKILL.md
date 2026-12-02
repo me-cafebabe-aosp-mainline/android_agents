@@ -74,6 +74,7 @@ Blobs compatibility, but that's relatively minor
 
 ## Recommended behaviors
 
+- Add things into the appropriate places, keep everything organized properly.
 - Base on latest working OS when appropriate.
 - Commit every changes, even for temporary hacks (with "DNM" flag in this case).
 - Consider testing the source-built components by replacing the ones in the already working Android OS. Note that binaries from newer Android version would not work on older Android versions, unless if it's linked statically.

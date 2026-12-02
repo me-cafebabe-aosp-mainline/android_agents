@@ -37,6 +37,8 @@ No host paths, user names, device serials, or other personal information in the 
 
 ## Trailers
 
+### Assisted-by
+
 For every AI-assisted commit, end with both, in this order:
 
 ```
@@ -44,7 +46,13 @@ Assisted-by: LLM
 Assisted-by: <Agent>:<Model ID>
 ```
 
-Leave `Change-Id:` to the repo `commit-msg` hook. Keep an existing `Change-Id` when amending. Do not invent one.
+### Change-Id
+
+Leave `Change-Id:` to the repo `commit-msg` hook.
+
+Keep an existing `Change-Id` when amending and cherry-picking.
+
+Do not invent one.
 
 ## Writing the commit
 
