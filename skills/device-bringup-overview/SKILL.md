@@ -69,15 +69,19 @@ People who are familiar with pre Project Treble era are welcome to improve this 
 
 ## Things to know before bringing up the device
 
+Two cases. The first reuses an existing Android OS or BSP. The second is a device that never ran Android, or a mainline-style kernel.
+
 ### If the device already have working Android OS or BSP
 
-Follow this subsection if you're willing to reuse components from the
+Follow this part if you're willing to reuse components from the
 already working Android OS, or an existing Android BSP.
 We will call these components as "vendor components" in below.
 
 In the case of mainline-style kernel, opensource components exists as a replacement,
 and the vendor components usually does not work properly on a mainline-style kernel.
-This subsection won't be too relevant in such case.
+This part won't be too relevant in such case.
+
+#### Where the BSP comes from
 
 The already working Android OS on a device is usually the device's original OS from the device's vendor,
 built from its corresponding BSP.
@@ -91,17 +95,21 @@ OEMs might won't bother making too much of edits in the BSP for their low-end se
 
 OEMs which are not the top-tier ones also usually don't make too much of edits in the BSP.
 
-Some OEMs includes components from companies that likes to do DMCA takedowns on public repositories on internet
-that contains their own components, famous companies of such are "Megvii Technology Ltd." and "SenseTime Group Ltd.".
-Avoid redistributing such components publicly. If such appears as ELF libraries, try making shim libraries that replaces it.
-
 Most of the vendors usually do things in a similar way in the similar generations of the hardware.
+
+#### What can be obtained and redistributed
 
 The community usually can only get the kernel part of the final BSP source code, and sometimes even that is incomplete.
 Therefore, the community usually have to reverse engineer from prebuilts.
 
 A relatively small part of the SoC BSP might be made public by the SoC vendor.
 To make use of these, some adaptions to replicate ODM/OEM defined behavior might be required.
+
+Some OEMs includes components from companies that likes to do DMCA takedowns on public repositories on internet
+that contains their own components, famous companies of such are "Megvii Technology Ltd." and "SenseTime Group Ltd.".
+Avoid redistributing such components publicly. If such appears as ELF libraries, try making shim libraries that replaces it.
+
+#### How far a BSP branch can go
 
 Each SoC generations (not referring to individual SoC models) are usually bound to their own
 BSP branch with their own lifespan, and shares less commonalities to different BSP branches.
@@ -127,6 +135,8 @@ Check out `system/libvintf/include/vintf/Level.h` for Android version to FCM mat
 
 The device's shipping API level also matters; it affects some compatibility behaviors in Android build system and framework.
 
+#### Making vendor components fit
+
 If the vendor components are too old for a new Android version, or if it's being non-standard which is hard to get to work with standard AOSP framework, these are the workarounds which the community often do:
 - Take components from other similar devices
 - Migrate to OSS alternative
@@ -136,6 +146,8 @@ If the vendor components are too old for a new Android version, or if it's being
 
 For the SoC-specific parts, it is usually fine to take from the other same SoC generation devices.
 As ODMs/OEMs may make edits to these components, prefer taking from the same OEM over from another OEM.
+
+#### HAL interfaces that AOSP does not call
 
 OEM defined HAL interfaces are never used by AOSP.
 It doesn't hurt to keep these, but is useful only if there is known users of these.
@@ -151,7 +163,7 @@ If an unsupported interface is the only way to access a type of hardware, these 
 ### If the device had never ran Android or is running mainline-style kernel
 
 Some platforms might also offer an Android BSP, but a vendor selling a device with that platform
-might ship with non-Android OS. In such case, the previous subsection might be helpful.
+might ship with non-Android OS. In such case, "If the device already have working Android OS or BSP" might be helpful.
 
 Otherwise, we will have to rely on generic components and/or implement things freshly on our own.
 
