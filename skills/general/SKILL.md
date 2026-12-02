@@ -32,8 +32,17 @@ This skill series focuses on latest available AOSP version.
 
 ## Glossary
 
+### Formal
+
 | Word | Meaning(s) |
-|------|---------|
+|------|------------|
+| BSP | Board support package |
+| FCM | Framework compatibility matrix |
+
+### From the community
+
+| Word | Meaning(s) |
+|------|------------|
 | ROM | 1. Refers to an Android distribution (such as LineageOS). 2. Refers to an Android installation package. |
 | Kang / Kanging | Like "Steal it and adapt to the form I need" |
 | Rice / Ricing | Implying the changes are superficial "slop" eye candy, or unnecessary bloat that prioritizes looks over function or cleanliness. Straight-laced or minimalist developers have used it this way for a long time to scoff at what they see as superfluous theming. |

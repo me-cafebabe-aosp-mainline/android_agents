@@ -5,14 +5,9 @@ description:
 
 # Device bringup overview
 
-## Things to know before bringing up the device on a given Android version
+This skill focuses on the logic for Project Treble compliant devices.
 
-// TODO
-
-whether if already have working android OS or not
-FCM and target level
-Kernel compatibility
-Blobs compatibility, but that's relatively minor
+People who are familiar with pre Project Treble are welcome to improve this skill.
 
 ## Before starting to work on the device
 
@@ -72,6 +67,115 @@ Blobs compatibility, but that's relatively minor
 
 4. Fix the seen issues, and repeat from step 2, until all the issues are resolved.
 
+## Things to know before bringing up the device
+
+### If the device already have working Android OS or BSP
+
+Follow this subsection if you're willing to reuse components from the
+already working Android OS, or an existing Android BSP.
+We will call these components as "vendor components" in below.
+
+In the case of mainline-style kernel, opensource components exists as a replacement,
+and the vendor components usually does not work properly on a mainline-style kernel.
+This subsection won't be too relevant in such case.
+
+The already working Android OS on a device is usually the device's original OS from the device's vendor,
+built from its corresponding BSP.
+
+A BSP normally must contain the kernel with its modules, the firmware files, the HALs, and some daemons.
+
+The base BSP normally comes from the SoC vendor, which usually bundles with their own heavily-modded Android framework.
+ODMs takes the SoC's BSP to bringup the device, then OEMs takes the device's BSP from the ODM for making customizations.
+
+OEMs might won't bother making too much of edits in the BSP for their low-end series of devices.
+
+OEMs which are not the top-tier ones also usually don't make too much of edits in the BSP.
+
+Some OEMs includes components from companies that likes to do DMCA takedowns on public repositories on internet
+that contains their own components, famous companies of such are "Megvii Technology Ltd." and "SenseTime Group Ltd.".
+Avoid redistributing such components publicly. If such appears as ELF libraries, try making shim libraries that replaces it.
+
+Most of the vendors usually do things in a similar way in the similar generations of the hardware.
+
+The community usually can only get the kernel part of the final BSP source code, and sometimes even that is incomplete.
+
+A relatively small part of the SoC BSP might be made public by the SoC vendor.
+To make use of these, some adaptions to replicate ODM/OEM defined behavior might be required.
+
+Each SoC generations (not referring to individual SoC models) are usually bound to their own
+BSP branch with their own lifespan, and shares less commonalities to different BSP branches.
+
+A SoC generation that has got major software updates (such as major kernel version upgrade)
+usually belongs to a new BSP branch with mixed components from the newer generations.
+
+A BSP branch is usually launched with a specific major kernel version, and a specific VINTF target-level,
+which persists forever in the same branch.
+These defines how many Android versions the BSP will handle in future (without hacks).
+
+Each Android versions have a collection of FCM (framework compatibility matrix),
+a FCM defines the requirements on the kernel and the HALs.
+
+Each new Android version gets a new FCM with higher requirements,
+usually also have the oldest FCM removed for deprecation,
+together with removal of the corresponding support code in the framework.
+From what we've observed, a FCM usually survives for 5 major Android versions.
+
+The device's shipping API level also matters; it affects some compatibility behaviors in Android build system and framework.
+
+If the vendor components are too old for a new Android version, or if it's being non-standard which is hard to get to work with standard AOSP framework, these are the workarounds which the community often do:
+- Take components from other similar devices
+- Migrate to OSS alternative
+- Hex-edit on the ELF files
+- Load custom-made shim libraries into ELF files with `patchelf` tool to keep them running or change some behaviors (LineageOS's `hardware/lineage/compat` have many commonly used shim libraries)
+- Wrap a unsupported HAL interface into a still supported HAL interface (by implementing a new HAL service, may also rename the old HAL interface to avoid conflict in registeration)
+
+For the SoC-specific parts, it is usually fine to take from the other same SoC generation devices.
+As ODMs/OEMs may make edits to these components, prefer taking from the same OEM over from another OEM.
+
+OEM defined HAL interfaces are never used by AOSP.
+It doesn't hurt to keep these, but is useful only if there is known users of these.
+
+SoC vendor defined HAL interfaces are usually used by their own system sided apps,
+or the other services in `vendor` partition.
+
+If an unsupported interface is the only way to access a type of hardware, these are the common workarounds:
+- Reverse engineer the service registering to that interface and make OSS alternative of it. Check out LineageOS's `hardware/lineage/interfaces` repository first for an already done solution.
+- Make a middleware service that translates that interface to a supported interface. Check out LineageOS's `hardware/<OEM>` repository first for an already done solution.
+- Create own client for that interface.
+
+### If the device had never ran Android or is running mainline-style kernel
+
+Some platforms might also offer an Android BSP, but a vendor selling a device with that platform
+might ship with non-Android OS. In such case, the previous subsection might be helpful.
+
+Otherwise, we will have to rely on generic components and/or implement things freshly on our own.
+
+For the case of mainline-style kernel, the `me-cafebabe-aosp-mainline` organization on GitHub
+aims at providing shared common device trees and generic components for every devices attempting
+to run Android on a mainline-style kernel, based on standard Linux behaviors and practices.
+Its `android_device_mainline_common` repository contains documentation for bringing up devices on mainline-style kernel.
+Sync these repositories to the local AOSP worktree using its `local_manifests` repo.
+The other instances of these repositories are downstream forks.
+The instances in LineageOS organization are maintained separately, and are also downstream forks originally.
+
+## Using already working Android OS image as base for bringup
+
+Compare its `odm` and `vendor` partition file list against the one from OSS build,
+see what is missing in the OSS one, to know what to import initially.
+Also take care of the file type (some entries could be symlink)
+and the file attributes (for example, SELinux label on executables).
+
+Handle files that have common path but usually contain vendor additions;
+For example, `build.prop` and `etc/vintf/manifest.xml`.
+These also have parts that overlaps with OSS build; check carefully.
+
+Not all types of the findings should be imported as plain unmodified file;
+Some types requires working at content level instead of filesystem level.
+
+If you have access to the working Android OS's root shell,
+run `ldd <ELF file>` to get the most accurate ELF dependency chain,
+or inspect the other items.
+
 ## Recommended behaviors
 
 - Add things into the appropriate places, keep everything organized properly.
@@ -79,7 +183,7 @@ Blobs compatibility, but that's relatively minor
 - Commit every changes, even for temporary hacks (with "DNM" flag in this case).
 - Consider testing the source-built components by replacing the ones in the already working Android OS. Note that binaries from newer Android version would not work on older Android versions, unless if it's linked statically.
 - If the device belongs to a family whose the other devices shares the same SoC family, consider maintaining basic compatibility with the other devices in the same family in the source code.
-- Initialize git when creating a new repository from scratch.
+- Initialize and use git when creating a new repository from scratch.
 - Keep on migrating to OSS components, and common/generic/upstream components while keeping the functionality.
 - Move onwards step by step, don't do multiple connected things or change too many variables altogether.
 - Use control variable method to do testing and identify complicated issues.
@@ -135,9 +239,9 @@ Components:
 - Health HAL (Can use AOSP example HAL as fallback)
 - Init and ueventd configuration files
 - Keymaster/KeyMint HAL (Can use AOSP example HAL as fallback)
-- Memtrack HAL (Can use AOSP example HAL as fallback) // TODO: really necessary? test it.
+- Memtrack HAL (Can use AOSP example HAL as fallback) // TODO: really necessary? try without it.
 - OpenGL ES 2.0+
-- Power HAL (Can use AOSP example HAL as fallback) // TODO: really necessary? test it.
+- Power HAL (Can use AOSP example HAL as fallback) // TODO: really necessary? try without it.
 - Vulkan (If the device uses Vulkan renderer)
 
 Permissions (for `/vendor/etc/permissions`):
@@ -188,30 +292,6 @@ Without `mount_all`, Android will not boot because it considers `/data` is not r
 ### Minimal kernel requirements
 
 // TODO
-
-## Using already working Android OS image as base for bringup
-
-Compare its `odm` and `vendor` partition file list against the one from OSS build,
-see what is missing in the OSS one, to know what to import initially.
-Also take care of the file type (some entries could be symlink)
-and the file attributes (for example, SELinux label on executables).
-
-Handle files that have common path but usually contain vendor additions;
-For example, `build.prop` and `etc/vintf/manifest.xml`.
-These also have parts that overlaps with OSS build; check carefully.
-
-Not all types of the findings should be imported as plain unmodified file;
-Some types requires working at content level instead of filesystem level.
-
-If you have access to the working Android OS's root shell,
-run `ldd <ELF file>` to get the most accurate ELF dependency chain,
-or inspect the other items.
-
-OEM defined HAL interfaces are never used by AOSP.
-Keep these only if there is known users of these.
-
-SoC vendor defined HAL interfaces are usually used by their own system sided apps,
-or the other services in `vendor` partition.
 
 ## Gathering needed board and product makefile configurations
 
