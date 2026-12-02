@@ -9,6 +9,13 @@ This skill focuses on the logic for Project Treble compliant devices.
 
 People who are familiar with pre Project Treble era are welcome to improve this skill.
 
+## Minimal hardware requirements
+
+- CPU (32-bit ARM): `armv7-a-neon`
+- CPU (x86): SSE 4.2 support
+- RAM (with 64-bit userspace): 1.5 GiB to just boot, 2 GiB to run smoothly
+- Disk partition: around 3 GiB
+
 ## Before starting to work on the device
 
 1. Backup personal data.
@@ -100,7 +107,7 @@ Most of the vendors usually do things in a similar way in the similar generation
 #### What can be obtained and redistributed
 
 The community usually can only get the kernel part of the final BSP source code, and sometimes even that is incomplete.
-Therefore, the community usually have to reverse engineer from prebuilts.
+Therefore, the community usually have to take and reverse engineer from prebuilts.
 
 A relatively small part of the SoC BSP might be made public by the SoC vendor.
 To make use of these, some adaptions to replicate ODM/OEM defined behavior might be required.
