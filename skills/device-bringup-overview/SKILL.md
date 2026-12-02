@@ -116,10 +116,14 @@ These defines how many Android versions the BSP will handle in future (without h
 Each Android versions have a collection of FCM (framework compatibility matrix),
 a FCM defines the requirements on the kernel and the HALs.
 
-Each new Android version gets a new FCM with higher requirements,
+Each new Android version (could be a QPR instead of major release sometimes) gets a new FCM with higher requirements,
 usually also have the oldest FCM removed for deprecation,
 together with removal of the corresponding support code in the framework.
 From what we've observed, a FCM usually survives for 5 major Android versions.
+
+FCM naming convention has been changed to be like `202404` in Android 14 QPR3.
+
+Check out `system/libvintf/include/vintf/Level.h` for Android version to FCM matching.
 
 The device's shipping API level also matters; it affects some compatibility behaviors in Android build system and framework.
 
@@ -175,7 +179,8 @@ Not all types of the findings should be imported as plain unmodified file;
 Some types requires working at content level instead of filesystem level.
 
 If you have access to the working Android OS's root shell,
-run `ldd <ELF file>` to get the most accurate ELF dependency chain,
+run `ldd <ELF file>` to get the most accurate ELF dependency chain
+(`ldd` comes from `bionic/linker/ldd.sh` and installed as `ldd`),
 or inspect the other items.
 
 ## Recommended behaviors
@@ -201,16 +206,18 @@ or inspect the other items.
 - Gatekeeper/Keymaster HALs
 - non-Android system partitions
 - Sensors related
-- SoC-related firmware files (these are signed with OEM key)
+- SoC-related firmware files (these has strong verification and usually signed with OEM key)
 - Thermal configuration files
 
 ## Minimal bootable device tree
+
+These are learnt from the practice.
 
 Configurations:
 - A/B
 - Architecture
 - Board platform
-- Boot image
+- Boot image related
 - Boot parameters (Kernel cmdline, Bootconfig)
 - Compatibility hacks for legacy kernels
 - Dalvik heap size
@@ -221,7 +228,7 @@ Configurations:
 - Page size (If the device uses page sizes other than 4K)
 - Partitions
 - Product makefile inherits
-- Ramdisk
+- Ramdisk related (compression)
 - Recovery
 - Security patch level definition
 - SELinux Permissive (when policies are not complete yet)
@@ -255,17 +262,20 @@ Permissions (for `/vendor/etc/permissions`):
 Entries listed above must work if applicable;
 invalid ones leads to boot failures.
 
+Some components listed above might look like unnecessary,
+but in fact the Android framework has deep connection with these.
+
 Added components that crashes can also result in boot failures.
 
 ### Hardware component selection
 
-`androidboot.hardware` boot parameter is a selector for:
-- Fstab in ramdisk and partitions: `/fstab.<hardware>`
+`androidboot.hardware` boot parameter (read into `ro.hardware` property) is a selector for:
+- Fstab in ramdisk and partitions: `fstab.<hardware>` in multiple search paths
 - Hardware init rc: `/vendor/etc/init/hw/init.<hardware>.rc`
-- libhardware HAL module: `/vendor/lib/hw/<domain>.<hardware>.rc`
+- libhardware HAL module: `/(odm|vendor)/lib(64)?/hw/<domain>.<hardware>.so`
 
 `ro.hardware.<domain>` property is a selector for:
-- libhardware HAL modules: `/vendor/lib/hw/<domain>.<hardware>.rc`
+- libhardware HAL modules: `/(odm|vendor)/lib(64)?/hw/<domain>.<hardware>.so`
 
 Check out `GetFstabPath()` and `GetRecoveryFstabPath()`
 on `system/fs/fs_mgr/libfstab/fstab.cpp`
@@ -298,7 +308,7 @@ First of all, the kernel must suit for the device, of course.
 The kernel must support features required by the targeted Android version,
 some of these might be optional that's decided by the device tree.
 
-Check for kernel config requirements on `gki_defconfig`, or in subdirs of `kernel/configs`, or in `android/configs` directory in kernel source (ultra legacy).
+Check for kernel config requirements on `gki_defconfig` in GKI kernel source, or in subdirs of `kernel/configs`, or in `android/configs` directory in kernel source (ultra legacy).
 
 Check for kernel version requirements in subdirs of `kernel/configs`, though it's mainly used for VINTF checks (which can be disabled), as long as the needed features are ported to a kernel that's marked as deprecated it would still boot and work fine.
 
@@ -306,10 +316,12 @@ Check for kernel version lifetimes on `kernel/configs/kernel-lifetimes.xml`, tho
 
 #### About BPF
 
-Starting from Android 12, BPF support has became mandatory, which is the biggest obstacle for legacy kernels to boot.
+BPF support had became mandatory in Android 12, which is the biggest obstacle for legacy kernels to boot.
 
-`NetBpfLoad.cpp` does determine the BPF feature level depending on the kernel version
+`NetBpfLoad.cpp` does determine the BPF feature level mainly depending on the kernel version
 (As a sidenote, it is also a indicator of minimum supported kernel version lately).
+
+Later, `NetBpfLoad.cpp` also checks for 32-bit and the device type.
 
 If its check fails, the booting process gets aborted.
 
@@ -321,7 +333,7 @@ and dirty hacks in the framework to relax BPF requirement.
 The common Qualcomm kernel repositories in LineageOS organization with prefix `android_kernel_qcom_`
 are usually the best sources for getting BPF backports from.
 
-Note that some people does a in-kernel hack that provides fake kernel version for BPF related processes, in order to pass the kernel version checks.
+Note that some people does a in-kernel hack that spoof fake kernel version for BPF related processes, in order to pass the kernel version checks.
 
 The LineageOS common Qualcomm kernel repository name to kernel version map, for getting BPF backports:
 
