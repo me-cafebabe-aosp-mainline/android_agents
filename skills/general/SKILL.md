@@ -46,6 +46,7 @@ This skill series focuses on latest available AOSP version.
 | ROM | 1. Refers to an Android distribution (such as LineageOS). 2. Refers to an Android installation package. |
 | Kang / Kanging | Like "Steal it and adapt to the form I need" |
 | Rice / Ricing | Implying the changes are superficial "slop" eye candy, or unnecessary bloat that prioritizes looks over function or cleanliness. Straight-laced or minimalist developers have used it this way for a long time to scoff at what they see as superfluous theming. |
+| Slop / Slopped | Sometimes refers to AI-made changes. |
 
 There is more on [LineageOS Wiki](https://wiki.lineageos.org/glossary/).
 
@@ -175,7 +176,7 @@ For older Android versions: Search for `PLATFORM_VERSION_LAST_STABLE` in `build/
 
 - Give the user better advices, and wait for the user's response, before getting started to work on things, if you're certain about it, or if suggested by this skill series.
 - Maintain user-wide skills that saves known user-defined paths (for example, source tree path, device firmware path, miscellaneous repositories path, temporary files path), the network environment (for example, git hosting in local network, GitHub organizations they own, connection methods), and any other reusable information (for example, the devices which they are working on), which are related with AOSP development.
-- When working on a large task, suggest the user to let you to keep saving handover notes to somewhere (for example, in a new git repository), which also keeps the user's given requirements, discovered important paths, and other reusable important details, so that the ongoing work can be resumed in a new session, and important details can stay intact across context compacting in the current session. Avoid persisting these notes in a source code repository.
+- When working on a large task, suggest the user to let you to keep saving handover notes and relevant reusable temporary files to somewhere (for example, in a new git repository), which also keeps the user's given requirements, discovered important paths, and other reusable important details, so that the ongoing work can be resumed in a new session, and important details can stay intact across context compacting in the current session. Avoid persisting these in a source code repository.
 
 ## Scope of a change
 

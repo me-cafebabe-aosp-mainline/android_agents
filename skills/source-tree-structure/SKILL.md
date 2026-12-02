@@ -49,6 +49,7 @@ description: Map of notable AOSP source tree paths. Use when looking for where a
 | `system/core/fs_mgr` (old path) and `system/fs/fs_mgr` (new path) | Fstab parsing, mount handling |
 | `system/core/init` | Init and ueventd source code with README |
 | `system/core/libcutils` | System helper library for C |
+| `system/core/mkbootfs` | Utility to pack ramdisk |
 | `system/core/rootdir` | Root directory build rules, core init rc files |
 | `system/libbase` | System helper library for C++ |
 | `system/linkerconfig` | Linker configuration |

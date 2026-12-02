@@ -7,7 +7,7 @@ description:
 
 This skill focuses on the logic for Project Treble compliant devices.
 
-People who are familiar with pre Project Treble are welcome to improve this skill.
+People who are familiar with pre Project Treble era are welcome to improve this skill.
 
 ## Before starting to work on the device
 
@@ -82,7 +82,7 @@ This subsection won't be too relevant in such case.
 The already working Android OS on a device is usually the device's original OS from the device's vendor,
 built from its corresponding BSP.
 
-A BSP normally must contain the kernel with its modules, the firmware files, the HALs, and some daemons.
+A BSP normally must contain the device trees, the kernel with its modules, the firmware files, the configuration files, the HALs, and some daemons.
 
 The base BSP normally comes from the SoC vendor, which usually bundles with their own heavily-modded Android framework.
 ODMs takes the SoC's BSP to bringup the device, then OEMs takes the device's BSP from the ODM for making customizations.
@@ -98,6 +98,7 @@ Avoid redistributing such components publicly. If such appears as ELF libraries,
 Most of the vendors usually do things in a similar way in the similar generations of the hardware.
 
 The community usually can only get the kernel part of the final BSP source code, and sometimes even that is incomplete.
+Therefore, the community usually have to reverse engineer from prebuilts.
 
 A relatively small part of the SoC BSP might be made public by the SoC vendor.
 To make use of these, some adaptions to replicate ODM/OEM defined behavior might be required.
@@ -126,7 +127,7 @@ If the vendor components are too old for a new Android version, or if it's being
 - Take components from other similar devices
 - Migrate to OSS alternative
 - Hex-edit on the ELF files
-- Load custom-made shim libraries into ELF files with `patchelf` tool to keep them running or change some behaviors (LineageOS's `hardware/lineage/compat` have many commonly used shim libraries)
+- Load custom-made shim libraries into ELF files with `patchelf` tool to keep them running or override some functions (LineageOS's `hardware/lineage/compat` have many commonly used shim libraries)
 - Wrap a unsupported HAL interface into a still supported HAL interface (by implementing a new HAL service, may also rename the old HAL interface to avoid conflict in registeration)
 
 For the SoC-specific parts, it is usually fine to take from the other same SoC generation devices.
@@ -162,7 +163,8 @@ The instances in LineageOS organization are maintained separately, and are also 
 
 Compare its `odm` and `vendor` partition file list against the one from OSS build,
 see what is missing in the OSS one, to know what to import initially.
-Also take care of the file type (some entries could be symlink)
+Also take care of the file type (some entries could be symlink),
+the mount status on the device (mountpoints may exist in these partitions),
 and the file attributes (for example, SELinux label on executables).
 
 Handle files that have common path but usually contain vendor additions;
@@ -240,7 +242,7 @@ Components:
 - Init and ueventd configuration files
 - Keymaster/KeyMint HAL (Can use AOSP example HAL as fallback)
 - Memtrack HAL (Can use AOSP example HAL as fallback) // TODO: really necessary? try without it.
-- OpenGL ES 2.0+
+- OpenGL ES 2.0+ (Can specify to use ANGLE to translate from Vulkan)
 - Power HAL (Can use AOSP example HAL as fallback) // TODO: really necessary? try without it.
 - Vulkan (If the device uses Vulkan renderer)
 
@@ -248,7 +250,7 @@ Permissions (for `/vendor/etc/permissions`):
 - One of the `*_core_hardware.xml`
 - `android.hardware.wifi.prebuilt.xml`
 - `android.software.credentials.xml`
-- `android.software.midi.xml` // TODO: really necessary? test it.
+- `android.software.midi.xml` // TODO: really necessary? try without it.
 
 Entries listed above must work if applicable;
 invalid ones leads to boot failures.
@@ -262,8 +264,8 @@ Added components that crashes can also result in boot failures.
 - Hardware init rc: `/vendor/etc/init/hw/init.<hardware>.rc`
 - libhardware HAL module: `/vendor/lib/hw/<domain>.<hardware>.rc`
 
-`ro.hardware.<domain>` is a selector for:
-- libhardware HAL moduls: `/vendor/lib/hw/<domain>.<hardware>.rc`
+`ro.hardware.<domain>` property is a selector for:
+- libhardware HAL modules: `/vendor/lib/hw/<domain>.<hardware>.rc`
 
 Check out `GetFstabPath()` and `GetRecoveryFstabPath()`
 on `system/fs/fs_mgr/libfstab/fstab.cpp`
@@ -291,7 +293,47 @@ Without `mount_all`, Android will not boot because it considers `/data` is not r
 
 ### Minimal kernel requirements
 
-// TODO
+First of all, the kernel must suit for the device, of course.
+
+The kernel must support features required by the targeted Android version,
+some of these might be optional that's decided by the device tree.
+
+Check for kernel config requirements on `gki_defconfig`, or in subdirs of `kernel/configs`, or in `android/configs` directory in kernel source (ultra legacy).
+
+Check for kernel version requirements in subdirs of `kernel/configs`, though it's mainly used for VINTF checks (which can be disabled), as long as the needed features are ported to a kernel that's marked as deprecated it would still boot and work fine.
+
+Check for kernel version lifetimes on `kernel/configs/kernel-lifetimes.xml`, though it's more about planning and doesn't really matter in fact.
+
+#### About BPF
+
+Starting from Android 12, BPF support has became mandatory, which is the biggest obstacle for legacy kernels to boot.
+
+`NetBpfLoad.cpp` does determine the BPF feature level depending on the kernel version
+(As a sidenote, it is also a indicator of minimum supported kernel version lately).
+
+If its check fails, the booting process gets aborted.
+
+Just relaxing the checks is not enough; BPF program failures can lead to boot failures too.
+
+The community have many attempts of backporting BPF from newer kernels to older kernels,
+and dirty hacks in the framework to relax BPF requirement.
+
+The common Qualcomm kernel repositories in LineageOS organization with prefix `android_kernel_qcom_`
+are usually the best sources for getting BPF backports from.
+
+Note that some people does a in-kernel hack that provides fake kernel version for BPF related processes, in order to pass the kernel version checks.
+
+The LineageOS common Qualcomm kernel repository name to kernel version map, for getting BPF backports:
+
+| Qualcomm SoC | Kernel version | BPF level |
+|--------------|----------------|-----------|
+| msm8998 | 4.4  | 4.9  |
+| sdm845  | 4.9  | N/A  |
+| sm8150  | 4.14 | 4.19 (likely) |
+| sm8250  | 4.19 | 5.15 |
+| sm8350  | 5.4  | 5.10 (likely) |
+| sm8450  | 5.10 | N/A  |
+| sm8550  | 5.15 | N/A  |
 
 ## Gathering needed board and product makefile configurations
 
@@ -299,7 +341,7 @@ Without `mount_all`, Android will not boot because it considers `/data` is not r
 
 When unsure, look into the device trees of similar devices for examples.
 
-## Enabling one type of hardware
+## Enabling one type of supported hardware
 
 // TODO
 
@@ -309,15 +351,6 @@ properties
 vintf
 overlay
 permission
-
-### For types of hardware unsupported by AOSP
-
-Check whether if LineageOS's `hardware/lineage/interfaces`
-contain a HAL or HAL interface that matches with the hardware.
-
-If yes, make use of it.
-
-If no, implement a new HAL interface, the HAL and the control app.
 
 ## Debugging tips during bringup
 
@@ -343,21 +376,22 @@ The prerequisites:
 - Init rc trigger based USB setup is used (property `sys.usb.configfs=1`), instead of USB Gadget HAL.
 - Init rc trigger based USB setup does not start too late.
 
-## Force enabling ADB on user flavor build
+## Debugging on user flavor build
 
 Don't intentionally build `user` flavor for debugging.
 
 This is useful for testing components in an already working Android OS.
 
-`user` flavor build normally cannot have `ro.adb.secure` and `ro.secure` properties overridden to `0` via `build.prop` edit.
+`user` flavor build normally cannot have `ro.adb.secure` and `ro.secure` properties overridden to `0` via `build.prop` edit,
+and cannot have SELinux turned to permissive mode via boot parameter.
 
-The workaround is: Repack the boot image with debug boot image addons.
+The workaround is: Repack the boot image with debug boot image addons, and set SELinux state via `setenforce` command in root shell after boot.
 
 For how is debug boot image different to normal boot image, trace through `INSTALLED_FILES_FILE_DEBUG_RAMDISK` on `build/make/core/Makefile`.
 
 ## Device bringup checklist
 
-Note: The list might not be complete, check the device's specifications for more accurate information.
+Note: The list might be incomplete, check the device's specifications for more accurate information.
 
 Major:
 
