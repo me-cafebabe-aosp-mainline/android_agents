@@ -21,6 +21,8 @@ lk and uefi, mdss and drm, camera_v2 and camx, prima and qcacld, techpack, out-o
 
 ## LineageOS forks of Qualcomm OSS components
 
+## Common Qualcomm base kernels maintained by LineageOS
+
 ## Using shared Qualcomm components in device tree
 
 `$(call inherit-product, hardware/qcom-caf/common/common.mk)`
