@@ -9,7 +9,13 @@ For source tree integration, this skill currently only focuses on the strategy i
 
 ## SoC families and generations
 
-## Site to obtain OSS components
+## Major evolves in the software stack and BSP
+
+// TODO
+
+lk and uefi, mdss and drm, camera_v2 and camx, prima and qcacld, techpack, out-of-tree kernel modules and dts
+
+## Qualcomm open-source releases
 
 ## About the proprietary BSP
 

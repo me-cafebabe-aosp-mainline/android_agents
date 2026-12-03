@@ -150,6 +150,7 @@ For older Android versions: Search for `PLATFORM_VERSION_LAST_STABLE` in `build/
 ## Miscellaneous notes
 
 - It is possible to do runtime selection of APEX packages, which is called "Multi-install APEX"; Check `GetApexSelectFilenameFromProp()` in `system/apex/apexd` for details.
+- When using a upstream repository as base, prefer doing rebases over merges when receiving major version updates from the upstream (for example, a lot of custom ROMs does not merge Android 17 updates on top of Android 16 tree, and a stable branch kernel does not merge a higher major version tag on it).
 - Service executables defined on init rc must have assigned a valid SELinux label (other than the default label) so that it's allowed to be started. Though, LineageOS lifts that limit.
 
 ## Rules for AI Agents

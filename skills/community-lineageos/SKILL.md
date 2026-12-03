@@ -34,11 +34,10 @@ Mirror sites exist, refer to the skill `work-behind-internet-firewall`.
 Proprietary vendor blobs repositories are mainly hosted at https://github.com/TheMuppets
 Some older branches and the ones with high DMCA takedown risk are hosted at https://gitlab.com/The-Muppets
 
-The naming convention of the repositories is:
-- `vendor/oem/device` -> `proprietary_vendor_oem_device`
-- `whatever/else/in/aosp-tree` -> `android_whatever_else_in_aosp-tree`
-- platform manifest -> `android`
-- Website, Wiki -> `www`, `lineage_wiki`
+Some special repositories are:
+- Platform manifest: `android`
+- Website: `www`
+- Wiki: `lineage_wiki`
 
 ## Links
 

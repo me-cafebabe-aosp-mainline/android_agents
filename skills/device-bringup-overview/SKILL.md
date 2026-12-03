@@ -32,7 +32,7 @@ People who are familiar with pre Project Treble era are welcome to improve this 
 
 2. Collect related necessary components, check what already exists locally are relevant, and search on internet.
 
-3. Get a similar device tree to use as base. If it does not exist or not feasible, create one repository from scratch.
+3. Get a similar device tree that has reasonable quality to use as base. If it does not exist or not feasible, create one repository from scratch.
 
 4. Create the initial directory structure, and the basic files.
 
@@ -97,6 +97,8 @@ A BSP normally must contain the device trees, the kernel with its modules, the f
 
 The base BSP normally comes from the SoC vendor, which usually bundles with their own heavily-modded Android framework.
 ODMs takes the SoC's BSP to bringup the device, then OEMs takes the device's BSP from the ODM for making customizations.
+
+Independent ODMs generally don't care about best practices and code quality, they're used to make hacks all over the places, and sometimes resolves a issue in normally unimaginable places.
 
 OEMs might won't bother making too much of edits in the BSP for their low-end series of devices.
 
@@ -163,8 +165,8 @@ SoC vendor defined HAL interfaces are usually used by their own system sided app
 or the other services in `vendor` partition.
 
 If an unsupported interface is the only way to access a type of hardware, these are the common workarounds:
-- Reverse engineer the service registering to that interface and make OSS alternative of it. Check out LineageOS's `hardware/lineage/interfaces` repository first for an already done solution.
-- Make a middleware service that translates that interface to a supported interface. Check out LineageOS's `hardware/<OEM>` repository first for an already done solution.
+- Reverse engineer the service registering to that interface and make OSS alternative of it. Check out LineageOS's `hardware/lineage/interfaces` repository first for an existing solution.
+- Make a middleware service that translates that interface to a supported interface. Check out LineageOS's `hardware/<OEM>` repository first for an existing solution.
 - Create own client for that interface.
 
 ### If the device had never ran Android or is running mainline-style kernel
@@ -199,8 +201,7 @@ Some types requires working at content level instead of filesystem level.
 
 If you have access to the working Android OS's root shell,
 run `ldd <ELF file>` to get the most accurate ELF dependency chain
-(`ldd` comes from `bionic/linker/ldd.sh` and installed as `ldd`),
-or inspect the other items.
+(`ldd` comes from `bionic/linker/ldd.sh`), or inspect the other items.
 
 ## Recommended behaviors
 
@@ -211,8 +212,9 @@ or inspect the other items.
 - If the device belongs to a family whose the other devices shares the same SoC family, consider maintaining basic compatibility with the other devices in the same family in the source code.
 - Initialize and use git when creating a new repository from scratch.
 - Keep on migrating to OSS components, and common/generic/upstream components while keeping the functionality.
-- Move onwards step by step, don't do multiple connected things or change too many variables altogether.
+- Move onwards step by step, don't do multiple connected things or change too many variables at once.
 - Use control variable method to do testing and identify complicated issues.
+- When looking for a device tree to use as base, firstly look into the LineageOS organization. You can search for their devices in a local clone of LineageOS Wiki repository. If you cannot find a ideal one from LineageOS, then explore in this order: Device's own community > Family device tree on GitHub (i.e. `android_device_<oem>_<platform>-common`) > Dedicated device tree on GitHub (i.e. `android_device_<oem>_<device>`).
 - When some device-specific components would take too much of unnecessary effort to get to work (for example, binaries being too old that would require shimming to run), and it's confirmed to be technically possible to import from the other similar devices/SoCs, do that, instead of wasting time on the unnecessary effort.
 
 ## Components that usually cannot be used from other devices

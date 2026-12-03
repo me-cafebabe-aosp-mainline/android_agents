@@ -189,3 +189,51 @@ for this feature to work. Can specify one explicitly via `TARGET_BOARD_INFO_FILE
 Fastboot knows what partitions to flash and how, by fastboot info file, which is like a script. 
 The build system could automatically generate it,
 however some special devices might need their own one, specified by `TARGET_BOARD_FASTBOOT_INFO_FILE`.
+
+## Adding and maintaining module build rules
+
+Note: This section has nothing to do with the board/device/product configuration files, and formal Makefile build targets.
+
+`Android.mk` is the file that declares module build rules, which existed from the beginning of AOSP.
+Usage of `Android.mk` is whitelisted starting from Android 16.
+
+`Android.bp` intends to replace `Android.mk`, which was introduced together with Soong build system in Android 7.
+
+`Android.mk` can depend on `Android.bp` modules, but `Android.bp` can never depend on `Android.mk` modules.
+
+Check out `build/make/core` for `Android.mk` module handling,
+and `build/soong/*/` for `Android.bp` module handling (can look at `*_test.go` for examples).
+
+Use `*_defaults` module types (e.g. `apex_defaults`, `cc_defaults`)
+when defining multiple `Android.bp` modules that shares a common scheme.
+
+## Soong namespace
+
+Soong namespace is primarily used to isolate different subtrees that has conflicting `Android.bp` modules each other.
+
+It is similar to the `ifeq ($(USE_THIS_PROJECT),true) ... endif` guard on Makefiles.
+
+Use `//<namespace>/<module>` to reference a module from a non-imported soong namespace.
+
+A soong namespace can import other soong namespaces,
+then it can reference modules from the imported soong namespace without the `//<namespace>` prefix.
+
+An `Android.bp` module inside a soong namespace can be included in `PRODUCT_PACKAGES`
+only if the soong namespace is listed on `PRODUCT_SOONG_NAMESPACES`.
+
+Example soong namespace definition on `Android.bp`:
+
+```
+soong_namespace {
+    imports: [
+        "hardware/qcom-caf/sm8250",
+        "hardware/qcom-caf/wlan",
+        "hardware/xiaomi",
+        "vendor/qcom/opensource/commonsys-intf/display",
+        "vendor/qcom/opensource/commonsys/display",
+        "vendor/qcom/opensource/dataservices",
+        "vendor/qcom/opensource/display",
+        "vendor/xiaomi/sm8250-common",
+    ],
+}
+```

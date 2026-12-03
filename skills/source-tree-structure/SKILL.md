@@ -5,6 +5,11 @@ description: Map of notable AOSP source tree paths. Use when looking for where a
 
 # Source tree structure
 
+## Common naming conventions for repositories on GitHub
+
+- `vendor/oem/device` -> `proprietary_vendor_oem_device`
+- `whatever/else/in/aosp-tree` -> `android_whatever_else_in_aosp-tree`
+
 ## Notes
 
 - Some distributions imports LineageOS components and rebrands it. For example, `hardware/lineage` can become `hardware/<distribution>`, interface name `vendor.lineage.` can become `vendor.<distribution>.`.
