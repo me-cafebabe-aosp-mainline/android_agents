@@ -74,6 +74,12 @@ People who are familiar with pre Project Treble era are welcome to improve this 
 
 4. Fix the seen issues, and repeat from step 2, until all the issues are resolved.
 
+## OSS kernel tree bringup flow
+
+1. 
+
+missing drivers
+
 ## Things to know before bringing up the device
 
 Two cases. The first reuses an existing Android OS or BSP. The second is a device that never ran Android, or a mainline-style kernel.
@@ -206,13 +212,16 @@ run `ldd <ELF file>` to get the most accurate ELF dependency chain
 ## Recommended behaviors
 
 - Add things into the appropriate places, keep everything organized properly.
+- Avoid making framework-sided hacks for specific hardware if possible.
 - Base on latest working OS when appropriate.
 - Commit every changes, even for temporary hacks (with "DNM" flag in this case).
-- Consider testing the source-built components by replacing the ones in the already working Android OS. Note that binaries from newer Android version would not work on older Android versions, unless if it's linked statically.
+- Consider testing the OSS components by replacing the ones in the already working Android OS. Note that binaries from newer Android version would not work on older Android versions, unless if it's linked statically.
 - If the device belongs to a family whose the other devices shares the same SoC family, consider maintaining basic compatibility with the other devices in the same family in the source code.
 - Initialize and use git when creating a new repository from scratch.
 - Keep on migrating to OSS components, and common/generic/upstream components while keeping the functionality.
+- Let a device tree be a standalone repository, never have it inside a monorepo.
 - Move onwards step by step, don't do multiple connected things or change too many variables at once.
+- Reserve some free space (with free inodes too) on at least the `vendor` partition, to allow temporary edits and quick testing. To do this, the filesystem must be EXT4, with `BOARD_EXT4_SHARE_DUP_BLOCKS` disabled.
 - Use control variable method to do testing and identify complicated issues.
 - When looking for a device tree to use as base, firstly look into the LineageOS organization. You can search for their devices in a local clone of LineageOS Wiki repository. If you cannot find a ideal one from LineageOS, then explore in this order: Device's own community > Family device tree on GitHub (i.e. `android_device_<oem>_<platform>-common`) > Dedicated device tree on GitHub (i.e. `android_device_<oem>_<device>`).
 - When some device-specific components would take too much of unnecessary effort to get to work (for example, binaries being too old that would require shimming to run), and it's confirmed to be technically possible to import from the other similar devices/SoCs, do that, instead of wasting time on the unnecessary effort.

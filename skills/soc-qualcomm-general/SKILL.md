@@ -9,13 +9,13 @@ For source tree integration, this skill currently only focuses on the strategy i
 
 ## SoC families and generations
 
+## Qualcomm open-source releases
+
 ## Major evolves in the software stack and BSP
 
 // TODO
 
 lk and uefi, mdss and drm, camera_v2 and camx, prima and qcacld, techpack, out-of-tree kernel modules and dts
-
-## Qualcomm open-source releases
 
 ## About the proprietary BSP
 
@@ -28,3 +28,5 @@ lk and uefi, mdss and drm, camera_v2 and camx, prima and qcacld, techpack, out-o
 `$(call inherit-product, hardware/qcom-caf/common/common.mk)`
 
 `include device/qcom/sepolicy`
+
+## Qualcomm SoC kernel upgrades
