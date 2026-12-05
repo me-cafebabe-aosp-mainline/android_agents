@@ -234,7 +234,7 @@ run `ldd <ELF file>` for the most accurate ELF dependency chain
 - Move one step at a time — avoid changing many connected variables at once.
 - Never write to or rely on non-Android partitions (e.g. the bootloader) unless explicitly allowed.
 - Leave free space (and free inodes) on at least `vendor` for quick edits and testing. The prerequisite is EXT4 with `BOARD_EXT4_SHARE_DUP_BLOCKS` disabled.
-- Record device-specific details in the device's agent instructions: hacks, workarounds, dos and don'ts.
+- Record device-specific hacks, workarounds, and dos and don'ts in the device's `AGENTS.md` (`device-tree-structure`).
 - Use controlled-variable testing for messy issues.
 - When looking for a base device tree, start with LineageOS. Search devices in a local LineageOS Wiki clone. If nothing ideal turns up there, try in this order: the device's own community > family tree on GitHub (`android_device_<oem>_<platform>-common`) > dedicated tree on GitHub (`android_device_<oem>_<device>`).
 - If a device-specific component would take too much pointless work (for example an old binary that needs heavy shimming) and importing from a similar device/SoC is technically fine, import it instead.

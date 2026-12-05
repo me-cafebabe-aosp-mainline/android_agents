@@ -70,9 +70,8 @@ Product does not exactly equal to device; Multiple products may belong to one sa
 - `userdebug`: `user` but keeps the ability to debug. LineageOS's official release builds picks this rather than `user`. In practice, this is enough for device bringup. Prefer using that for device bringup.
 - `eng`: For engineering.
 
-Products are defined by `PRODUCT_MAKEFILES` in `AndroidProducts.mk` files from many places.
 `lunch` takes `TARGET_PRODUCT [TARGET_RELEASE [TARGET_BUILD_VARIANT]]` or the one-argument form `product-release-variant`.
-`COMMON_LUNCH_CHOICES` is leftover menu data in the form `product-variant`.
+How a device tree defines those products is in `device-tree-structure`.
 
 `TARGET_RELEASE` is set to a release configuration. A section below explains it.
 
@@ -187,8 +186,7 @@ After building, run `fastboot flashall` to flash all the partition images.
 Alternatively, if you want the ZIP package of these instead,
 run `m updatepackage` to build it, and flash using `fastboot update <package>`.
 
-All devices requires specifying `board-info.txt` that contains at least `require board=<board>`
-for this feature to work. Can specify one explicitly via `TARGET_BOARD_INFO_FILE`.
+`fastboot flashall` needs a `board-info.txt`. The file's shape is in `device-tree-structure`. `TARGET_BOARD_INFO_FILE` selects one explicitly.
 
 Fastboot knows what partitions to flash and how, by fastboot info file, which is like a script. 
 The build system could automatically generate it,

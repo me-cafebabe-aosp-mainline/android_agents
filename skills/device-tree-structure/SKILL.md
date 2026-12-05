@@ -28,7 +28,7 @@ Soong's finder lists every `AndroidProducts.mk` under `device/`, `vendor/`, and 
 Each `AndroidProducts.mk` sets:
 
 - `PRODUCT_MAKEFILES` — one entry per lunch target. `path/to/<product>.mk` names the product from the filename. `<product>:path/to/file.mk` names it explicitly. `LOCAL_DIR` is that file's directory (`LOCAL_PATH` is not set here).
-- `COMMON_LUNCH_CHOICES` — old menu entries, `<product>-<user|userdebug|eng>`. It does not select the product. See `building-how-to`.
+- `COMMON_LUNCH_CHOICES` — old menu entries, `<product>-<user|userdebug|eng>`. It does not select the product.
 
 Product names must be unique across the whole tree. The makefile for `TARGET_PRODUCT` is imported, and `TARGET_DEVICE` is set from its `PRODUCT_DEVICE`.
 
@@ -339,13 +339,34 @@ PRODUCT_MODEL := <model>
 
 An `aosp_<device>.mk` is the same shape without the distro inherit. `PRODUCT_NAME` matches the filename.
 
+`board-info.txt`:
+
+```
+require board=<board>
+```
+
+Several codenames are `require board=<board>|<other>`. The default path is `$(TARGET_DEVICE_DIR)/board-info.txt`. `fastboot flashall` uses this file (`building-how-to`).
+
+`lineage.dependencies`:
+
+```json
+[
+  {
+    "repository": "android_device_<oem>_<device>-common",
+    "target_path": "device/<oem>/<device>-common"
+  }
+]
+```
+
+Roomservice reads this file on `lunch`. Optional `branch`, `remote`, and `"type": "kernel"` are in `repositories-management`.
+
 ## Places for typical definitions
 
 | What | Where |
 |------|--------|
 | `BOARD_*` | Board makefiles |
 | `PRODUCT_*` | Product makefiles (`<distro>_<device>.mk`, `device.mk`, and makefiles they inherit). Not in board makefiles |
-| `TARGET_*` | The makefile that already has that section. Prefer the board makefile |
+| `TARGET_*` | Board makefile when it is about the board. Device or product makefile when it is about the product |
 | `include` | Where the other file has to run at that line. Board makefiles use it for the common board file |
 | `inherit-product` | Product makefiles. Not in board makefiles |
 | `soong_config_set` | Board makefile when it is about the board. Device or product makefile when it is about the product |
@@ -393,7 +414,7 @@ The current makefile runs to the end, including lines below the `inherit-product
 Consequences for `PRODUCT_*` (the list is `_product_list_vars` and `_product_single_value_vars` in `product.mk`):
 
 - List variables (`PRODUCT_PACKAGES`, `PRODUCT_COPY_FILES`, and the rest of the list) are concatenated. Each parent's items are inserted where that `inherit-product` call sits, so call order is the order of the items. The comment `Most specific first` above those calls is about this order. Use `+=`. A later `:=` replaces the inherit tags recorded earlier in the file, and the inherited items are dropped.
-- Single-value variables (`PRODUCT_DEVICE`, `PRODUCT_NAME`, `PRODUCT_MODEL`, and the rest of that list): a value set in the current makefile wins, whether the assignment is above or below the `inherit-product` lines. Set identity variables in the lunch makefile. If it sets none, the value comes from the alphabetically first inherited makefile that has one. Call order does not.
+- Single-value variables (`PRODUCT_DEVICE`, `PRODUCT_NAME`, `PRODUCT_MODEL`, and the rest of that list): a value set in the current makefile wins, whether the assignment is above or below the `inherit-product` lines. Set identity variables in `$(PRODUCT_NAME).mk`. If it sets none, the value comes from the alphabetically first inherited makefile that has one. Call order does not.
 
 The board makefile runs after every product makefile, so it can read what they set. A product makefile cannot read a variable that is set only in the board makefile.
 
@@ -407,7 +428,7 @@ Most `PRODUCT_*` are frozen at the end of `product_config.mk`, before the board 
 
 `readonly-final-product-vars` in `main.mk` runs before any `Android.mk`. Those files define modules. They are the wrong place for `PRODUCT_*` and `BOARD_*`.
 
-The finder records the first `Android.mk` in each directory and stops there (`out/.module_paths/Android.mk.list`). Every such file in the tree is included, not only the current device. Nested `Android.mk` files are included only when a parent pulls them in (`all-makefiles-under`). Guard that include with `USES_DEVICE_<OEM>_<DEVICE>`, set from the board makefile, so other devices do not define their modules and so every product that includes this board file (a second kernel, a unified tree) still builds them. A guard on `TARGET_DEVICE` alone misses those other product names.
+The finder records the first `Android.mk` in each directory and stops there (`out/.module_paths/Android.mk.list`). Every such file in the tree is included, not only the current device. `all-makefiles-under` lists only the next directory level (`$(wildcard $(1)/*/Android.mk)`). A file deeper than that is included only when each directory above it calls `all-makefiles-under` again. Guard that include with `USES_DEVICE_<OEM>_<DEVICE>`, set from the board makefile, so other devices do not define their modules and so every product that includes this board file (a second kernel, a unified tree) still builds them. A guard on `TARGET_DEVICE` alone misses those other product names.
 
 `Android.bp` is independent of this. Soong reads it, and a `soong_namespace` contributes packages only when it is listed in `PRODUCT_SOONG_NAMESPACES`. See `building-how-to`.
 
@@ -417,7 +438,7 @@ One build of one device tree supports several devices at once. Components that d
 
 The usual runtime split:
 
-- The vendor init library (`vendor_load_properties()`, selected with `soong_config_set,libinit,vendor_init_lib`) reads a stable hardware id from sysfs, the cmdline, or the bootloader, and sets that variant's `ro.product.brand`, `ro.product.device`, `ro.product.model`, density, and fingerprint. Don't over-rely on it; It is built into the system image and does not exist while running GSI.
+- The vendor init library (`vendor_load_properties()`, selected with `soong_config_set,libinit,vendor_init_lib`) reads a stable hardware id from sysfs, the cmdline, or the bootloader, and sets that variant's `ro.product.brand`, `ro.product.device`, `ro.product.model`, density, and fingerprint. Don't over-rely on it. It is built into the system image and is absent while a GSI is running.
 - An init script or rc sets vendor properties from the same id (audio calibration, which HAL to start). Init rc can start a service when one of those properties matches.
 - RROs set `android:requiredSystemPropertyName` and `android:requiredSystemPropertyValue`, so only the matching overlay applies. Shipping every variant's overlay in the one image is normal.
 - `TARGET_OTA_ASSERT_DEVICE` lists every codename the package is allowed to install on.
@@ -430,11 +451,9 @@ A family tree is the other way to share code. Each device has its own lunch targ
 
 ### `AGENTS.md`
 
-Agents read this before touching the repository. Record device-specific hacks, workarounds, and dos and don'ts here (`device-bringup-overview`). Also say what the tree is, which docs to read first, and which facts belong in a common tree instead of this one.
+Agents read this before touching the repository. Record device-specific hacks, workarounds, and dos and don'ts here. Also say what the tree is, which docs to read first, and which facts belong in a common tree instead of this one.
 
-Name the skills from the `agents` skill set that apply here, on top of `general`. That is the device-relevant ones: `device-tree-structure`, `device-bringup-overview`, and the SoC, OEM, or kernel skills when they match this device.
-
-Link shared guides. Do not paste the skills or the guides in.
+Mention the agent skill series from the `agents` repository (`skills/`). Link shared guides. Do not paste them in.
 
 ### `README.md`
 

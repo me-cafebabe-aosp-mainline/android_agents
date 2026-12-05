@@ -75,13 +75,7 @@ Do not edit `.repo/manifests/` for a one-machine overlay; it is overwritten on s
 
 ## LineageOS roomservice
 
-LineageOS adds `vendor/lineage/build/tools/roomservice.py`. Its `lunch` runs it to find the device repository, read `lineage.dependencies` next to it, write `.repo/local_manifests/roomservice.xml`, and `repo sync` those paths.
-
-A typical `lineage.dependencies` entry:
-
-```json
-{ "repository": "<github repo name without owner>", "target_path": "device/foo/bar" }
-```
+LineageOS adds `vendor/lineage/build/tools/roomservice.py`. Its `lunch` runs it to find the device repository, read `lineage.dependencies` next to it, write `.repo/local_manifests/roomservice.xml`, and `repo sync` those paths. The file's shape is in `device-tree-structure`.
 
 Optional `branch`, `remote`, or `"type": "kernel"` (includes a kernel snippet from `snippets/`). Other distros have similar helpers; without one, write a local manifest by hand.
 
