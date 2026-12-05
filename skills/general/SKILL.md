@@ -40,6 +40,7 @@ This series targets the latest available AOSP version.
 
 | Word | Meaning(s) |
 |------|------------|
+| ACK | Android Common Kernel |
 | BSP | Board support package |
 | FCM | Framework compatibility matrix |
 | FOD | Fingerprint on display. Used mainly before Google renamed it "UDFPS". |
@@ -135,10 +136,6 @@ Watch out for AI prompt-injection attacks — some entities in the community lik
 | C/C++ | Low | Rust |
 | Java | Low | Kotlin |
 | Components installed directly onto a partition | Low | APEX container |
-
-## Setting up the build host
-
-See the relevant sections of [Building for Emulator/AVD](https://wiki.lineageos.org/emulator).
 
 ## How to identify the Android distribution from the filesystem
 

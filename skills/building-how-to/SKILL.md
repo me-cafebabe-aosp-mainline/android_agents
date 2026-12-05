@@ -9,6 +9,10 @@ This skill describes how to build in AOSP source tree.
 
 Note: Not all distributions follows the common steps, some of them might invent their own alternative, with description on their wiki or README in their manifest repository.
 
+## Setting up the build host
+
+See the relevant sections of [Building for Emulator/AVD](https://wiki.lineageos.org/emulator).
+
 ## Typical steps to prepare for building
 
 1. Setup the build environment:
