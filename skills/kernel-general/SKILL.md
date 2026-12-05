@@ -1,12 +1,15 @@
 ---
 name: kernel-general
 description: >-
-  Android kernel tree layout, GKI/pre-GKI categories, common paths for
-  defconfigs, device trees, and modules, plus keeping deprecated kernels
-  alive and inline kernel builds (CodeLinaro/LineageOS). Use when working
-  on Android kernels, choosing GKI vs legacy trees, locating dts/defconfig/
-  techpack paths, rebasing or building a device kernel, or asking about
-  ION/DMABUF and ACK/SLTS maintenance.
+  Android kernel orientation: pre-GKI vs GKI 1.0/2.0 and related subsystem
+  shifts (ION/DMA-BUF, SDCardFS/FUSE, FBE), common AOSP paths for trees,
+  DTs, modules, and defconfigs, OEM kernel tarball intake, keeping
+  deprecated kernels on ACK/SLTS, rebasing device deltas onto ACK/SoC bases
+  (including GKI image vs vendor modules), and inline builds via CodeLinaro,
+  LineageOS, and Kleaf. Use when classifying or locating an Android kernel
+  tree, importing an OEM kernel release tarball, rebasing or updating a
+  device/family kernel, maintaining an old major, or wiring inline/Kleaf
+  kernel builds.
 ---
 
 # Kernel general
@@ -24,6 +27,7 @@ For device kernel bringup and choosing a base kernel, see `device-bringup-overvi
 - 5.4 onwards: ION → DMA-BUF
 - 5.4 onwards: SDCardFS deprecation
 - `android12-5.4` onwards: FUSE passthrough
+- 4.14 onwards: FBE v2 + Metadata encryption mechanisms for userdata
 
 ## Common styles for kernel trees
 
@@ -52,6 +56,38 @@ In addition to "Minimal kernel requirements" in `device-bringup-overview`:
 
 - Bring CVE fixes from a supported ACK branch.
 - Take SLTS updates from organizations such as CIP and OpenELA.
+
+## OEM kernel tarballs
+
+OEM (or ODM) "kernel source" drops are often a tarball, not a git history.
+Treat them as **source intake**, then move to a known public base — do not live on the tarball long term.
+For the prove-then-rebase loop, see "OSS kernel bringup flow" in `device-bringup-overview`.
+For commit provenance when importing, see `general`.
+
+Conceptual flow:
+
+1. **Prove the drop** — unpack, build with the OEM's stated defconfig/fragments, and boot that artifact on a working OS before cleanup or rebase. A tarball that does not rebuild is evidence, not a base.
+2. **Snapshot in git with provenance** — import as a vendor-drop commit (or tag): download URL or portal name, build/firmware id, date, and path inside the archive. The tarball is a snapshot; do not invent fake history for it.
+3. **Identify the real base** — kernel version, ACK-like markers, SoC defconfig/techpack layout, and DT style point at an ACK + SoC generation. Use that to pick a public 1+2 base (see rebasing below), not to stay on the dump.
+4. **Separate the device delta** — board/device DTs, defconfig fragments, and unique drivers/modules for the *shipping* device. While curating, drop EVT/DVT leftovers, random upstream cherry-picks, and OEM-framework-only optimizations; that delta is what you carry forward.
+5. **Rebase or re-apply onto a public base** — replay the delta onto ACK/SoC (or a clean community tree). Prefer that over growing commits on top of the raw import forever.
+6. **Stop depending on the tarball** — once the public-base tree builds and boots, the OEM drop is reference material, not the day-to-day tree.
+
+### What tarballs often get wrong
+
+- Incomplete trees: out-of-tree modules only as `vendor` prebuilts, or headers without matching sources
+- No useful history: ACK/SoC/OEM changes flattened into one tree
+- Not bit-identical to the shipped boot image, even when the drop looks "complete"
+- Proprietary DT under `dts/vendor` (or equivalent) with little upstream-style DT alongside it
+- Build glue aimed at the OEM's internal Android version, not yours
+- Random cherry-picks from upstreams, often without clear reason or commit metadata
+- Leftover code for early engineering device variants (EVT/DVT and similar) that never shipped
+- Optimizations written only for the OEM's own Android framework
+
+### Licensing and redistribution
+
+Kernel code is usually under GPL-family terms, but the archive can still mix non-redistributable bits or incomplete corresponding source.
+Record where the drop came from, do not redistribute what you cannot justify, and prefer moving unique device work onto a clearly redistributable public base.
 
 ## Rebasing a kernel tree
 
@@ -90,6 +126,8 @@ Rewrite on the new base when APIs or subsystems moved (common across majors: ION
 
 Drop rather than fight:
 - Drivers and configs for hardware this device does not have
+- Leftover EVT/DVT (or other engineering-variant) code that came along with an OEM tarball
+- Opaque upstream cherry-picks and OEM-framework-only optimizations that AOSP does not need
 - OEM kernel hacks that only existed to paper over a bad userspace
 - Stale build glue that the new tree or inline/Kleaf setup replaces
 
