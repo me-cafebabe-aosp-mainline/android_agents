@@ -135,6 +135,7 @@ Using it may still require adaptations to match ODM/OEM-defined behavior.
 Some OEMs ship components from companies that issue DMCA takedowns against public repos containing their code —
 notably "Megvii Technology Ltd." and "SenseTime Group Ltd.".
 Do not redistribute those components publicly. If they show up as ELF libraries, try shim libraries that replace them.
+When the extractor refuses them, and when a private list may still name them, see `proprietary-files`.
 
 #### How far a BSP branch can go
 

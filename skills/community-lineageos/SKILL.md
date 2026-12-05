@@ -13,7 +13,7 @@ For common public information, look into LineageOS Wiki (local `lineage_wiki` cl
 - Use Gerrit: `pages/how-tos/using_gerrit.md` (https://wiki.lineageos.org/how-to/using-gerrit)
 - Submit a device: `pages/submitting_device.md` (https://wiki.lineageos.org/submitting_device.html)
 - Add a device to the wiki: `pages/internal/adding_device.md` (https://wiki.lineageos.org/addingdevice-howto.html)
-- Proprietary blobs: `pages/internal/working_with_blobs.md` (https://wiki.lineageos.org/proprietary_blobs.html)
+- Proprietary blobs: `pages/internal/working_with_blobs.md` (https://wiki.lineageos.org/proprietary_blobs.html). List grammar and extract-utils are in `proprietary-files`.
 
 ## LineageOS abbreviates
 
