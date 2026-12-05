@@ -1,62 +1,72 @@
 ---
 name: kernel-general
-description:
+description: >-
+  Android kernel tree layout, GKI/pre-GKI categories, common paths for
+  defconfigs, device trees, and modules, plus keeping deprecated kernels
+  alive and inline kernel builds (CodeLinaro/LineageOS). Use when working
+  on Android kernels, choosing GKI vs legacy trees, locating dts/defconfig/
+  techpack paths, rebasing or building a device kernel, or asking about
+  ION/DMABUF and ACK/SLTS maintenance.
 ---
 
 # Kernel general
 
-For device kernel bringup related information, and choosing the correct base kernel for a device, refer to the skill `device-bringup-overview`.
+For device kernel bringup and choosing a base kernel, see `device-bringup-overview`.
 
 ## Kernel categories
 
-- Early versions in 3.x: One branch for multiple Android versions
+- Early 3.x: one branch covers multiple Android versions
 - 4.14 and earlier: pre-GKI kernels
-- 4.19: early GKI development kernel, is still mainly used in the legacy way
-- 5.4: GKI 1.0. In practice this still isn't generic enough and doesn't behave the same as the expectations of a GKI kernel yet. 
+- 4.19: early GKI development kernel; still mostly used the legacy way
+- 5.4: GKI 1.0. In practice still not generic enough, and does not yet behave like a real GKI kernel
 - 5.10 onwards: GKI 2.0
-- 4.14 onwards: ION v1 -> ION v2
-- 5.4 onwards: ION -> DMABUF
+- 4.14 onwards: ION v1 → ION v2
+- 5.4 onwards: ION → DMA-BUF
+- 5.4 onwards: SDCardFS deprecation
+- `android12-5.4` onwards: FUSE passthrough
 
-## Common styles for the kernel trees
+## Common styles for kernel trees
 
-Kernel tree path in AOSP tree:
-- SoC base kernel by SoC vendor: `kernel/msm-4.19`
+Kernel tree paths in an AOSP tree:
+- SoC base kernel from the SoC vendor: `kernel/msm-4.19`
 - Device-specific kernel: `kernel/<oem>/<device>`
-- Device family kernel: `kernel/<oem>/<platform>`
-- Community maintained mainline kernel per SoC family: `kernel/mainline/<SoC>-mainline` (matches with their organization name)
+- Device-family kernel: `kernel/<oem>/<platform>`
+- Community-maintained mainline kernel per SoC family: `kernel/mainline/<SoC>-mainline` (matches the org name)
 
 Linux device trees:
-- Usual device-specific device trees: `arch/arm64/boot/dts/<SoC>/<device>`
-- SoC vendor proprietary device trees: `arch/arm64/boot/dts/vendor` -> `vendor/<SoC vendor>/proprietary/devicetrees` in Android BSP tree
+- Usual device-specific DTs: `arch/arm64/boot/dts/<SoC>/<device>`
+- SoC-vendor proprietary DTs: `arch/arm64/boot/dts/vendor` → `vendor/<SoC vendor>/proprietary/devicetrees` in the Android BSP tree
 
 Driver modules:
-- In-tree modules (can be symlinks): `drivers/staging/prima`, `techpack/audio`
-- Out-of-tree modules: `vendor/qcom/opensource/audio-kernel` in AOSP tree
+- In-tree modules (may be symlinks): `drivers/staging/prima`, `techpack/audio`
+- Out-of-tree modules: e.g. `vendor/qcom/opensource/audio-kernel` in the AOSP tree
 
 Kernel configurations:
 - SoC defconfig: `arch/arm64/configs/(vendor)?/<SoC>_defconfig`
 - LineageOS device-specific defconfig (rarely used today): `arch/arm64/configs/lineageos_<device>_defconfig`
-- Device-specific config fragments: `<device family>.config` and `<device>.config` in plain, subdirs, or out-of-tree
+- Device-specific config fragments: `<device family>.config` and `<device>.config` in-tree, in subdirs, or out-of-tree
 
 ## Keeping deprecated kernels alive
 
-In addition to the section "Minimal kernel requirements" in `device-bringup-overview` skill:
+In addition to "Minimal kernel requirements" in `device-bringup-overview`:
 
 - Bring CVE fixes from a supported ACK branch.
-- Receive SLTS updates from organizations like CIP and OpenELA.
+- Take SLTS updates from organizations such as CIP and OpenELA.
 
 ## Rebasing a kernel tree
 
-In addition to the section "OSS kernel bringup flow" in `device-bringup-overview` skill:
+In addition to "OSS kernel bringup flow" in `device-bringup-overview`:
 
 (To be added)
 
 ## Inline kernel building support
 
-This is a CodeLinaro and LineageOS addon.
+This is a CodeLinaro and LineageOS add-on.
 
-Pure AOSP does not support building kernels inline, they only accept using kernels built from their dedicated build system for kernels.
+Pure AOSP does not support building kernels inline; it only accepts kernels built with its dedicated kernel build system.
 
-CodeLinaro have the major part of the inline kernel build rules on `AndroidKernel.mk` at root of their kernel trees.
+CodeLinaro keeps most of the inline kernel build rules in `AndroidKernel.mk` at the root of its kernel trees.
 
-For LineageOS-based distributions, check out `vendor/<distribution>/{build,config}/` for the inline kernel build rules.
+For LineageOS-based distributions, see `vendor/<distribution>/{build,config}/` for the inline kernel build rules.
+
+Latest LineageOS have added support for building GKI 2.0 kernel trees using Kleaf kernel build system during build bootstrap.

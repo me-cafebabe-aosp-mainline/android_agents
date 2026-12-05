@@ -10,5 +10,6 @@ Heavily WIP. Those empty skills are meant to be written later.
 
 ## Rules of maintaining agent skills in this directory
 
+- Follow common best practices for the `description` field on the skill header, there's no need to see how the existing skills do.
 - Keep it readable and maintainable for human developers.
 - Keep one single skill reasonably small and tidy.
