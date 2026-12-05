@@ -1,6 +1,15 @@
 ---
 name: building-how-to
-description: How to build in AOSP source tree. Use when building components using AOSP build system in AOSP source tree. (TODO)
+description: >-
+  Configure and run a build in an AOSP or AOSP-derived source tree: envsetup,
+  product and variant selection, release configs, build variables, partition
+  images, OTA packages, and fastboot flashall. Use when sourcing
+  build/envsetup.sh, running lunch, breakfast, brunch, m, or mka, choosing
+  TARGET_PRODUCT, TARGET_BUILD_VARIANT, or TARGET_RELEASE, building bootimage,
+  systemimage, vendorimage, otapackage, or bacon, flashing with fastboot
+  flashall or fastboot update, reading out/ or get_build_var, writing
+  Android.bp or Android.mk module rules, using Soong namespaces, or when the
+  user runs /building-how-to.
 ---
 
 # Building how-to
