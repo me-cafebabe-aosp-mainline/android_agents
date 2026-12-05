@@ -1,23 +1,43 @@
 ---
 name: implementing-generic-hals
 description: >-
-  Implementing a generic HAL: kernel-backed services, legacy wrappers, and
-  vendor extension interfaces. Use when writing or extending an open-source
-  HAL, packaging a HAL as an APEX, adding a VINTF fragment, a control
-  interface, or a settings app, or selecting one from
-  device/mainline/common/optional.
+  Implementing a generic HAL in the tree the user named: kernel-backed
+  services, legacy wrappers, and vendor extension interfaces. Use when
+  writing or extending an open-source HAL, packaging a HAL as an APEX,
+  adding a VINTF fragment, a control interface, or a settings app.
+  hardware/mainline/common and hardware/lineage/interfaces are the worked
+  examples, not a default destination.
 ---
 
 # Implementing generic HALs
 
 A generic HAL implements one stable interface for a class of hardware. It probes what the kernel exposes, and it keeps board-specific values in properties or config files.
 
-Two collections hold these implementations:
+## Where the HAL goes
+
+The tree the user named is the destination. Match the siblings already in that tree: the directory, the implementation's short name, the copyright header (`coding-style`), the APEX signing key, the sepolicy, and the compatibility matrix.
+
+`hardware/mainline/common` and `hardware/lineage/interfaces` are the examples this skill quotes. Extend one of them when the user asked to change it, or when the new hardware belongs in a HAL that already lives there. A request to implement a HAL for another tree is not a request to add files to those two.
+
+Before writing a new service, look through both collections and through `device/mainline/common/optional/README.md`. That README is the catalog of HALs a mainline device tree can already select. When one of them already does the job, select it from the device makefile. Leave the new code out of those trees.
+
+In the destination tree:
+
+- Put the sources next to that tree's other HALs.
+- The short name is the one its siblings use. The examples below use `mainline` and `lineage`.
+- An APEX that replaces the platform HAL for that domain keeps the manifest name `com.android.hardware.<domain>`. The module name carries the implementation. The signing key and certificate are the ones sibling APEXes in that tree use.
+- SELinux, `service_contexts`, and `file_contexts` for the HAL and its app go in the vendor policy of the device tree that installs them.
+- A vendor interface uses that tree's owner: `vendor.<owner>.<domain>`. Its optional compatibility-matrix entry ships with that tree. `vendor.mainline.*`, `vendor.lineage.*`, and the matrices named later belong to those two trees. Reuse one of those interfaces when the destination tree already depends on it. Do not take that dependency only to reuse the name, and do not add the new interface to the other tree's matrix.
+- Install the module the way that device tree already installs HALs. `PRODUCT_PACKAGES` is the usual mechanism. `device/xiaomi/violet` adds `android.hardware.light-service.lineage` that way. A `TARGET_<DOMAIN>_HAL` value under `device/mainline/common/optional/` is only for a mainline device tree.
+
+Properties stay `vendor.<domain>.*` in every tree. That prefix belongs to the HAL domain and is shared by every implementation of it.
+
+The two example collections:
 
 - `hardware/mainline/common` is for a mainline Linux kernel. The same components build on pristine AOSP, so names in this tree do not contain `lineage` or `lineageos`. Copyright headers still name The LineageOS Project. The header form is `coding-style`.
 - `hardware/lineage/interfaces` holds generic services, wrappers, and Lineage-only interfaces. Modules there use `lineage` in the service name and `vendor.lineage.*` for extension interfaces. Follow the sibling module in that tree.
 
-Read the component's `AGENTS.md` and `README` before editing its code. Nested agent files are not loaded just because the repo root was. A component `INITIAL_IMPLEMENTATION.md` is a one-time bring-up brief: follow its design, and leave the file alone during later feature work. `interfaces/power/mainline` and `interfaces/thermal/mainline` are still briefs, with no service yet. The sensors implementation to extend is `interfaces/sensors/mainline`. `interfaces/sensors/mainline_orig` is an older copy of the same HAL.
+Read the component's `AGENTS.md` and `README` before editing its code. Nested agent files are not loaded just because the repo root was. A component `INITIAL_IMPLEMENTATION.md` is a one-time bring-up brief: follow its design, and leave the file alone during later feature work. Inside `hardware/mainline/common`, `interfaces/power/mainline` and `interfaces/thermal/mainline` are still briefs, with no service yet. The sensors implementation to extend there is `interfaces/sensors/mainline`. `interfaces/sensors/mainline_orig` is an older copy of that HAL.
 
 Where the trees sit is `source-tree-structure`. Which HALs a device needs at boot, and when to wrap a vendor blob instead of rewriting it, are `device-bringup-overview`. C++ and Kotlin style, SPDX headers, and formatters are `coding-style`. Commit messages are `git-commit-style`. When a change has to cover every case of a rule, not only the one in the request, that is `general` ("Scope of a change"). Builds, tree-wide search, and flashing follow `general` too.
 
@@ -31,7 +51,7 @@ Where the trees sit is `source-tree-structure`. Which HALs a device needs at boo
 | Wrapper | The interface the framework calls now, in front of `libhardware` or an older HIDL the device still ships. | Lineage camera AIDL over `camera_module`, fingerprint `Legacy2Aidl`, vibrator `aidl-legacy` over `vibrator.h`, `android.hardware.sensors@2.0-subhal-impl-1.0` over a sensors 1.0 poll device, radio 1.4 legacy and the radio config 1.1 wrapper. Mainline audio effect `legacy`. |
 | Vendor extension | An interface AOSP does not call. VINTF-stable. A separate backend when the kernel API differs. | `vendor.lineage.livedisplay` (sysfs vs SDM), `vendor.lineage.health` (charging control and fast charge), `vendor.lineage.touch` (one interface per feature), `vendor.lineage.powershare`. `vendor.mainline.audio` and `vendor.mainline.sensors` are the settings-app side of a HAL, not a second interface for the framework. |
 
-`hardware/lineage/interfaces/_backend` and `_frameworks` are interface support libraries (radio config HAL sources, display service, stats). They are not HAL services to copy. `power-libperfmgr` is a maintained fork of the AOSP libperfmgr power HAL. New allocator work goes under `interfaces/`, not `libhardware/gralloc/gbm`.
+`hardware/lineage/interfaces/_backend` and `_frameworks` are interface support libraries (radio config HAL sources, display service, stats). They are not HAL services to copy. `power-libperfmgr` is a maintained fork of the AOSP libperfmgr power HAL. A new allocator is an AIDL HAL beside the other HALs in the destination tree. `hardware/mainline/common/libhardware/gralloc/gbm` is the older libhardware allocator.
 
 A new binary is for a different kernel interface. Lineage USB ships four services. `aidl-basic` and HIDL `1.3-basic` publish one fixed UFP port and report role switch as not supported. `1.3-dual_role_usb` and `1.1-typec` drive ports that can change role. A board-specific sysfs path is a property or a Soong config. `lineage_usb` `usb_control_path` and `lineagelight` `scan_for_backlight_devices` are that kind of switch. The service reports the abilities the backend actually has.
 
@@ -41,7 +61,7 @@ LiveDisplay's sysfs service registers each feature (`IAdaptiveBacklight`, `IDisp
 
 The contract, the example or default implementation, and VTS live in `hardware/interfaces/<domain>/aidl/`. VTS is the `vts/` subdirectory. Behavior matches that VTS. AOSP framework compatibility matrices for those interfaces live in `hardware/interfaces/compatibility_matrices`.
 
-Look for an implementation that already exists before writing one. Mainline device trees select HALs from both collections through `device/mainline/common/optional/`. The catalog is `device/mainline/common/optional/README.md`.
+Whether a service already exists, and which tree receives the new files, is Where the HAL goes.
 
 Extend a backend, a device class, or a quirk table when the new hardware speaks an API the service already has. Add a service when the instance does not exist yet, or when the kernel API is one the current service does not speak.
 
@@ -57,7 +77,7 @@ The frontend implements the AIDL and contains no driver quirks. A backend speaks
 
 Probe first: sysfs, ioctl, uevent, ALSA cards, V4L2 nodes, DRM nodes. The common case works with no config. Properties and config files carry what probing cannot know, such as a mount matrix, effect durations, which DRM card when several exist, or a sysfs path that is not the standard one. The property prefix is `vendor.<domain>.*`, shared by every implementation of that domain. Document each key in the component `README`.
 
-Soong config chooses which modules and compile-time flags the product builds (`mainline_audio`, `sensors_hal_mainline`, `camera_hal_mainline`, `lineagelight`, `lineage_usb`). The setter syntax is `soong-config-examples`. The HAL source does not name a board.
+Soong config chooses which modules and compile-time flags the product builds. Name the namespace after the component. `mainline_audio`, `sensors_hal_mainline`, `camera_hal_mainline`, `lineagelight`, and `lineage_usb` are namespaces those HALs already have. The setter syntax is `soong-config-examples`. The HAL source does not name a board.
 
 Missing optional hardware, or a missing config directory, drops that feature. The HAL still serves what it found.
 
@@ -85,6 +105,8 @@ Useful sources, relative to the tree root:
 
 ## Names in `hardware/mainline/common`
 
+The suffix is the destination tree's short name, from Where the HAL goes. This table is `hardware/mainline/common`, whose short name is `mainline`.
+
 Start from the reference implementation under `hardware/interfaces/<domain>/aidl/default/` (the `cc_binary`, and the `service` line in its rc). Replace a trailing `.example`, `.default`, or `-default` with the implementation's short name. Append the short name when the reference has no such suffix.
 
 `<domain>` follows the AIDL package path: `sensors`, `audio`, `graphics.allocator`, `graphics.composer`, `usb.gadget`, `camera.provider`.
@@ -100,7 +122,7 @@ Start from the reference implementation under `hardware/interfaces/<domain>/aidl
 
 The manifest name is what makes the APEX an alternative to the default one for that HAL. Several modules may share it. The module name is how the build tells them apart. Changing the manifest name to include the implementation produces an APEX that does not replace the default.
 
-These APEXes use `key: "com.android.hardware.key"` and `certificate: ":com.android.hardware.certificate"`. They are `vendor: true` and `updatable: false`: they are not Mainline-train modules. They still set `supportsRebootlessUpdate` so a test install can replace them without a reboot.
+APEXes in this tree use `key: "com.android.hardware.key"` and `certificate: ":com.android.hardware.certificate"`. They are `vendor: true` and `updatable: false`: they are not Mainline-train modules. They still set `supportsRebootlessUpdate` so a test install can replace them without a reboot.
 
 When the framework starts and restarts the HAL by a fixed service name, keep that name. Audio does this. `audioserver.rc` restarts `vendor.audio-hal-aidl`, so the mainline audio rc registers that stock name and points it at `android.hardware.audio.service-aidl.mainline`. The binary name still carries `mainline`.
 
@@ -145,7 +167,9 @@ Run in the existing `hal_<domain>_default` domain when that domain already has t
 
 A Soong `run_as_root` flag exists on some HALs so a developer can skip device-node permissions. Products leave it unset.
 
-## Wiring into a device tree
+## Wiring into a mainline device tree
+
+This section is only the switch inside a mainline device tree. Any other destination follows Where the HAL goes.
 
 For a mainline device tree the implementation and the switch are different repositories.
 
@@ -158,7 +182,7 @@ For a mainline device tree the implementation and the switch are different repos
 
 The device makefile sets `TARGET_<DOMAIN>_HAL` to the short name (`mainline`, `lineage`, `lineage-basic`). The optional makefile installs the package only when the variable matches. `optional/_template.mk` is the empty skeleton.
 
-With a new HAL:
+With a new HAL in that mainline device tree:
 
 - Add `optional/<dir>/product.mk`, and `board.mk` or a `sepolicy/` directory when the HAL needs them.
 - Add one row to `optional/README.md`: the variable, the value, the directory, and one line on what it is, with a link to the HAL `README`.
@@ -167,13 +191,11 @@ With a new HAL:
 - If the sources were imported, add a row to the Upstreams table in `hardware/mainline/common/README.md`.
 - Leave the default that existing devices already get.
 
-A device tree that does not use `device/mainline/common/optional` installs the module itself. `device/xiaomi/violet` adds `android.hardware.light-service.lineage` to `PRODUCT_PACKAGES`.
-
 The optional makefile also installs the pieces that have to travel with the HAL: the product-side compatibility matrix, a privileged product app, an Android TV overlay when `PRODUCT_IS_ATV` is true, and feature XMLs that are true for every device that selects this HAL.
 
 ## Settings app and control interface
 
-Add an app when a person needs to change HAL behavior the framework API does not expose. The app ships inside the HAL APEX (`apps:` on the `apex` module), and its sources live in `settings/` next to the HAL, so the app, the HAL, and the interface between them update together.
+Add an app when a person needs to change HAL behavior the framework API does not expose. The app ships inside the HAL APEX (`apps:` on the `apex` module), and its sources live in `settings/` next to the HAL, so the app, the HAL, and the interface between them update together. Package names, the state directory, and the SELinux domain use the destination tree's owner, from Where the HAL goes. The `mainline` strings in this section are that tree's.
 
 An APK inside a vendor APEX is a vendor app. PackageManager scans it as part of `/vendor/apex`. That decides permissions and SELinux.
 
@@ -197,7 +219,7 @@ Every static library the app links must be `apex_available` for this APEX. Andro
 
 ### SELinux for the app
 
-With no rule of its own, the app runs as `priv_app` or `platform_app`. Those are `coredomain` and may not call a vendor service. Give it a vendor domain in `device/mainline/common/sepolicy/vendor`:
+With no rule of its own, the app runs as `priv_app` or `platform_app`. Those are `coredomain` and may not call a vendor service. Give it a vendor domain in the vendor policy of the device tree that installs the app. In a mainline device tree that file is `device/mainline/common/sepolicy/vendor/seapp_contexts`:
 
 ```
 user=_app isPrivApp=true name=vendor.mainline.audio.settings domain=mainline_audio_settings_app type=app_data_file levelFrom=all
@@ -211,7 +233,7 @@ The domain is `type <domain>, domain;` and `app_domain(<domain>)`. It may `find`
 
 ### The control interface
 
-The package is `vendor.mainline.<domain>`, with the interface the app needs (`IControl`, `IVirtualSensors`, and so on). The framework never calls it. When a `vendor.lineage.*` interface already covers the feature, implement that interface, or a backend of it. A second control interface beside it splits the clients.
+The package is `vendor.<owner>.<domain>`, with the interface the app needs (`IControl`, `IVirtualSensors`, and so on). In the mainline tree `<owner>` is `mainline`. The framework never calls it. When the destination tree already has an interface for this feature, implement that interface, or a backend of it. A second control interface beside it splits the clients. Which owner to use is Where the HAL goes.
 
 The interface is VINTF-stable: `stability: "vintf"` on the `aidl_interface`, and `@VintfStability` on every type. Both ends shipping in one APEX does not relax this. A binder of an unstable interface served by a vendor process has vendor stability, and the app process runs the system's libbinder. The call fails with "Cannot do a user transaction on a vendor stability binder". The check is in `frameworks/native/libs/binder/BpBinder.cpp`.
 
@@ -222,9 +244,9 @@ Versioning:
 - Freeze with `m <name>-freeze-api` before the interface ships.
 - To change a frozen interface: set `frozen: false`, edit, run `m <name>-update-api`. That makes the next version the latest. In the same change, bump the HAL's VINTF fragment to that version, widen the compatibility-matrix entry to the range (`1-2`), and switch the `-V<n>-ndk` and `-V<n>-java` library names. Add only new methods, or new parcelable fields at the end. A new `String` or array field needs a default (`= ""`, `= {}`) or `@nullable`, because a reader of the new version sees that value when the writer is older. Freeze again before it ships.
 
-Declare the instance in the APEX VINTF fragment. AOSP's framework matrices do not know `vendor.mainline.*`. Add an optional entry in a `vintf_compatibility_matrix` with `product_specific: true`, and install that module from the optional `product.mk`. `interfaces/audio/mainline/aidl/compatibility_matrix.mainline.audio.xml` is the pattern: `optional="true"`, the package name, the version range, each interface, instance `default`. The comment in its `Android.bp` says what the entry is for: VINTF would otherwise flag the HAL as unknown. The framework never requires it.
+Declare the instance in the APEX VINTF fragment. AOSP's framework matrices do not know a `vendor.*` interface. Add an optional entry in a `vintf_compatibility_matrix` with `product_specific: true`, and install that module from the product makefile that installs the HAL. The entry is `optional="true"`, the package name, the version range, each interface, and instance `default`. VINTF would otherwise flag the HAL as unknown. The framework never requires it.
 
-Lineage extension interfaces go in `hardware/lineage/interfaces/compatibility_matrices/compatibility_matrix.lineage.xml`, also `optional="true"`, installed as `framework_compatibility_matrix.lineage.xml`. Add the new interface to that matrix rather than starting a second one.
+In the mainline tree that matrix sits next to the HAL and the optional `product.mk` installs it. `interfaces/audio/mainline/aidl/compatibility_matrix.mainline.audio.xml` is the pattern. A new `vendor.lineage.*` interface goes in `hardware/lineage/interfaces/compatibility_matrices/compatibility_matrix.lineage.xml`, also `optional="true"`, installed as `framework_compatibility_matrix.lineage.xml`. Add it there rather than starting a second Lineage matrix. An interface for any other owner uses that owner's matrix, as in Where the HAL goes.
 
 Label the service in the device's vendor `service_contexts`. The HAL calls `addService` on that instance name.
 
@@ -234,7 +256,7 @@ The app finds the service with `ServiceManager.waitForDeclaredService()`, off th
 
 ### State the HAL keeps for the app
 
-Keep it in `/data/vendor/mainline_<domain>`. Create the directory from the APEX rc:
+Keep it in `/data/vendor/<owner>_<domain>`. The mainline tree uses `mainline`, so its audio HAL creates the directory from the APEX rc:
 
 ```
 on early-boot
@@ -249,7 +271,7 @@ Key state by identities that survive reboot: card ids, device paths, sensor name
 
 ### Names for the app
 
-`<Domain>` / `<domain>` is the HAL's domain.
+`<Domain>` / `<domain>` is the HAL's domain. This table is the mainline tree. Another tree swaps `mainline` and `Mainline` for its own owner and keeps the shape of each row.
 
 | What | Pattern | Example |
 |---|---|---|
