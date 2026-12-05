@@ -12,6 +12,7 @@ description: Map of notable AOSP source tree paths. Use when looking for where a
 
 ## Notes
 
+- A lot of components in `external/` have their `visibility` property set to the framework components and the `//vendor` path.
 - Some distributions imports LineageOS components and rebrands it. For example, `hardware/lineage` can become `hardware/<distribution>`, interface name `vendor.lineage.` can become `vendor.<distribution>.`.
 
 ## Notable source tree paths

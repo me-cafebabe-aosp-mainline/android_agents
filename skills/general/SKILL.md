@@ -38,6 +38,7 @@ This skill series focuses on latest available AOSP version.
 |------|------------|
 | BSP | Board support package |
 | FCM | Framework compatibility matrix |
+| FOD | Fingerprint on display. The term is primarily used before Google decides to name it "UDFPS" instead. |
 
 ### From the community
 

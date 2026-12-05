@@ -74,11 +74,19 @@ People who are familiar with pre Project Treble era are welcome to improve this 
 
 4. Fix the seen issues, and repeat from step 2, until all the issues are resolved.
 
-## OSS kernel tree bringup flow
+## OSS kernel bringup flow
 
-1. 
+1. Boot the prebuilt kernel from an already working Android OS to confirm what to expect.
 
-missing drivers
+2. Find the device's already working kernel source.
+
+3. Rebuild the tested kernel from source, and test it, to confirm whether if the building steps are correct, and know what have missed.
+
+4. Find the best kernel tree to be used as base. Considerations include Android platform compatibility, code quality and drivers similarity.
+
+5. Add the devicetree changes and other very basic changes (e.g. clk, regulator, machine setup) to the new kernel tree, and test it in the minimal Android OS (e.g. Android recovery mode).
+
+6. Add the other hardware-related changes, and make every other hardware work. Ignore the parts of changes that are irrelevant to hardware.
 
 ## Things to know before bringing up the device
 
@@ -221,7 +229,9 @@ run `ldd <ELF file>` to get the most accurate ELF dependency chain
 - Keep on migrating to OSS components, and common/generic/upstream components while keeping the functionality.
 - Let a device tree be a standalone repository, never have it inside a monorepo.
 - Move onwards step by step, don't do multiple connected things or change too many variables at once.
+- Never write to or make use of any non-Android partition on the device (e.g. the bootloader) unless if explicitly permitted to.
 - Reserve some free space (with free inodes too) on at least the `vendor` partition, to allow temporary edits and quick testing. To do this, the filesystem must be EXT4, with `BOARD_EXT4_SHARE_DUP_BLOCKS` disabled.
+- Save the special details about the device on the device's agent instructions, like the hacks and workarounds used, and what should be done and what shouldn't.
 - Use control variable method to do testing and identify complicated issues.
 - When looking for a device tree to use as base, firstly look into the LineageOS organization. You can search for their devices in a local clone of LineageOS Wiki repository. If you cannot find a ideal one from LineageOS, then explore in this order: Device's own community > Family device tree on GitHub (i.e. `android_device_<oem>_<platform>-common`) > Dedicated device tree on GitHub (i.e. `android_device_<oem>_<device>`).
 - When some device-specific components would take too much of unnecessary effort to get to work (for example, binaries being too old that would require shimming to run), and it's confirmed to be technically possible to import from the other similar devices/SoCs, do that, instead of wasting time on the unnecessary effort.
@@ -379,20 +389,38 @@ The LineageOS common Qualcomm kernel repository name to kernel version map, for 
 
 ## Gathering needed board and product makefile configurations
 
-// TODO
+Basic board, device and product configurations are read from
+`build/make/core/{board,product}_config.mk`
+and `build/make/core/config.mk`.
+and `build/make/core/soong_config.mk`.
+
+The uncommon configuration entries are usually modules' build configuration,
+look into the relevant module's build rules for details.
 
 When unsure, look into the device trees of similar devices for examples.
 
 ## Enabling one type of supported hardware
 
-// TODO
-
 First of all, get the entire HAL stack to run, including its backends.
 
-properties
-vintf
-overlay
-permission
+A HAL stack usually have its own set of:
+- Configuration files
+- Executables
+- Interfaces
+- Init rc bits (commands, permissions, services)
+- Libraries
+- Properties
+
+Then, configure for the Android platform side.
+
+For non-critical types of hardware, we usually have to install
+the corresponding permission XML from `frameworks/native/data/etc`,
+to let Android know such hardware is available for use.
+
+Some fancy types of hardware like fingerprint, which the framework
+needs to know the specifications, require making overlays for the entries
+on XML files in `res/` in framework-related Android packages, such as
+`config_biometric_sensors` and `config_intrusiveNotificationLed`.
 
 ## Debugging tips during bringup
 
@@ -475,13 +503,14 @@ Minor:
 
 ## Addressing SELinux denials while bringing up the device
 
-// TODO
+When addressing some denials, you will see the label is too broad (e.g. `u:r:device:s0`, `u:r:sysfs:s0`),
+and referencing the broad label directly in policies often results in hitting neverallow denials.
+This is because of the names or paths needs to be labeled in a narrower label first.
 
-Get the paths labeled on the device first, then address denials.
+Avoid running unusual programs which produces unnecessary denials on the device while collecting denials.
 
-Do not run unrelated things, to avoid getting unrelated denials.
+Let the policies belong to its corresponding repository, don't address denials of everything in one single place.
 
-Let the policies belong to its corresponding repository,
-don't address denials of everything in one single place.
-
-Recommended to use selogger.
+The [selogger](https://github.com/me-cafebabe-aosp-mainline/android_tools_selogger) tool
+can collect denials in the background on the device, which is useful for daily basis testing.
+It also helps recognizing and organizing the denials in several ways.
