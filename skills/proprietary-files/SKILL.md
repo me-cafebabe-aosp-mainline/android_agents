@@ -10,7 +10,7 @@ description: >-
 
 The list lives in the device tree. extract-utils copies those files into `vendor/<oem>/<device>` and writes the makefiles that install them. The device makefile inherits that vendor makefile (`device-tree-structure`).
 
-Published vendor repositories are in `community-lineageos`.
+Anyone can publish a vendor repository wherever they want. LineageOS publishes its vendor repositories under the TheMuppets organization (`community-lineageos`).
 
 ## About LineageOS extract-utils
 
@@ -20,7 +20,7 @@ Several source arguments mean the first is a dump and each later one is an incre
 
 `setup-makefiles` rewrites the vendor makefiles from the lists. On the Python tools, `setup-makefiles.py` is `extract-files.py --regenerate_makefiles`.
 
-One product usually has one `proprietary-files.txt`. A header comment records the source build fingerprint. Another list is for blobs that are not part of every install.
+One product usually has one `proprietary-files.txt`. Another list is for blobs that are not part of every install.
 
 `tools/extract-utils/sort-blobs-list.py` sorts a list. A device tree may wrap that script. A script that only one tree carries is that tree's own helper.
 
@@ -34,7 +34,7 @@ The short public note is `pages/internal/working_with_blobs.md`. The line format
 
 - `#` starts a comment. A blank line and then a comment starts a section. `--section` keeps one section. The shell matches the comment as a case-insensitive substring. Python matches it with `fnmatch`. `--section` limits extraction. Makefile generation reads the whole list.
 - The first path component is the partition (`vendor`, `odm`, `system`, `system_ext`, `product`). The rest is the path on that partition.
-- A leading `-` forces a module. These become modules without the dash: `.so` under `lib` or `lib64`, `.ko` under `lib/modules`, files under `bin` or `lib/rfsa`, `.apk`, `.jar`, `.apex`, and files under `etc/vintf`.
+- A leading `-` forces a module. With ELF checking on, these also become modules: `.so` under `lib` or `lib64`, `.ko` under `lib/modules`, files under `bin` or `lib/rfsa`, `.apk`, `.jar`, `.apex`, and files under `etc/vintf`. `.apk`, `.jar`, `.apex`, and vintf files do so even when the check is off.
 - `:` is the installed name when it differs from the source name. The extractor tries the installed name first, then the source name. `;TRYSRCFIRST` tries the source name first.
 - `;ARG` is a flag for extraction or for the generated makefile. Common flags are `PRESIGNED`, `SYMLINK`, `MODULE_SUFFIX`, and `REQUIRED`. The full set is `FileArgs` in `tools/extract-utils/extract_utils/file.py`.
 - The first hash pins the bytes before fixups. The second pins the bytes after fixups. When the copy already in the vendor tree matches either hash, that copy is kept. `--kang` rewrites the pins. A comment on a kanged or patched line says where the blob came from.
@@ -47,9 +47,27 @@ vendor/app/App.apk;PRESIGNED
 vendor/lib64/libpinned.so|<sha1>|<fixup_sha1>
 ```
 
+### Comments
+
+`#` lines are how these lists are usually annotated.
+
+- The header says where the unpinned blobs came from: a build fingerprint (`<product>-user <release> <id> release-keys`), a CAF tag (`LA.UM.<...>`), or a sentence naming the device and the package version. Further header lines name other dumps that contributed blobs. "unless pinned" on that line means a pinned entry can come from somewhere else.
+- A section title is the subsystem or component (`# Audio`, `# GNSS configs`, `# Bluetooth (A2DP)`). A blank line comes before it. That text is the `--section` name.
+- A group taken from another device or package says so on its title: `# <component> - from <device or package>`. That is the note for a kanged blob. A pinned or patched blob gets the same kind of note.
+
+### ELF checking
+
+Makefile generation reads each packaged ELF and writes its `DT_NEEDED` entries as `shared_libs`. `check_elf_files` stays on, so the build fails when one of those libraries cannot be resolved. Hexagon blobs skip the check.
+
+`;DISABLE_CHECKELF` still records the dependencies and sets `check_elf_files: false` on that module. `;DISABLE_DEPS` records no dependencies and turns the check off. `lib_fixups` rewrites dependency names before they are written.
+
+`check_elf_files: false` still skips the check for that prebuilt. Soong runs it when the property is on, the module is a device module, `BUILD_BROKEN_PREBUILT_ELF_FILES` is unset, and `RELEASE_SOONG_CHECK_ELF_FILES` is true. That flag is true from the `bp4a` release config on, so Android 16 and 17 run the check in Soong. `BUILD_BROKEN_PREBUILT_ELF_FILES` turns it off for the whole build.
+
+extract-utils warns that `check_elf=False` on `ExtractUtilsModule` is deprecated and will be removed in Android 16. LineageOS 23.2 and 24 still accept it, and it still writes `check_elf_files: false` and skips `shared_libs` for every generated prebuilt. `TARGET_ENABLE_CHECKELF` left with the shell extractor.
+
 ### Python
 
-LOS 22 and later. LOS 24 ships only these templates, under `tools/extract-utils/templates/single-device` and `multi-device`.
+LineageOS 22 and later. LineageOS 23 ships only these templates, under `tools/extract-utils/templates/single-device` and `multi-device`.
 
 `ExtractUtilsModule(device, vendor)` registers `proprietary-files.txt`. The common script defines `module` at import time. `add_proprietary_file` registers another list. `add_copy_files_guard(name, value, invert=...)` wraps that list's entries in the generated product makefile. The files are still extracted.
 
@@ -63,7 +81,7 @@ A common tree uses `ExtractUtils.device`. A device tree that shares one uses `Ex
 
 ### Shell
 
-Through LOS 22.2. The templates are `tools/extract-utils/templates/single-device` and `multi-device` in that tree. The helper is `extract_utils.sh`. `blob_fixup` is a shell function. The list line is the one above.
+Through LineageOS 22.2. The templates are `tools/extract-utils/templates/single-device` and `multi-device` in that tree. The helper is `extract_utils.sh`. `blob_fixup` is a shell function. The list line is the one above.
 
 The helper extracts the path passed to `extract` or `extract_firmware`. Which lists to pass, including a flag that switches directories or pulls in a further common tree, is code in that device tree's own script.
 
