@@ -505,7 +505,7 @@ Minor:
 
 ## Addressing SELinux denials while bringing up the device
 
-Some denials show overly broad labels (e.g. `u:r:device:s0`, `u:r:sysfs:s0`).
+Some denials show overly broad labels (e.g. `u:object_r:device:s0`, `u:object_r:sysfs:s0`).
 Referencing those labels directly often hits neverallows.
 Label the names or paths with a narrower type first.
 

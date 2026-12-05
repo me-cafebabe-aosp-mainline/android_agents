@@ -1,17 +1,56 @@
 ---
-name: 
+name: device-tree-structure
 description:
 ---
 
-# 
+# Device tree structure
 
 ## How does the build system look up the device tree
 
-## Typical device tree layouts
+TODO: AndroidProducts.mk -> product makefile -> board config makefile, check `build/make/core/` carefully
+
+## Typical commonunity-made device tree layouts
+
+### Standalone vs family device tree
+
+Standalone device tree is just `device/<oem>/<device>`.
+
+The inclusion chain for family device tree is:
+1. `device/<oem>/<device>`
+2. `device/<oem>/<device family>-common`
+3. `device/<oem>/<platform family>-common`
+
+Not all levels listed above are necessary for a family device tree;
+Choose a form that suits best with the devices you maintain.
+
+### Organizing the source files
+
+- By subsystem: `audio`, `camera`, `display`, `init`, `input`, `keylayout`, `media`, `panel`, `permissions`, `properties`, `scripts`, `vintf`, etc.
+- By type: `apex`, `components`, `configs`, `docs`, `hals`, `libraries`, `overlay`s, `sepolicy`, `services`, `utilities`, etc.
+- By component name: `foo`, `libbar`, etc.
+
+About `overlay`s:
+- Traditional overlays commonly uses `overlay` (and `overlay-lineage` for LineageOS-specific overlays, and so on)
+- RRO packages commonly uses `rro_overlays`
+- `overlays/overlay-*` and `overlays/rro/` can exist
+
+About `sepolicy`: SELinux policies for multiple partitions can exist (e.g. `sepolicy/vendor`), so don't directly put policies at `sepolicy`.
+
+What does most of the existed device trees do:
+- By component name for services and libraries
+- By subsystem for configuration files, in `configs` subdir or at root
+- By type for only `configs`, `overlay`s, `sepolicy`
+
+What do we recommend:
+- By type for the main layout
+- By subsystem or by component name inside by type
 
 ## Typical device tree makefile styles
 
 This section only says about the style, do not take it as configuration reference.
+
+Rules in general:
+- Keep the sections ordered, and keep the section names clean (see `coding-style` skill)
 
 Root `Android.bp`:
 
@@ -218,14 +257,24 @@ $(call inherit-product, vendor/<oem>/<device>/<device>-vendor.mk)
 
 ## Typical branching strategy
 
-`lineage-24.0_test`
+TODO: Include: distribution name, branch that reflects android version with qpr version, purpose. for example, `lineage-24.0_test`
 
 ## Loading order of Makefiles in device tree
 
-## About unified device trees
+TODO: Use "How makefiles load" section from `device/mainline/common/docs/DEVICE_TREE_SKELETON.md` as reference, and explain it better
+
+## About unified device tree
+
+The core principle of a unified device tree is:
+one build from one standalone device tree supporting multiple devices at the same time,
+different components for different hardware are picked dynamically at runtime.
 
 ## Markdown files in the device tree
 
 ### AGENTS.md
 
+TODO: check device-bringup-overview/SKILL.md:237
+
 ### README.md
+
+TODO: for human to read, worth saving the device's information, how-tos, notes, warnings and other important details
