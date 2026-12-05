@@ -32,7 +32,7 @@ Each `AndroidProducts.mk` sets:
 
 Product names must be unique across the whole tree. The makefile for `TARGET_PRODUCT` is imported, and `TARGET_DEVICE` is set from its `PRODUCT_DEVICE`.
 
-The lunch makefile (`lineage_<device>.mk`, `aosp_<device>.mk`) is the product. It inherits the distro config and `device.mk`, and sets `PRODUCT_NAME`, `PRODUCT_DEVICE`, brand, and model. `device.mk` holds the hardware configuration shared by every product for that device: packages, copied files, properties, and the inherit of the common tree.
+The product makefile is `$(PRODUCT_NAME).mk` (`lineage_<device>.mk`, `aosp_<device>.mk`). It inherits the distro config and `device.mk`, and sets `PRODUCT_NAME`, `PRODUCT_DEVICE`, brand, and model. `device.mk` holds the hardware configuration shared by every product for that device: packages, copied files, properties, and the inherit of the common tree. Style for both is under makefile styles below.
 
 ### Board makefile
 
@@ -87,6 +87,20 @@ What we recommend:
 
 - Type at the top level.
 - Subsystem or component name inside those directories.
+
+### The `build/` directory
+
+Special trees keep extra build rules here. The build system picks them up on its own. Ordinary board and product configuration does not go in this directory.
+
+| Path | What the build does with it |
+|------|-----------------------------|
+| `build/core/definitions.mk` | Included from `build/make/core/definitions.mk`, after the board makefile. Make functions and extra installed-target variables |
+| `build/tasks/*.mk` | Included from `build/make/core/Makefile` during packaging. Extra images and phony targets |
+| `build/tools/` | Scripts those makefiles call. Nothing includes this directory automatically |
+
+The globs are only `device/*/`, `device/*/*/`, and the same two depths under `vendor/` and `product/`. A `build/` nested deeper is ignored.
+
+Every matching file in the tree is included, on every build. Guard both makefiles with `USES_DEVICE_<OEM>_<DEVICE>`, which the board makefile has already set. `$(sort)` orders the task files by path, so a numeric prefix (`01-`, `30-`) orders the tasks that belong to one tree.
 
 ## Typical device tree makefile styles
 
@@ -214,7 +228,7 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 include vendor/<oem>/<device>/BoardConfigVendor.mk
 ```
 
-Product makefile:
+Device makefile (`device.mk`):
 
 ```Makefile
 # Inherit from <oem> <platform>-common
@@ -290,6 +304,41 @@ PRODUCT_SOONG_NAMESPACES += \
 $(call inherit-product, vendor/<oem>/<device>/<device>-vendor.mk)
 ```
 
+`AndroidProducts.mk`:
+
+```Makefile
+PRODUCT_MAKEFILES := \
+    $(LOCAL_DIR)/aosp_<device>.mk \
+    $(LOCAL_DIR)/lineage_<device>.mk
+
+$(foreach build_type, user userdebug eng, \
+    $(eval COMMON_LUNCH_CHOICES += aosp_<device>-$(build_type)) \
+    $(eval COMMON_LUNCH_CHOICES += lineage_<device>-$(build_type)))
+```
+
+`$(PRODUCT_NAME).mk`:
+
+```Makefile
+# Inherit from those products. Most specific first.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+
+# Inherit some common <distro> stuff.
+$(call inherit-product, vendor/<distro>/config/common_full_phone.mk)
+
+# Inherit from device
+$(call inherit-product, device/<oem>/<device>/device.mk)
+
+# Device identifier
+PRODUCT_NAME := <distro>_<device>
+PRODUCT_DEVICE := <device>
+PRODUCT_BRAND := <brand>
+PRODUCT_MANUFACTURER := <oem>
+PRODUCT_MODEL := <model>
+```
+
+An `aosp_<device>.mk` is the same shape without the distro inherit. `PRODUCT_NAME` matches the filename.
+
 ## Places for typical definitions
 
 | What | Where |
@@ -299,7 +348,7 @@ $(call inherit-product, vendor/<oem>/<device>/<device>-vendor.mk)
 | `TARGET_*` | The makefile that already has that section. Prefer the board makefile |
 | `include` | Where the other file has to run at that line. Board makefiles use it for the common board file |
 | `inherit-product` | Product makefiles. Not in board makefiles |
-| `soong_config_set` | The makefile that already has that section |
+| `soong_config_set` | Board makefile when it is about the board. Device or product makefile when it is about the product |
 
 Which assignment wins is under Loading order of makefiles below.
 
@@ -370,7 +419,7 @@ The usual runtime split:
 
 - The vendor init library (`vendor_load_properties()`, selected with `soong_config_set,libinit,vendor_init_lib`) reads a stable hardware id from sysfs, the cmdline, or the bootloader, and sets that variant's `ro.product.brand`, `ro.product.device`, `ro.product.model`, density, and fingerprint. Don't over-rely on it; It is built into the system image and does not exist while running GSI.
 - An init script or rc sets vendor properties from the same id (audio calibration, which HAL to start). Init rc can start a service when one of those properties matches.
-- Static RROs set `android:requiredSystemPropertyName` and `android:requiredSystemPropertyValue`, so only the matching overlay applies. Shipping every variant's overlay in the one image is normal.
+- RROs set `android:requiredSystemPropertyName` and `android:requiredSystemPropertyValue`, so only the matching overlay applies. Shipping every variant's overlay in the one image is normal.
 - `TARGET_OTA_ASSERT_DEVICE` lists every codename the package is allowed to install on.
 
 A difference that changes the images (kernel, partition map, whether a partition exists) is a separate product: its own `PRODUCT_DEVICE` and its own `BoardConfig.mk`, in a directory of that name. Those products can live in the same git repository, include the shared board file, and inherit the same `device.mk`.
@@ -383,7 +432,9 @@ A family tree is the other way to share code. Each device has its own lunch targ
 
 Agents read this before touching the repository. Record device-specific hacks, workarounds, and dos and don'ts here (`device-bringup-overview`). Also say what the tree is, which docs to read first, and which facts belong in a common tree instead of this one.
 
-Link shared guides. Do not paste them in.
+Name the skills from the `agents` skill set that apply here, on top of `general`. That is the device-relevant ones: `device-tree-structure`, `device-bringup-overview`, and the SoC, OEM, or kernel skills when they match this device.
+
+Link shared guides. Do not paste the skills or the guides in.
 
 ### `README.md`
 
