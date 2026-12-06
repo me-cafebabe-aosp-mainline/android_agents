@@ -34,6 +34,8 @@ Read `AGENTS.md` in this skill's parent directory for how to maintain the series
 
 This series targets the latest available AOSP version.
 
+Never mention about paths specific to a build host in the skills.
+
 ## Glossary
 
 ### Formal
