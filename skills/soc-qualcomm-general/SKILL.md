@@ -7,6 +7,43 @@ description:
 
 For source tree integration, this skill currently only focuses on the strategy in LineageOS-based distributions.
 
+## Glossary
+
+| Word | Meaning |
+|------|---------|
+| ACDB | Audio Calibration Database |
+| ADSP | Audio DSP |
+| APQ | Application Processor Qualcomm |
+| APSS | Application Processor Subsystem |
+| CAF | CodeAurora Forum |
+| CDP | Core Development Platform |
+| CLO | CodeLinaro |
+| FFBM | Fast Factory Boot Mode |
+| LPASS | Low Power Audio Subsystem |
+| MBA | Modem Boot Authenticator |
+| MDM | Mobile Data Modem |
+| MDSS | Mobile Display Subsystem |
+| MSS | Modem Subsystem |
+| MTP | Mobile Test Platform |
+| NoC | Network-on-chip |
+| PIL | Peripheral Image Loader |
+| QCA | Qualcomm Atheros |
+| QPST | Qualcomm Product Support Tool |
+| QRD | Qualcomm Reference Design |
+| QSD | Qualcomm Snapdragon |
+| QSEE | Qualcomm Secure Execution Environment |
+| QTI | Qualcomm Technologies Inc |
+| QUIC / QUICINC | Qualcomm Innovation Center |
+| RPM | Resource Power Manager |
+| SDM | Snapdragon Mobile |
+| SMC | Secure Monitor Call |
+| SSR | Subsystem Restart |
+| TLMM | Top-Level Mode Multiplexer |
+| VFE | Video Front-End |
+| WCNSS | Wireless Connectivity Subsystem |
+
+Some Chinese blogs records more of these.
+
 ## SoC families and generations
 
 ## Qualcomm open-source releases

@@ -46,6 +46,7 @@ Never mention about paths specific to a build host in the skills.
 | BSP | Board support package |
 | FCM | Framework compatibility matrix |
 | FOD | Fingerprint on display. Used mainly before Google renamed it "UDFPS". |
+| HLOS | High-level OS |
 
 ### From the community
 
