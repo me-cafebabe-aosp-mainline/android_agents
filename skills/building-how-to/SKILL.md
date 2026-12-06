@@ -3,13 +3,16 @@ name: building-how-to
 description: >-
   Configure and run a build in an AOSP or AOSP-derived source tree: envsetup,
   product and variant selection, release configs, build variables, partition
-  images, OTA packages, and fastboot flashall. Use when sourcing
-  build/envsetup.sh, running lunch, breakfast, brunch, m, or mka, choosing
-  TARGET_PRODUCT, TARGET_BUILD_VARIANT, or TARGET_RELEASE, building bootimage,
-  systemimage, vendorimage, otapackage, or bacon, flashing with fastboot
-  flashall or fastboot update, reading out/ or get_build_var, writing
-  Android.bp or Android.mk module rules, using Soong namespaces, or when the
-  user runs /building-how-to.
+  images, OTA packages, fastboot flashall, cold start and page cache,
+  ninja regeneration, and Siso. Use when sourcing build/envsetup.sh, running lunch,
+  breakfast, brunch, m, or mka, choosing TARGET_PRODUCT, TARGET_BUILD_VARIANT,
+  or TARGET_RELEASE, building bootimage, systemimage, vendorimage, otapackage,
+  bacon, nothing, or selinux_policy, flashing with fastboot flashall or
+  fastboot update, reading out/ or get_build_var, writing Android.bp or
+  Android.mk module rules, using Soong namespaces, when a build regenerates
+  the ninja file, when a build is slow before it starts or around
+  `Starting ninja...`, when choosing Siso or `SOONG_NINJA`, or when the user
+  runs /building-how-to.
 ---
 
 # Building how-to
@@ -248,3 +251,87 @@ soong_namespace {
     ],
 }
 ```
+
+## Cold starting a build
+
+When a build starts, the build system has to check a lot of files:
+source files, build rules, and build output.
+
+Right after the build host boots, and until this session has read the tree,
+none of those files are in the page cache. The first build has to load them from disk.
+On slow storage (for example a hard disk) that first build is much slower than later ones in the same boot.
+How long it takes depends on the host.
+
+If the slow part is everything before a `regenerating` line, or before `No need to regenerate ninja file`,
+the build is reading source files into the cache.
+
+If the slow part is after `Starting ninja...` and before the build actually starts,
+see Siso below. On Android 17 that wait is Siso stating the output tree.
+On a cold cache it is the long one. About 50 minutes is a usual case on a slow host, not a limit.
+A `ninja may be stuck` warning during that wait does not mean the process is dead.
+Later builds in the same boot are much faster once the cache is warm.
+
+## Siso
+
+Since Android 17, `m` runs Siso (`prebuilts/siso`) instead of Ninja.
+Android 16 defaults to Ninja, and that tree may not ship `prebuilts/siso`.
+`SOONG_NINJA=ninja` selects Ninja. `SOONG_NINJA=siso` forces Siso where the prebuilt exists.
+
+Before it runs any build step, Siso loads `out/.siso_fs_state` and `out/.siso_deps`,
+then stats the output files recorded there (`update from disk`).
+A full product can be well over a million files.
+With a cold page cache on slow storage, that scan is the pause after `Starting ninja...`.
+`soong_ui` prints `ninja may be stuck` every 5 minutes during it,
+because Siso does not update `.ninja_log` until the scan finishes.
+
+Ninja only stats inputs of the targets you named, so the same target can start much sooner.
+
+A persistent `lunch` shell does not skip this scan.
+The first `m` after boot still pays for it. Later `m` runs in that boot are faster once the files are cached.
+
+`SOONG_NINJA=ninja m <targets>` still runs product config and Kati, and skips only the Siso scan.
+Running the prebuilt `ninja` on the combined ninja file skips product config, Kati, and Siso.
+Use that only when the build rules have not changed. See the next section.
+
+## Special build targets
+
+- `nothing`: Builds nothing. `m nothing` checks that product config, Kati, and Soong parse. The step itself only prints `Successfully read the makefiles.`
+- `selinux_policy`: Builds the SELinux policies. They land under `$(PRODUCT_OUT)/*/etc/selinux`.
+
+## Regenerating the ninja file at the start of a build
+
+If the ninja file was modified, or if a change affects Soong build rules,
+the build regenerates the ninja file when it starts.
+
+Common triggers:
+- Rerunning `lunch` or `breakfast`, even when the environment and the target are unchanged
+- Updating `Android.bp` rules, directly or indirectly (for example, changing a Soong config variable)
+
+`lunch` and `breakfast` run product config. Every run rewrites
+`out/soong/release-config/release_config-${TARGET_PRODUCT}-${TARGET_RELEASE}.vars`.
+The contents often stay the same, but the modification time changes.
+The next `m` prints:
+
+```
+out/soong/release-config/release_config-<product>-<release>.vars was modified, regenerating...
+```
+
+That step often takes several minutes. It also re-parses the Makefiles.
+
+These workarounds are not necessary in a persistent shell, where the environment set up by `lunch` remains.
+Do not run `lunch` or `breakfast` again there. Keep using `m`.
+That still uses Siso, so the first `m` after boot can sit at `Starting ninja...`. See the Siso section.
+
+Use a workaround when each command starts a new shell and runs `lunch` or `breakfast` again,
+and the build rules have not changed. Run ninja on the combined ninja file already generated for this product:
+
+```bash
+prebuilts/build-tools/$(get_host_prebuilt_prefix)/bin/ninja -f out/combined-${TARGET_PRODUCT}.ninja <targets>
+```
+
+`get_host_prebuilt_prefix` comes from `build/envsetup.sh`.
+This uses the existing ninja file and does not re-parse `Android.bp` or Makefiles.
+If those rules changed, run `m` and let it regenerate.
+
+`m nothing` still goes through product config and Kati, so a fresh `breakfast` makes it regenerate too.
+Use `m nothing` only when you need that parse check.

@@ -124,6 +124,10 @@ Non-top-tier OEMs usually keep BSP edits light as well.
 
 Within a given hardware generation, most vendors tend to do things the same way.
 
+OEMs may not release code updates for a device after its initial release.
+In that case, look for releases of similar devices that launched later.
+Those may contain updates for the older device you want.
+
 #### What can be obtained and redistributed
 
 The community usually only gets the kernel portion of the final BSP source — and even that can be incomplete.
@@ -230,10 +234,10 @@ run `ldd <ELF file>` for the most accurate ELF dependency chain
 - Consider testing OSS components by swapping them into the working Android OS. Binaries from a newer Android version usually will not run on older ones unless linked statically.
 - If the device is part of a family that shares an SoC family, try to keep basic source compatibility with the siblings.
 - Initialize git when creating a new repository from scratch.
-- Keep migrating to OSS and to common/generic/upstream components without losing functionality.
+- Keep migrating to OSS and to common/generic/upstream components without losing functionality. If a component contains device-specific modifications and has an upstream, try the upstream version with those modifications applied on top.
 - Keep each device tree as its own repository; never bury it in a monorepo.
 - Move one step at a time — avoid changing many connected variables at once.
-- Never write to or rely on non-Android partitions (e.g. the bootloader) unless explicitly allowed.
+- Never write to or rely on non-Android partitions (e.g. the bootloader) unless that is explicitly allowed, or the working Android OS already does so in the same way.
 - Leave free space (and free inodes) on at least `vendor` for quick edits and testing. The prerequisite is EXT4 with `BOARD_EXT4_SHARE_DUP_BLOCKS` disabled.
 - Record device-specific hacks, workarounds, and dos and don'ts in the device's `AGENTS.md` (`device-tree-structure`).
 - Use controlled-variable testing for messy issues.
