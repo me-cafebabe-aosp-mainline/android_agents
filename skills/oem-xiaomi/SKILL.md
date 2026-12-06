@@ -1,12 +1,12 @@
 ---
 name: oem-xiaomi
 description: >-
-  Xiaomi, Redmi, and POCO bring-up facts. Bootloader permission follows the
-  account region and the sales region, then a server-side wait. Firmware
-  packages and MiCode kernel branches are named here. Use when unlocking
-  one of these phones, separating a China unit from a Global one, reading
-  an unlock error, downloading a Xiaomi fastboot package, or finding a
-  published kernel branch. /oem-xiaomi
+  Xiaomi, Redmi, and POCO bring-up facts: bootloader permission, fastboot
+  firmware packages, MiCode kernel branches, and the ODMs and part vendors
+  behind the low-end series. Use when unlocking one of these phones,
+  separating a China unit from a Global one, downloading a fastboot package,
+  finding a published kernel branch, or tracing a shared BSP or part vendor.
+  /oem-xiaomi
 ---
 
 # Xiaomi OEM
@@ -244,8 +244,34 @@ Same table shape, other products:
 
 The rest of the organization is old MIUI patchrom and app source. `device_xiaomi` is an empty table.
 
-## About the ODM
+## ODMs and component vendors
+
+Outside ODMs design the low-end series. FIH, Longcheer, and Wingtech are examples.
+
+Devices from the same ODM on the same SoC family usually share one BSP branch.
+A build for one of those devices may contain code from the others.
+
+One model is built from more than one vendor's parts.
+Often one vendor supplies most of the units, and the others cover the rest of the run.
+Camera sensors are split that way. Examples of the other parts:
+
+| Part | Examples |
+|------|----------|
+| Display panel | Huaxing, Ilitek, Samsung |
+| Fingerprint | FPC, Goodix |
+| Touchscreen | FocalTech, Goodix, Imagis, Novatek |
+
+The stock OS tells the fitted vendor apart by:
+
+- Which combination of parts is present
+- The kernel command line
+- GPIO values
+- Probing each vendor's driver
+
+Some Qualcomm devices are built from Qualcomm's MTP (Mobile Test Platform) or QRD (Qualcomm Reference Design).
+When the Linux device tree is not under the device's own name, look in the MTP and QRD trees.
 
 ## Miscellaneous notes
 
-- Flashing Global firmware on China variant is prohibited on latest Xiaomi devices.
+- The `cust` partition is only used by the stock OS. An AOSP build can repurpose it.
+- Newer Xiaomi devices refuse a Global firmware package on a China unit.
