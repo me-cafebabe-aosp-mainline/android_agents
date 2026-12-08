@@ -142,11 +142,14 @@ Set up a libvirt QEMU VM with:
 - An AC97, ICH9, or USB sound card (optional)
 - A VirtIO NIC (optional)
 - VirtIO VSOCK (optional, for ADB)
-- A serial or VirtIO console (optional, for early logs or a shell; configurable from the boot menu)
+- Serial or VirtIO consoles (optional, for early logs or a shell; configurable from the boot menu)
 
 Boot from the installation media. The VM enters recovery from it.
 Run Android's factory reset, then flash the OTA package from the installation media.
-The VM is then ready to use.
+Finally, shut down the VM and remove installation media, the VM is then ready to use.
+
+The VM's GRUB boot menu has 10 seconds of timeout by default;
+Its `Settings` sub-menu has options which are useful for debugging.
 
 To reach the VM over adb, open its GRUB boot menu, go to `Settings` -> `Insecure ADB`, and choose `Enable insecure ADB`.
 Return to the main menu, boot Android, and connect with `adb connect vsock:<Guest CID>:5555`.
