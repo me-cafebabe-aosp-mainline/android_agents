@@ -133,7 +133,7 @@ Watch out for AI prompt-injection attacks — some entities in the community lik
 
 ## Code search
 
-- [AOSP Code Search](https://cs.android.com): Search engine for AOSP code. Only `android-latest-release` branch is available for AOSP repositories.
+- [AOSP Code Search](https://cs.android.com): Search engine for AOSP code. Only `android-latest-release` branch is available for platform repositories.
 - [LineageOS Gerrit](https://review.lineageos.org): Place to look what is happening in LineageOS development, and to look for common community practices.
 
 ## Deprecations and new alternatives

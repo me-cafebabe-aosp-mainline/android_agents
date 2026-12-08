@@ -16,10 +16,15 @@ These include:
 
 ## Building and only the affected modules
 
-Per `hmm` command's output:
+From `hmm` command's output:
 
 ```
-
+- m:          Makes from the top of the tree.
+- mm:         Builds and installs all of the modules in the current directory, and their
+              dependencies.
+- mmm:        Builds and installs all of the modules in the supplied directories, and their
+              dependencies.
+              To limit the modules being built use the syntax: mmm dir/:target1,target2.
 ```
 
 Build only the affected modules using one of these commands.
@@ -37,10 +42,16 @@ Before doing that, make sure:
 
 Referring to the services with its executable, defined on init rc files.
 
-- To stop a service: `stop <service name>`
-- To start a service: `start <service name>`
+- To stop services: `stop [service ...]`
+- To start services: `start [service ...]`
 
-If `stop` or `start` was ran without any parameter specified, then it stops/starts the Android framework, mainly `zygote`.
+If `stop` or `start` was ran without any parameter specified,
+then it stops/starts the main Android framework services, including:
+
+- `audioserver`
+- `netd`
+- `surfaceflinger`
+- `zygote`
 
 ## Installing an APEX package
 
@@ -78,7 +89,7 @@ recovery mode does not follow the partition's proper defaults by default. You mi
 
 ## Testing in libvirt QEMU virtual machine
 
-It's more convenient than real device testing, because an AI agent can customize the hardware and control the boot process.
+It's more convenient than real device testing, because an AI agent have full control over the hardware and the boot process.
 
 It's also definitely safer than testing on real devices; since everything are just data, and snapshot feature exists.
 
@@ -94,11 +105,15 @@ Build it using any of these PHONY targets:
 Setup a libvirt QEMU VM with:
 - A compatible CPU model (ARM v8.0 or x86_64 with SSE 4.2)
 - At least 2.0 GiB of RAM, with shared memory enabled
-- `virtio-gpu` for video card
+- `virtio-gpu` for video card, with or without 3D acceleration
 - First VirtIO disk with 13 GiB space for system
 - Second VirtIO disk with at least 2 GiB space for userdata
 - The installation media attached to the corresponding type of storage
-- VirtIO VSOCK (for ADB)
+- Wanted input devices (at least keyboard)
+- AC97/ICH9/USB sound card (optional)
+- VirtIO NIC (optional)
+- VirtIO VSOCK (optional, for ADB)
+- Serial/VirtIO console (optional, for early logs or shell console, configurable on boot menu)
 
 Boot from the installation media, the VM enters the recovery mode from it,
 then perform Android's factory reset, and flash the OTA package from the installation media,
