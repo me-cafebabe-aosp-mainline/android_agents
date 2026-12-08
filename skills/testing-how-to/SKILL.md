@@ -1,9 +1,25 @@
 ---
 name: testing-how-to
-description:
+description: >-
+  Deploy a change onto a running Android device or a libvirt QEMU virtual
+  machine and check it there. Covers logcat buffers and output style,
+  building only the modules under test, adb push, init stop and start,
+  APEX install, read-write remounts, temporary tmpfs and overlay mounts,
+  and flashing a VM with fastboot over IPv4. Use when testing on a device
+  or VM, reading logcat, pushing a file with adb, remounting a partition,
+  installing an APEX, restarting an init service, trying a file from
+  tmpfs, connecting adb over vsock, flashing the VM with fastboot, or
+  when the user runs /testing-how-to.
 ---
 
 # Testing how-to
+
+This skill expects the test platform to be running a debugging build flavor, with adbd running as root.
+
+## Important notes
+
+- Be aware of what the test will affect, and which changes are acceptable on the test platform. Do not make any others.
+- If the change might affect other users' use cases, replicate the minimal environment needed and test it, when that is feasible.
 
 ## Advanced logcat usage
 
@@ -29,18 +45,21 @@ From the output of `hmm`:
 
 Build only the affected modules with one of these commands.
 
+When there are too many affected modules, consider building the full partition image containing these affected modules instead.
+
 ## Pushing files to the device
 
 Use `adb push` to copy files onto the device, for example from the build output.
 
 Before doing that, make sure:
-- `adbd` is running as root (run `adb root`)
 - The target partition is mounted read-write
 - The affected services are stopped
 
+The SELinux labels of pushed files follow the running SELinux policy by default.
+
 ## Stopping and starting Android services
 
-Refer to each service by the name defined in its init rc file, usually the executable.
+Refer to each service by the name defined in its init rc file.
 
 - To stop services: `stop [service ...]`
 - To start services: `start [service ...]`
@@ -74,6 +93,9 @@ Remove the overlay with `fastboot delete-logical-partition scratch`.
 
 For example, `mount -o remount,rw,discard /vendor`.
 
+This requires a filesystem that can be mounted read-write.
+If it cannot, use one of the other methods.
+
 ### In recovery
 
 In the Advanced menu, toggle `Mount/unmount system` first.
@@ -85,6 +107,14 @@ Otherwise, mount it from the source path in the fstab.
 
 When adding or replacing files on a partition from recovery, set file permissions and SELinux labels yourself.
 Recovery does not apply the partition's normal defaults.
+
+## Miscellaneous ways to test new files temporarily
+
+- Run all of the tests in a tmpfs mount, and avoid relying on partition mounts.
+- Make your own overlayfs mount.
+- Push files or directories into a tmpfs mount, then bind-mount it over the destination.
+
+Android's default tmpfs mounts are mounted with `noexec`.
 
 ## Testing in a libvirt QEMU virtual machine
 
@@ -121,7 +151,6 @@ The VM is then ready to use.
 To reach the VM over adb, open its GRUB boot menu, go to `Settings` -> `Insecure ADB`, and choose `Enable insecure ADB`.
 Return to the main menu, boot Android, and connect with `adb connect vsock:<Guest CID>:5555`.
 
-## Notes
-
-- Be aware of what the test will affect, and which changes are acceptable on the test platform.
-- If the change might affect other users' use cases, replicate the minimal environment needed and test it, when that is feasible.
+To flash the VM's partitions over fastboot, enter fastbootd from recovery,
+read the IPv4 address printed at the top of the screen,
+and run `fastboot` with `-s tcp:<IPv4 address>`.
