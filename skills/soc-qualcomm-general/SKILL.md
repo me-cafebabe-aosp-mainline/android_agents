@@ -3,7 +3,9 @@ name: soc-qualcomm-general
 description:
 ---
 
-# General Qualcomm SoC
+# Qualcomm SoC general
+
+This skill focuses only on Qualcomm Mobile SoCs with Android OS.
 
 ## Glossary
 
@@ -25,12 +27,14 @@ description:
 | MTP | Mobile Test Platform |
 | NoC | Network-on-chip |
 | PIL | Peripheral Image Loader |
+| QC | Qualcomm |
 | QCA | Qualcomm Atheros |
 | QDCM | Qualcomm Display Color Manager |
 | QPST | Qualcomm Product Support Tool |
 | QRD | Qualcomm Reference Design |
 | QSD | Qualcomm Snapdragon |
 | QSEE | Qualcomm Secure Execution Environment |
+| QSSI | Qualcomm Shared System Image |
 | QTI | Qualcomm Technologies Inc |
 | QUIC / QUICINC | Qualcomm Innovation Center |
 | RPM | Resource Power Manager |
@@ -44,23 +48,185 @@ description:
 
 Some Chinese blogs records more of these.
 
-## SoC families and generations
+## SoC series, families and generations
+
+- Families are grouped by: Snapdragon 4xx series, 6xx and 7xx series, 8xx series. For example, Snapdragon 670 and 710 belong to the same family.
+- The evolution of SoC part name style: `msm89XX` -> `sdmXXX` -> `smXXXX`.
+- For SoC part names starting with `apq` and `msm`, we can't figure out the SoC series/family/generation just by the number after it.
+- For SoC part names starting with `sdm` and `sm`, the first digit indicates the SoC series. For example, `sm4xxx` is Snapdragon 4 series.
+- For SoC part names starting with `sm`, the second digit indicates the generation. For example, `sm6150` `sm7150` `sm8150` belong to the same generation, even though they're different series and family, and they share the similar technologies and software versions.
+- For SoC part names starting with `sm`, the last 2 digits of it specifies the variants of a SoC generation. `50` usually stand for the original variant. For example, `sm7225` `sm7250`, and `sm8450` `sm8475`, each pair belong to one same family and same generation.
+- For 3-digit SoC market names (before the new `Snapdragon X Gen Y` format), the original SoC variant usually ends with 5, and the upgrade SoC variant adds 5 to the original one. For example, Snapdragon 850 is a upgrade to 845, and 870 is a upgrade to 865.
+- We cannot map SoC market name of the legacy SoC families to `sdm` part name. For example, Snapdragon 430 (`msm8937`) -> `sdm435` is invalid.
+- New SoC generations (starting from sm8350) tends to hide the part name in source code, and use code name everywhere instead.
 
 ## Open-source releases
 
+[CodeAurora Forum](https://source.codeaurora.org/quic/la) is the first site Qualcomm used to publish
+their open-source portions of the BSP tree.
+
+In 2022, it's migrated to [CodeLinaro](https://git.codelinaro.org/clo/la) and CAF was shutdown permanently.
+
+CLO does not keep all the release tags which CAF had, especially for EOL SoCs.
+
+Every repositories there have a huge list of branches and tags.
+
+Repo manifest is in repository `platform/manifest`, one manifest cover all the open-source portions for a SoC family.
+Each tag/branch of the manifest repository also contain all the historical files,
+which makes the list huge, and therefore makes it impossible to view from the browser.
+Specify precise path to the manifest file on the URL to view the manifest using browser.
+
+### Release tags
+
+One release tag example: `LA.UM.9.6.3.r1-06200-89xx.0`.
+
+Release tag prefixes:
+
+- `LA.`: Linux Android
+- `LA.QSSI.`: Linux Android Qualcomm Shared System Image
+- `LA.VENDOR.`: Linux Android Vendor
+- `LA_AU.`: Linux Android Automotive
+- `LAW.`: Linux Android Watch
+
+Release tag prefix style for different SoC generations:
+
+- msm8916, msm8960, msm8974: `LA.BR...`, 
+- In between: `LA.UM...`
+- Since sm8450: `LA.VENDOR...`
+
+The first digit field after the alphabet prefix indicates the Android platform version.
+`LA.UM.5` stands for Android 7, then `6` -> 8, `7` -> 9, `8` -> 10, `9` -> 11, and so on.
+
+`cX` (example: `c26`) in middle of the release tag string means it's a maintenance tag;
+which only gets bug fixes and security patches. Mainstream development happens only on
+`rX` (example: `r1`) tags.
+
+The 5-digit field in the release tag increases on every new tags, stands for the version.
+
+`89xx` doesn't mean every SoCs under `msm89xx` category are covered.
+
+Example release tag prefix table:
+
+| Main SoC | Actually covered SoCs | Kernel version | CAF/CLO release tag prefix |
+|----------|-----------------------|----------------|----------------------------|
+| msm8916 | msm8916, msm8929, msm8939 | 3.10 | `LA.BR.` |
+| msm8937 (original) | msm8917, msm8920, msm8937, msm8940 | 3.18 | `LA.UM.<x>.6.` |
+| msm8937 (new) | msm8917, msm8937, msm8940, qm215, sdm429, sdm439 | 4.9 | `LA.UM.<x>.6.2.` |
+| msm8937 (new) | qm215, sdm429, sdm439 | 4.19 | `LA.UM.<x>.6.3.` |
+| sdm660 (original) | sdm630, sdm660 | 4.4 | `LA.UM.<x>.2.` |
+| sdm660 (new) | sdm660 | 4.14 / 4.19 | `LA.UM.<x>.2.1.` |
+
+CLO release tag list:
+- https://wiki.codelinaro.org/en/clo/la/release
+
+Release tag notification channels maintained by third-party:
+- CAF: https://t.me/CAFReleases
+- CLO: https://t.me/CLOReleases
+
 ## Android device trees in the BSP
+
+These device trees are made for Qualcomm's engineering devices.
+A lot of ODMs make modifications using these device trees directly.
+
+Many of these configurations are not too useful for the custom ROM community.
+
+The typical layout:
+- `device/qcom/common`
+- `device/qcom/vendor-common`
+- `device/qcom/sepolicy{,_vndr}`
+- `device/qcom/qssi` (and its variants)
+- `device/qcom/<SoC part name or code name>` (usually in `platform/vendor/qcom` in their git host)
+
+`common` and `vendor-common` device tree have:
+- Basic Android configurations
+- Basic Qualcomm properties
+- List of OSS components to build
+
+`vendor-common` device tree have:
+- Memtrack HAL
+- OTA merge configs
+
+`common` device tree have:
+- Bluetooth header
+- Bootloader logo tools
+- DLKM build rules
+- Init rcs and scripts
+- JAR profiles
+- Media configuration files
+- NFC configuration files
+- Power headers
+- Resource overlays
+- Thermal engine headers
+- Vendor compatibility matrix
+- Vendor init library
+- `config.fs` file for `TARGET_FS_CONFIG_GEN`
+- `generate_extra_images.mk`
+- `privapp-permissions-qti.xml`
+- `qti_whitelist.xml`
+- `sec_config`
+
+SoC device tree usually have:
+- Fstab
+- Kernel module configuration
+- Majority of board/device/hardware/SoC-specific build configurations
+- Miscellaneous configuration files
+- SoC-specific init rcs and scripts
+- The ones now in common repositories for legacy generations
+- VINTF manifest
+- Wi-Fi related configurations
+- `public.libraries*.txt`
+- `system.prop`
 
 ## About the proprietary BSP
 
+In the BSP tree, you can get a bootable build only when proprietary BSP is included.
+
+Some components even rely on headers from proprietary BSP, so that these cannot be built without it.
+
+A proprietary BSP mainly include:
+- Components other than the OSS ones, that does not involve Qualcomm's core technologies
+- Configuration files
+- Firmware files
+- Framework value-adds as packages
+- Interfaces
+- Libraries
+- Linux device trees (starting from msm-4.19 kernel)
+- More hardware/SoC-specific build configurations
+- SDKs
+- Services
+
+Some OEMs publishes the proprietary Linux device trees with their own devices' modifications on top,
+as part of their open-source release, with or without dedicated commit history.
+
+Usual ODMs/OEMs gets proprietary BSP with prebuilts, and these prebuilts usually are:
+- Components that involve Qualcomm's core technologies
+- Configuration files
+- Connectivity stack
+- Core libraries (which the source code part may also rely on)
+- DSP stack
+- Executables (including services)
+- Firmware files
+- Graphics stack
+- Interfaces
+- Keymaster/Gatekeeper HALs
+- TEE stack
+
+That is also why usual ODMs/OEMs won't make modifications on these parts.
+
+The Qualcomm proprietary BSP repositories, and the files directly built from it,
+that are publicly available on internet, are illegal.
+
 ## SoC kernel upgrades
 
-## Major evolves in the software stack and BSP
+## Major evolutions in the software stack and BSP
 
 // TODO
 
 lk and uefi, mdss and drm, camera_v2 and camx, prima and qcacld, techpack, out-of-tree kernel modules and dts
 
 ## Common partition layout
+
+## LineageOS common Qualcomm configurations
 
 ## LineageOS forks of Qualcomm OSS components
 

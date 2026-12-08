@@ -128,6 +128,10 @@ OEMs may not release code updates for a device after its initial release.
 In that case, look for releases of similar devices that launched later.
 Those may contain updates for the older device you want.
 
+ODMs/OEMs generally does not bother modifing the core SoC components;
+they mostly only care about differentiating the devices,
+adding their own policies, and being comply with regulations.
+
 #### What can be obtained and redistributed
 
 The community usually only gets the kernel portion of the final BSP source — and even that can be incomplete.
@@ -220,6 +224,10 @@ Those also overlap with the OSS build; merge carefully.
 
 Not every finding should land as an unmodified file;
 some need content-level work rather than a straight filesystem copy.
+
+Some components in `system` `system_ext` `product` partitions
+are also necessary for some features to work;
+Notably Telephony, IMS, Power-off Alarm, and Wi-Fi Display.
 
 If you have a root shell on the working Android OS,
 run `ldd <ELF file>` for the most accurate ELF dependency chain
