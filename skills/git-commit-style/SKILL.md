@@ -12,8 +12,10 @@ Wrap every paragraph at 72 characters. Do not wrap code snippets, URLs, or other
 ## Subject
 
 ```
-<area>: <imperative summary>
+<repository short name>: <area>: <imperative summary>
 ```
+
+`<repository short name>` is the shortest path that still names the (device tree) repository, for example "mainline/common", "<platform>-common" and "<device>". Use this field for device tree repositories, or other repositories that already include this field.
 
 `<area>` is the shortest path that still names the component. Take the prefix from that directory's agent instructions and from the majority of commits in the same repo. Do not invent abbreviations.
 

@@ -28,6 +28,7 @@ For source tree integration, this skill currently only focuses on the strategy i
 | NoC | Network-on-chip |
 | PIL | Peripheral Image Loader |
 | QCA | Qualcomm Atheros |
+| QDCM | Qualcomm Display Color Manager |
 | QPST | Qualcomm Product Support Tool |
 | QRD | Qualcomm Reference Design |
 | QSD | Qualcomm Snapdragon |
@@ -37,6 +38,7 @@ For source tree integration, this skill currently only focuses on the strategy i
 | RPM | Resource Power Manager |
 | SDM | Snapdragon Mobile |
 | SMC | Secure Monitor Call |
+| SMMU | System Memory Management Unit |
 | SSR | Subsystem Restart |
 | TLMM | Top-Level Mode Multiplexer |
 | VFE | Video Front-End |
