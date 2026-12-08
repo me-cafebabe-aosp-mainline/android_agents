@@ -228,7 +228,7 @@ run `ldd <ELF file>` for the most accurate ELF dependency chain
 ## Recommended behaviors
 
 - Put things in the right places and keep the tree organized.
-- Avoid framework-side hacks for specific hardware when possible. If it's not possible, at least guard the hacks so that it won't affect the other users.
+- Avoid framework-side hacks for specific hardware when possible. If that is not possible, at least guard the hacks so they do not affect other users.
 - Base on the latest working OS when that makes sense.
 - Commit every change, including temporary hacks (mark those with "DNM").
 - Consider testing OSS components by swapping them into the working Android OS. Binaries from a newer Android version usually will not run on older ones unless linked statically.
@@ -243,9 +243,9 @@ run `ldd <ELF file>` for the most accurate ELF dependency chain
 - Use controlled-variable testing for messy issues.
 - When looking for a base device tree, start with LineageOS. Search devices in a local LineageOS Wiki clone. If nothing ideal turns up there, try in this order: the device's own community > family tree on GitHub (`android_device_<oem>_<platform>-common`) > dedicated tree on GitHub (`android_device_<oem>_<device>`).
 - If a device-specific component would take too much pointless work (for example an old binary that needs heavy shimming) and importing from a similar device/SoC is technically fine, import it instead.
-- When removing or replacing a component, also clean up its surrounding things (such as configuration files and properties) that now becomes obsolete.
-- Bringing up a device across multiple Android versions would usually require quite a lot of behavioral changes. In such scenario, using a device tree which already targeting the wanted Android version as base or as reference would save a lot of effort.
-- If too many of device/driver/hardware-specific edits has to be done to a platform wide component, consider forking that component instead - placed together with the original component or in the device tree.
+- When removing or replacing a component, also clean up surrounding pieces that are now obsolete, such as configuration files and properties.
+- Bringing up a device across multiple Android versions usually requires many behavioral changes. In that case, use a device tree that already targets the Android version you want as a base or as a reference. That saves a lot of effort.
+- If a platform-wide component needs too many device-, driver-, or hardware-specific edits, consider forking it and placing the fork next to the original component or in the device tree.
 
 ## Components that usually cannot be used from other devices
 
@@ -356,13 +356,13 @@ Without `mount_all`, Android will not boot because it treats `/data` as not read
 
 The kernel must fit the device, of course.
 
-It must also support features required by the target Android version;
-Each new Android version silently adds new kernel requirements and
-drops support for the oldest supported kernel in multiple components.
-Some of those may be optional depending on the device tree's selection.
+It must also support features required by the target Android version.
+Each new Android version silently adds kernel requirements and drops support
+for the oldest supported kernel in several components.
+Some of those requirements are optional, depending on what the device tree selects.
 
-Though, some custom ROMs may relax some of the newer kernel requirements for
-older kernels in their framework, depending on how many hacks they want.
+Some custom ROMs relax newer kernel requirements for older kernels in their
+framework, depending on how many hacks they are willing to carry.
 
 Check kernel config requirements in `gki_defconfig` in the GKI kernel source, under `kernel/configs`, or in `android/configs` in the kernel tree (ultra legacy).
 
@@ -387,16 +387,17 @@ The community has many BPF backports from newer kernels to older ones,
 plus dirty framework hacks to loosen the requirement.
 
 Some people also spoof the kernel version inside the kernel
-for BPF-related processes to pass version checks.
+so that BPF-related processes pass the version checks.
 
 #### Kernel feature backports
 
-LineageOS common Qualcomm kernels often receive various feature backports
-from newer kernels to keep it working on more later LineageOS versions.
-These are usually the best place to pull backports from.
+LineageOS common Qualcomm kernels often receive feature backports from newer
+kernels, so they keep working on later LineageOS versions.
+They are usually the best place to pull those backports from.
 
-There might be only one branch named by an older LineageOS version (e.g. `lineage-20`)
-in these repositories, but that doesn't indicate that branch support only the named LineageOS version.
+These repositories may contain only one branch, named for an older LineageOS
+version (for example `lineage-20`). That name does not mean the branch
+supports only that LineageOS version.
 
 | Qualcomm SoC | Kernel version | BPF level | Last supported LineageOS version |
 |--------------|----------------|-----------|----------------------------------|
@@ -408,10 +409,11 @@ in these repositories, but that doesn't indicate that branch support only the na
 | sm8450  | 5.10 | N/A           | 24.0 |
 | sm8550  | 5.15 | N/A           | 24.0 |
 
-This table might be behind from the fact;
-see shipping Qualcomm devices in LineageOS Wiki and their kernel versions for more accurate info.
+This table may be out of date.
+For more accurate information, check the Qualcomm devices LineageOS currently
+ships, and their kernel versions, on the LineageOS Wiki.
 
-These kernel repositories follows `android_kernel_qcom_<SoC>` naming scheme.
+These kernel repositories follow the `android_kernel_qcom_<SoC>` naming scheme.
 
 ## Gathering needed board and product makefile configurations
 
@@ -427,7 +429,7 @@ When unsure, check similar device trees for examples.
 
 ## Enabling one type of supported hardware
 
-First get the whole HAL stack running, including hardware and software backends.
+First get the whole HAL stack running, including its hardware and software backends.
 
 A HAL stack usually has its own:
 - Configuration files

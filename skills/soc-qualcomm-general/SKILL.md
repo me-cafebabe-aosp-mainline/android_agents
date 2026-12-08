@@ -3,7 +3,7 @@ name: soc-qualcomm-general
 description:
 ---
 
-# Qualcomm SoC general
+# General Qualcomm SoC
 
 ## Glossary
 
@@ -66,7 +66,7 @@ lk and uefi, mdss and drm, camera_v2 and camx, prima and qcacld, techpack, out-o
 
 ## Common Qualcomm base kernels maintained by LineageOS
 
-## Using shared Qualcomm components in LineageOS device tree
+## Using shared Qualcomm components in a LineageOS device tree
 
 `$(call inherit-product, hardware/qcom-caf/common/common.mk)`
 
