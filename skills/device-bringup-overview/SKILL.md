@@ -228,7 +228,7 @@ run `ldd <ELF file>` for the most accurate ELF dependency chain
 ## Recommended behaviors
 
 - Put things in the right places and keep the tree organized.
-- Avoid framework-side hacks for specific hardware when possible.
+- Avoid framework-side hacks for specific hardware when possible. If it's not possible, at least guard the hacks so that it won't affect the other users.
 - Base on the latest working OS when that makes sense.
 - Commit every change, including temporary hacks (mark those with "DNM").
 - Consider testing OSS components by swapping them into the working Android OS. Binaries from a newer Android version usually will not run on older ones unless linked statically.
@@ -245,6 +245,7 @@ run `ldd <ELF file>` for the most accurate ELF dependency chain
 - If a device-specific component would take too much pointless work (for example an old binary that needs heavy shimming) and importing from a similar device/SoC is technically fine, import it instead.
 - When removing or replacing a component, also clean up its surrounding things (such as configuration files and properties) that now becomes obsolete.
 - Bringing up a device across multiple Android versions would usually require quite a lot of behavioral changes. In such scenario, using a device tree which already targeting the wanted Android version as base or as reference would save a lot of effort.
+- If too many of device/driver/hardware-specific edits has to be done to a platform wide component, consider forking that component instead - placed together with the original component or in the device tree.
 
 ## Components that usually cannot be used from other devices
 
@@ -411,7 +412,7 @@ When unsure, check similar device trees for examples.
 
 ## Enabling one type of supported hardware
 
-First get the whole HAL stack running, including backends.
+First get the whole HAL stack running, including hardware and software backends.
 
 A HAL stack usually has its own:
 - Configuration files

@@ -1,11 +1,9 @@
 ---
-name: 
+name: soc-qualcomm-general
 description:
 ---
 
-# 
-
-For source tree integration, this skill currently only focuses on the strategy in LineageOS-based distributions.
+# Qualcomm SoC general
 
 ## Glossary
 
@@ -48,7 +46,13 @@ Some Chinese blogs records more of these.
 
 ## SoC families and generations
 
-## Qualcomm open-source releases
+## Open-source releases
+
+## Android device trees in the BSP
+
+## About the proprietary BSP
+
+## SoC kernel upgrades
 
 ## Major evolves in the software stack and BSP
 
@@ -56,16 +60,14 @@ Some Chinese blogs records more of these.
 
 lk and uefi, mdss and drm, camera_v2 and camx, prima and qcacld, techpack, out-of-tree kernel modules and dts
 
-## About the proprietary BSP
+## Common partition layout
 
 ## LineageOS forks of Qualcomm OSS components
 
 ## Common Qualcomm base kernels maintained by LineageOS
 
-## Using shared Qualcomm components in device tree
+## Using shared Qualcomm components in LineageOS device tree
 
 `$(call inherit-product, hardware/qcom-caf/common/common.mk)`
 
 `include device/qcom/sepolicy`
-
-## Qualcomm SoC kernel upgrades
