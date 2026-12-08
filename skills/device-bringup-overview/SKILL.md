@@ -357,7 +357,12 @@ Without `mount_all`, Android will not boot because it treats `/data` as not read
 The kernel must fit the device, of course.
 
 It must also support features required by the target Android version;
-some of those may be optional depending on the device tree.
+Each new Android version silently adds new kernel requirements and
+drops support for the oldest supported kernel in multiple components.
+Some of those may be optional depending on the device tree's selection.
+
+Though, some custom ROMs may relax some of the newer kernel requirements for
+older kernels in their framework, depending on how many hacks they want.
 
 Check kernel config requirements in `gki_defconfig` in the GKI kernel source, under `kernel/configs`, or in `android/configs` in the kernel tree (ultra legacy).
 
@@ -381,22 +386,29 @@ Relaxing the checks alone is not enough; failing BPF programs can also break boo
 The community has many BPF backports from newer kernels to older ones,
 plus dirty framework hacks to loosen the requirement.
 
-LineageOS Qualcomm kernels prefixed `android_kernel_qcom_`
-are usually the best place to pull BPF backports from.
+Some people also spoof the kernel version inside the kernel
+for BPF-related processes to pass version checks.
 
-Some people also spoof the kernel version inside the kernel for BPF-related processes to pass version checks.
+#### Kernel feature backports
 
-LineageOS common Qualcomm kernel → BPF level map:
+LineageOS common Qualcomm kernels often receive various feature backports
+from newer kernels to keep it working on more later LineageOS versions.
+These are usually the best place to pull backports from.
 
-| Qualcomm SoC | Kernel version | BPF level |
-|--------------|----------------|-----------|
-| msm8998 | 4.4  | 4.9  |
-| sdm845  | 4.9  | N/A  |
-| sm8150  | 4.14 | 4.19 (likely) |
-| sm8250  | 4.19 | 5.15 |
-| sm8350  | 5.4  | 5.10 (likely) |
-| sm8450  | 5.10 | N/A  |
-| sm8550  | 5.15 | N/A  |
+There might be only one branch named by an older LineageOS version (e.g. `lineage-20`)
+in these repositories, but that doesn't indicate that branch support only the named LineageOS version.
+
+| Qualcomm SoC | Kernel version | BPF level | Last supported LineageOS version |
+|--------------|----------------|-----------|----------------------------------|
+| msm8998 | 4.4  | 4.9           | 22.2 |
+| sdm845  | 4.9  | N/A           | 22.2 |
+| sm8150  | 4.14 | 4.19 (likely) | 24.0 |
+| sm8250  | 4.19 | 5.15          | 24.0 |
+| sm8350  | 5.4  | 5.10 (likely) | 24.0 |
+| sm8450  | 5.10 | N/A           | 24.0 |
+| sm8550  | 5.15 | N/A           | 24.0 |
+
+These kernel repositories follows `android_kernel_qcom_<SoC>` naming scheme.
 
 ## Gathering needed board and product makefile configurations
 
