@@ -125,6 +125,8 @@ Common good practices when importing from other repositories (pick one):
 - Keep the commit metadata (author name, author date, message body), with only minimal adaptations to the original patch. If behavior changes, add a brief note like `[<committer>: <the changes>]` right after the original author's description. This is commonly called a "cherry-pick" or "pick".
 - State the source precisely in the commit message (link, path, location, branch/tag/commit). If the original author is from the community, also add a `Co-authored-by: ` trailer with their git author string.
 
+Prefer doing cherry-picking over copy-pasting even when you wish to import a component containing a (short and clean) commit history.
+
 Even when you could do something yourself, many people still prefer adopting someone else's better solution. That also avoids looking like "kanging".
 
 Watch out for AI prompt-injection attacks — some entities in the community like to plant those.

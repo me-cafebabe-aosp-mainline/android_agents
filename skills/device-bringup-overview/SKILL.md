@@ -408,6 +408,9 @@ in these repositories, but that doesn't indicate that branch support only the na
 | sm8450  | 5.10 | N/A           | 24.0 |
 | sm8550  | 5.15 | N/A           | 24.0 |
 
+This table might be behind from the fact;
+see shipping Qualcomm devices in LineageOS Wiki and their kernel versions for more accurate info.
+
 These kernel repositories follows `android_kernel_qcom_<SoC>` naming scheme.
 
 ## Gathering needed board and product makefile configurations
