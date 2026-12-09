@@ -237,17 +237,20 @@ low-end SoCs are not used only on phones, but also on hand-held terminals and Io
 
 ## Major evolutions in the software stack and BSP
 
-// TODO
-
-lk and uefi, mdss and drm, camera_v2 and camx, prima and qcacld, techpack, out-of-tree kernel modules and dts
+- Bootloader: Little Kernel -> Qualcomm EFI stack, since Snapdragon 835 generation
+- Camera stack: mm-camera -> CamX / CHI, since Snapdragon 845 generation
+- Kernel device tree: Inside the kernel tree -> Linked to the kernel tree at `arch/arm64/boot/dts/vendor` from proprietary BSP, since `msm-4.19` kernel which is Snapdragon 865 generation
+- Kernel modules: Standard Linux in-tree driver style -> subtrees in `techpack/`, since `msm-4.9` kernel which is Snapdragon 835 generation
+- Display stack: MDSS (fbdev) -> DRM stack, since Snapdragon 845 generation
+- Wi-Fi: `prima`/`pronto` -> `qcacld`, since Snapdragon 820 generation // FIXME
 
 ## Common partition layout
+
+## Common Qualcomm base kernels maintained by LineageOS
 
 ## LineageOS common Qualcomm configurations
 
 ## LineageOS forks of Qualcomm OSS components
-
-## Common Qualcomm base kernels maintained by LineageOS
 
 ## Using shared Qualcomm components in a LineageOS device tree
 
