@@ -218,6 +218,23 @@ that are publicly available on internet, are illegal.
 
 ## SoC kernel upgrades
 
+When a SoC gets a kernel upgrade, the SoC usually gets into a new BSP branch,
+mostly based on the BSP branch which a newer SoC was launched on,
+with few of the old components that the SoC must retain.
+
+Not all the sibling SoCs are supported together,
+these SoCs usually does not have their critical bits ported to the new kernel,
+however the Android vendor components usually still support them just fine.
+
+Moving to a new BSP base usually also involve necessary SoC firmware updates,
+which the vendor can ship together. The community usually cannot follow that,
+because these have strong verification, and are dangerous to play with.
+In such scenario, porting old drivers/blobs is an option.
+
+We have seen barely any high-end phone SoC getting kernel upgrades;
+it's usually only some of the low-end SoCs getting it, probably because of
+low-end SoCs are not used only on phones, but also on hand-held terminals and IoT devices.
+
 ## Major evolutions in the software stack and BSP
 
 // TODO
