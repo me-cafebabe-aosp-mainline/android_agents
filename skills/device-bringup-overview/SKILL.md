@@ -247,7 +247,7 @@ run `ldd <ELF file>` for the most accurate ELF dependency chain
 - Move one step at a time — avoid changing many connected variables at once.
 - Never write to or rely on non-Android partitions (e.g. the bootloader) unless that is explicitly allowed, or the working Android OS already does so in the same way.
 - Leave free space (and free inodes) on at least `vendor` for quick edits and testing. The prerequisite is EXT4 with `BOARD_EXT4_SHARE_DUP_BLOCKS` disabled.
-- Record device-specific hacks, workarounds, and dos and don'ts in the device's `AGENTS.md` (`device-tree-structure`).
+- Record device-specific important/special facts, hacks, workarounds, and dos and don'ts in the device's `AGENTS.md` (`device-tree-structure`).
 - Use controlled-variable testing for messy issues.
 - When looking for a base device tree, start with LineageOS. Search devices in a local LineageOS Wiki clone. If nothing ideal turns up there, try in this order: the device's own community > family tree on GitHub (`android_device_<oem>_<platform>-common`) > dedicated tree on GitHub (`android_device_<oem>_<device>`).
 - If a device-specific component would take too much pointless work (for example an old binary that needs heavy shimming) and importing from a similar device/SoC is technically fine, import it instead.
@@ -397,7 +397,7 @@ plus dirty framework hacks to loosen the requirement.
 Some people also spoof the kernel version inside the kernel
 so that BPF-related processes pass the version checks.
 
-#### Kernel feature backports
+#### Kernel feature backports from LineageOS Qualcomm kernels
 
 LineageOS common Qualcomm kernels often receive feature backports from newer
 kernels, so they keep working on later LineageOS versions.
@@ -549,3 +549,25 @@ Keep policies in the repository they belong to; don't dump every denial fix in o
 [selogger](https://github.com/me-cafebabe-aosp-mainline/android_tools_selogger)
 can collect denials in the background during daily testing,
 and helps sort them.
+
+## LineageOS device bringup tools
+
+In `lineage/scripts`:
+
+- `best-caf-kernel`: Find the best match for CAF kernels
+- `collect-kernel-module-deps`: Collect kernel module dependency chain
+- `config-fs-gen`: Reverse engineer `config.fs` configuration
+- `motorola`: Tools specific to Motorola devices
+- `pixel`: Tools specific to Google Pixel devices
+
+In `lineage/scripts/dev`:
+- `beautify_rro.py`
+- `commonize_rro.py`
+- `decompile_cil.py`
+- `extract_aconfig.py`
+- `generate_package_map.py`
+- `generate_rro.py`
+- `match_manifest_tarball.py`
+- `print_packages_rro.py`
+- `sf_offsets_to_props.py`
+- `update_certificates.py`

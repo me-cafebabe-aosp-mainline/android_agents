@@ -244,15 +244,104 @@ low-end SoCs are not used only on phones, but also on hand-held terminals and Io
 - Display stack: MDSS (fbdev) -> DRM stack, since Snapdragon 845 generation
 - Wi-Fi: `prima`/`pronto` -> `qcacld`, since Snapdragon 820 generation // FIXME
 
-## Common partition layout
+## Known common Qualcomm-specific disk partitions
+
+- `abl`: Android bootloader in Qualcomm EFI bootloader stack
+- `aboot`: Little Kernel bootloader
+- `dsp`: DSP files, mounted to `/vendor/dsp`.
+- `fs*`, `modemst*`: Likely unique modem data, people label it as "EFS" on TWRP fstab.
+- `modem`: Most of the SoC firmwares, mounted to `/vendor/firmware_mnt`. Some devices have version info text file inside it.
+- `persist`: Persistent data store for HLOS, mounted to `/mnt/vendor/persist`, holds the device's calibration data, MAC address, etc. Its data is usually unique for every devices.
+- `splash`: Bootloader logo, however many ODMs/OEMs implement their own alternative to it, or changes the default format.
+- `xbl*`: Part of Qualcomm EFI bootloader stack
 
 ## Common Qualcomm base kernels maintained by LineageOS
 
+Repositories URL follow this format: `https://github.com/LineageOS/android_kernel_qcom_<SoC>`.
+
+`<SoC>` field in repository name indicates the Qualcomm kernel tree it's based on.
+Most are the SoC's launch kernel (`msm8953` and `sdm660` are exceptions; it's upgraded kernel).
+
+Each repository hold only one major kernel version.
+
+In these base kernels, beside the SoCs already supported by Qualcomm, the community may add
+support for the older SoCs on their own, and then the older SoC's original base kernel
+may become obsolete.
+
+These base kernels also gets some fixes and improvements from the community,
+merges from ACK/SLTS, CVE fixes, and backports of various features from newer kernels,
+to keep these base kernels working safely and reliably for more Android versions.
+
+For feature backports, kernel version and branch scheme for these base kernels,
+see the section "Kernel feature backports from LineageOS Qualcomm kernels" in `device-bringup-overview` skill.
+
+Table of SoCs added to these base kernels by the community:
+
+| Base kernel | Added SoCs |
+|-------------|------------|
+| msm8998 | msm8996 |
+| sdm660 | sdm630 |
+| sm8250 | sdm845 |
+
 ## LineageOS common Qualcomm configurations
+
+SoC related configurations in the Qualcomm BSP tree is messy, scattered across multiple places.
+
+LineageOS have always been collecting them to one single place, shared for every of its users.
+
+Previously the build configuration part were put at `vendor/lineage`,
+starting from `lineage-21.0` branch it's moved to `hardware/qcom-caf/common`,
+and then every devices willing to use it have to include its makefiles explicitly.
+
+Many Qualcomm components heavily rely on these common build configurations to work,
+especially back in `Android.mk` build rules times.
+
+Not all of these definitions come directly from Qualcomm's code;
+some of these are based on reverse engineering or real life testing.
 
 ## LineageOS forks of Qualcomm OSS components
 
-## Using shared Qualcomm components in a LineageOS device tree
+The `-legacy-um` suffix in the forked components name indicates
+it's forked from a `LA.UM.` CLO tag for (relatively) legacy SoCs.
+
+Despite a SoC family's fork might say it also support other SoC families,
+keep using the appropriate per-SoC family fork. Follow what the BSP tree uses.
+
+`bootable/recovery/minui/graphics_drm_qti.cpp` is a copy of `graphics_drm.cpp`
+with Qualcomm's additions for their DRM display stack.
+
+`device/qcom` has common Qualcomm SELinux policies.
+
+`hardware/qcom` is used by Google's Qualcomm devices;
+LineageOS does not reuse these for the other devices.
+
+`hardware/qcom-caf/common` holds the miscellaneous files imported from multiple places.
+
+Each `hardware/qcom-caf/<SoC>` usually have these forked from the SoC's own latest release tag from CLO:
+- Audio HAL (CLO `hardware/qcom/audio`)
+- `dataipa` and/or `data-ipa-cfg-mgr`
+- Display HAL (CLO `hardware/qcom/display`)
+- Media HAL (CLO `hardware/qcom/media`)
+
+The rest of components in `hardware/qcom-caf` and the components in `vendor/qcom/opensource`
+are intentionally shared for as many as possible SoC families.
+
+The shared HALs:
+- Boot control: `hardware/qcom-caf/bootctrl`
+- Health: `vendor/qcom/opensource/healthd-ext/aidl`
+- Power: `vendor/qcom/opensource/power`
+- Thermal: `hardware/qcom-caf/thermal*`
+- USB: `vendor/qcom/opensource/usb`
+- Vibrator: `vendor/qcom/opensource/vibrator`
+- Wi-Fi: `hardware/qcom-caf/wlan/qcwcn`
+
+LineageOS strive to convert the `Android.mk` build rules to `Android.bp` in the forked Qualcomm components too.
+By doing so, the configuration scheme gets changed, and some usually unused configuration options gets dropped.
+
+For legacy Qualcomm devices where mm-camera stack is used, some device trees include their own fork of
+`hardware/qcom/camera` with necessary adaptions for the device and improvements.
+
+## Including shared basic Qualcomm components in a LineageOS device tree
 
 `$(call inherit-product, hardware/qcom-caf/common/common.mk)`
 
