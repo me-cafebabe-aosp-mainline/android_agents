@@ -1,4 +1,4 @@
-# AI agent resources for working in AOSP source tree
+# AI agent resources for working in an AOSP source tree
 
 ## Snippet for repo manifest
 
