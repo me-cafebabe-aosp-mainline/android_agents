@@ -50,7 +50,7 @@ vendor/lib64/libpinned.so|<sha1>|<fixup_sha1>
 
 ### A list from another device is that device's set
 
-Deleting lines the new source lacks keeps the intersection of the two devices. This device can ship files the other list never named, including configuration files, so those files stay out of the vendor tree and nothing in the extract reports them. For each family in that list, compare the extraction source and add what this source has. Do this whether or not the list is generated.
+Deleting lines the new source lacks keeps the intersection of the two devices. This device can ship files the other list never named. Extract only reports a path the list already names, and the linker only reports a `DT_NEEDED` entry, so a configuration file or an ELF opened by `dlopen` stays invisible. A directory of modules one HAL opens by name, such as `vendor/<lib>/camera`, is one family, and the same family can exist under both bitnesses. Compare the extraction source for each family, including the other bitness, and add what this source has. Do this whether or not the list is generated.
 
 ### Globbing on the source
 
