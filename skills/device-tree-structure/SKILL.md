@@ -117,6 +117,8 @@ soong_namespace {
 }
 ```
 
+A subdirectory of the device tree belongs to that namespace. A `soong_namespace` in a subdirectory is a second namespace, and `PRODUCT_SOONG_NAMESPACES` has to name it separately. Declare the one namespace at the device-tree root.
+
 Root `Android.mk`:
 
 ```Makefile
