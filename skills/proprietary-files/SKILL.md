@@ -66,6 +66,15 @@ Each run empties the vendor directory except its dot entries, so `.git` survives
 
 `--only-target` handles only the device's own list. The common tree's list runs in a full run or with `--only-common`. A failing common entry stops the full run and leaves `--only-target` unaffected.
 
+### Missing files, pins, and prebuilts
+
+- A listed file that the source lacks stops a full run with `file not found`. Remove the entry when none of the firmware you have contains it.
+- A pin that matches neither the source nor the backup stops the run with `Some files failed to process`. A pin is a claim about the bytes, so decide which side is right before you edit it. A common list also changes the blobs of every device that uses it, so say so in the commit.
+- A `vendor` prebuilt with the same module name as a module the tree builds from source fails with `found in multiple namespaces`. Drop the prebuilt when the product already installs the source module, through `PRODUCT_PACKAGES` or a HAL config such as `AUDIO_HARDWARE`. Keep prebuilts the source tree does not build.
+- A prebuilt in `vendor` cannot take the name of a `system_ext_specific` module. Soong fails with `partition is different`.
+- Listing identical `rfsa/adsp` skels under both `lib` and `lib64` trips `CommonFileTree.common_files`. Keep one copy.
+- Scan for name collisions before a build. Compare the `name:` values in the generated `Android.bp` with the namespaces in `PRODUCT_SOONG_NAMESPACES`. Soong reports one failure per run, so a scan finds the rest at once.
+
 ### Comments
 
 `#` lines are how these lists are usually annotated.
