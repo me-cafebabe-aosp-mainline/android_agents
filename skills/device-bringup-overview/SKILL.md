@@ -176,8 +176,11 @@ If vendor components are too old for a new Android version, or too non-standard 
 - Take components from similar devices
 - Migrate to an OSS alternative
 - Hex-edit the ELF files
-- Inject custom shim libraries with `patchelf` to keep binaries running or override functions (LineageOS's `hardware/lineage/compat` has many common shims)
+- Switch to older Android platform libraries with `patchelf` when the binary needs symbols that newer Android versions removed. Check `prebuilts/vndk` and LineageOS's `hardware/lineage/compat/{libprotobuf,vndk}`.
+- Inject custom shim libraries with `patchelf` to keep binaries running or to override functions (LineageOS's `hardware/lineage/compat` has many common shims). If an older Android platform library would fix it, do that instead.
 - Wrap an unsupported HAL interface in a still-supported one (implement a new HAL service; optionally rename the old interface to avoid registration conflicts). Check LineageOS's `hardware/lineage/interfaces` first.
+
+Make only the minimum required edits to proprietary binaries.
 
 For SoC-specific parts, taking from other devices in the same SoC generation is usually fine.
 Because ODMs/OEMs may patch those components, prefer the same OEM over a different one.
