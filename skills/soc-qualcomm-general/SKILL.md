@@ -343,6 +343,26 @@ For legacy Qualcomm devices where mm-camera stack is used, some device trees inc
 
 ## Including shared basic Qualcomm components in a LineageOS device tree
 
-`$(call inherit-product, hardware/qcom-caf/common/common.mk)`
+(Starting from LineageOS 21.0) Add this on top of device (family) makefile:
 
-`include device/qcom/sepolicy`
+```Makefile
+# Add common definitions for Qualcomm
+$(call inherit-product, hardware/qcom-caf/common/common.mk)
+```
+
+Add one of these on the top of SELinux section on board configuration makefile:
+
+- `include device/qcom/sepolicy-legacy-um/SEPolicy.mk`
+- `include device/qcom/sepolicy_vndr/SEPolicy.mk`
+
+Declare the correct board platform in `Platform` section on board configuration makefile:
+
+```Makefile
+TARGET_BOARD_PLATFORM := <ro.board.platform property value>
+```
+
+(Legacy) Add this to `Platform` section of board configuration makefile:
+
+```Makefile
+BOARD_USES_QCOM_HARDWARE := true
+```
