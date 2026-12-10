@@ -238,7 +238,7 @@ run `ldd <ELF file>` for the most accurate ELF dependency chain
 - Put things in the right places and keep the tree organized.
 - Avoid framework-side hacks for specific hardware when possible. If that is not possible, at least guard the hacks so they do not affect other users.
 - Base on the latest working OS when that makes sense.
-- Commit every change, including temporary hacks (mark those with "DNM").
+- Commit every change, including temporary hacks (mark those with "DNM") and working-in-progress changes (mark those with "WIP").
 - Consider testing OSS components by swapping them into the working Android OS. Binaries from a newer Android version usually will not run on older ones unless linked statically.
 - If the device is part of a family that shares an SoC family, try to keep basic source compatibility with the siblings.
 - Initialize git when creating a new repository from scratch.
