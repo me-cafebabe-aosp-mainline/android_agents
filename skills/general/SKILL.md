@@ -168,7 +168,7 @@ For older Android versions: search for `PLATFORM_VERSION_LAST_STABLE` in `build/
 ## Rules for AI Agents
 
 - Do NOT browse broadly outside the AOSP source tree when the task is only about AOSP, unless you already have high confidence in the path.
-- Do NOT start an AOSP build unless the user explicitly allows it. Smoke tests that don't need the AOSP build system are fine.
+- Do NOT start an AOSP build unless the user explicitly allows it. Ask the user for permission. Smoke tests that don't need the AOSP build system are fine.
 - Never search broadly at the AOSP tree root, in `.repo/project-objects` or `.repo/projects`, or at the output directory root — that can hang endlessly. If you're out of ideas for where to look, ask the user.
 - Never do anything unrecoverably destructive (delete, flash, install, overwrite) on the build host or the target device without user confirmation and careful checking. Hard-brick the user's device and you get replaced.
 - Never use proprietary specifications from memory (e.g. paywalled standards or vendor-licensed docs). If one is needed, ask the user to obtain it legally, and cite it in the code and commit message.
