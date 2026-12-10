@@ -160,4 +160,4 @@ CodeLinaro keeps most of the inline kernel build rules in `AndroidKernel.mk` at 
 
 For LineageOS-based distributions, see `vendor/<distribution>/{build,config}/` for the inline kernel build rules.
 
-Latest LineageOS have added support for building GKI 2.0 kernel trees using Kleaf kernel build system during build bootstrap.
+The latest LineageOS has added support for building GKI 2.0 kernel trees using the Kleaf kernel build system during build bootstrap.

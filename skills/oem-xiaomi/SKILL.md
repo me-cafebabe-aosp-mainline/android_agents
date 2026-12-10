@@ -76,7 +76,7 @@ These routes leave the account signature out. Each one is a SoC family, and each
 
 MediaTek: `mtkclient` talks to the BROM. On a preloader that still accepts that handshake, the tool can rewrite the lock flag without `encryptData`. A later preloader closes the handshake.
 
-Qualcomm: emergency download (EDL, 9008) needs a firehose programmer signed for that device, plus a per-device authorization Xiaomi's server issues. Service-center accounts are who receive it. Mainland models are generally left out of that authorization. A programmer that skips the signature check has appeared only for particular old devices.
+Qualcomm: emergency download (EDL, 9008) needs a firehose programmer signed for that device, plus a per-device authorization Xiaomi's server issues. Service-center accounts are the ones that receive it. Mainland models are generally left out of that authorization. A programmer that skips the signature check has appeared only for particular old devices.
 
 Unisoc phones have no account unlock, and no shared BROM-style route of the MediaTek kind.
 
@@ -198,7 +198,7 @@ Xiaomi's own delta is usually one commit, `Kernel: Xiaomi kernel changes for ...
 
 Xiaomi cleans the tree before publishing:
 
-- Source the shipping kernel was built from can be missing.
+- The source the shipping kernel was built from can be missing.
 - The cleanup sometimes changes logic, so the tree does not behave like the device.
 - Unfinished code for engineering variants that never shipped is still in the tree.
 

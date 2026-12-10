@@ -1,11 +1,11 @@
 ---
 name: community-lineageos
-description: LineageOS community practices that the wiki does not spell out. Use when LineageOS Gerrit, submitting a device port, TheMuppets vendor blobs, GitHub PRs vs Gerrit, charter, hudson, lineage_wiki, LineageOS abbreviates (los, laos, laod), LineageOS repository naming, or AI-assisted LineageOS patches.
+description: LineageOS community practices that the wiki does not spell out. Use when LineageOS Gerrit, submitting a device port, TheMuppets vendor blobs, GitHub PRs vs Gerrit, charter, hudson, lineage_wiki, LineageOS abbreviations (los, laos, laod), LineageOS repository naming, or AI-assisted LineageOS patches.
 ---
 
 # LineageOS community
 
-This skill focuses on the details that LineageOS does not officially say.
+This skill focuses on the details that LineageOS does not officially document.
 
 For common public information, look into LineageOS Wiki (local `lineage_wiki` clone; live site only if you must):
 
@@ -15,12 +15,12 @@ For common public information, look into LineageOS Wiki (local `lineage_wiki` cl
 - Add a device to the wiki: `pages/internal/adding_device.md` (https://wiki.lineageos.org/addingdevice-howto.html)
 - Proprietary blobs: `pages/internal/working_with_blobs.md` (https://wiki.lineageos.org/proprietary_blobs.html). List grammar and extract-utils are in `proprietary-files`.
 
-## LineageOS abbreviates
+## LineageOS abbreviations
 
-People calls it:
+People call it:
 - "los" (The most commonly used one)
-- "laos" (people with poor english thinks it's "Line Age OS")
-- "laod" ("laos" with a typo, as "s" and "d" stays close on the keyboard)
+- "laos" (people with poor English think it's "Line Age OS")
+- "laod" ("laos" with a typo, as "s" and "d" stay close on the keyboard)
 - "lin"
 
 LineageOS officially only agrees on "lineage".
@@ -29,9 +29,9 @@ LineageOS officially only agrees on "lineage".
 
 The main place is https://github.com/LineageOS
 
-Mirror sites exist, refer to the skill `work-behind-internet-firewall`.
+Mirror sites exist. Refer to the skill `work-behind-internet-firewall`.
 
-Proprietary vendor blobs repositories are mainly hosted at https://github.com/TheMuppets
+Proprietary vendor-blob repositories are mainly hosted at https://github.com/TheMuppets
 Some older branches and the ones with high DMCA takedown risk are hosted at https://gitlab.com/The-Muppets
 
 Some special repositories are:
@@ -60,57 +60,57 @@ Example LineageOS Gerrit SSH remote URL for a repository:
 
 Be very careful when directly pushing to HEAD;
 You're not allowed to perform force pushes by yourself, and
-they mostly won't accept rewinding the HEAD to a earlier state.
+they mostly won't accept rewinding the HEAD to an earlier state.
 
-GitHub Pull Requests and GitLab Merge Requests are ignored, only unless if the repository isn't managed by their Gerrit.
+GitHub Pull Requests and GitLab Merge Requests are ignored, unless the repository is not managed by their Gerrit.
 
 Never change email address to the unsupported ones for your LineageOS Gerrit account;
 If that's done, you'll lose access to that account.
 
-For LineageOS platform-wide repositories, add a few of project directors as reviewer;
-for device/board/oem-specific repositories, add its own maintainers as reviewer.
+For LineageOS platform-wide repositories, add a few of the project directors as reviewers;
+for device/board/oem-specific repositories, add its own maintainers as reviewers.
 
-If the change is applicable for a upstream repository but landed into a downstream repository,
+If the change is applicable to an upstream repository but landed in a downstream repository,
 move it to the upstream repository, then merge the submitted HEAD of the upstream repository
 back into the downstream repository.
-(for example, a change that fixes a issue introduced in `kernel/qcom/sm8250` landed into `kernel/xiaomi/sm8250`)
+(for example, a change that fixes an issue introduced in `kernel/qcom/sm8250` landed in `kernel/xiaomi/sm8250`)
 
-They often recommends to submit the change to AOSP Gerrit instead,
-if it's applicable for pristine AOSP too and is also useful for them.
+They often recommend submitting the change to AOSP Gerrit instead,
+if it is applicable to pristine AOSP too and is also useful for them.
 
-They don't bother about reviewing and merging patches that makes no sense to them.
+They don't bother about reviewing and merging patches that make no sense to them.
 
-They don't like looking at changes that have long-winded commit message.
+They don't like looking at changes that have a long-winded commit message.
 
 They prefer handmade changes over any AI-assisted changes.
 
 The `lineage/scripts/repopick/repopick.py` tool is useful for applying multiple changes from Gerrit to local LineageOS worktree.
 
-Some useful changes on LineageOS Gerrit are intended for getting picked manually, not yet or never supposed for merge.
+Some useful changes on LineageOS Gerrit are meant to be picked by hand, and are not meant to be merged yet, or not meant to be merged at all.
 
 ## Submitting a device port
 
 The prerequisites, learnt from the practice:
-- The OS MUST work reliable on the device without major issues.
+- The OS MUST work reliably on the device without major issues.
 - The LineageOS version MUST be within two versions from the current version.
 - The code and commit history MUST NOT have items stolen from the other community authors without proper authorship.
 - The repositories MUST NOT contain bits that are specific to other distributions.
 - The repositories MUST NOT have external dependencies, even though it's optional.
 - The repositories MUST NOT be messy, or in very unusual shape.
 - The repositories MUST NOT be mostly made by AI.
-- Everything MUST be comply with the charter rules.
+- Everything MUST comply with the charter rules.
 - The device SHOULD NOT be running mainline kernel.
 
 If there is a `-common` device tree that suits your device already present in LineageOS, consider using it.
-They're mostly unhappy if you technically can use it but actually doesn't.
+They're mostly unhappy if you technically can use it but actually don't.
 
-Once you think you're ready to go, send a email to `devrel@lineageos.org` with the details,
-that contains link to your device's repositories, description of the device's state,
-and your GitHub and Discord account.
+Once you think you're ready to go, send an email to `devrel@lineageos.org` with the details
+that contain a link to your device's repositories, a description of the device's state,
+and your GitHub and Discord accounts.
 
 If you're already a maintainer at LineageOS,
 open a ticket on [devrel-int](https://github.com/LineageOS/devrel-int/issues)
-instead of sending a email.
+instead of sending an email.
 
-If the device submission is approved (usually you will get response in less than one month),
+If the device submission is approved (usually you will get a response in less than one month),
 make changes to add your device to `lineage_wiki` and `hudson` repositories.

@@ -28,7 +28,7 @@ Need on the order of a few hundred GB free. Install the `repo` launcher, set `gi
 Manifest URL and branch come from the distro wiki or README.
 AOSP: `https://android.googlesource.com/platform/manifest`.
 LineageOS 24.0: `https://github.com/LineageOS/android.git` branch `lineage-24.0`.
-If behind a internet firewall, follow `work-behind-internet-firewall` skill.
+If behind an internet firewall, follow the `work-behind-internet-firewall` skill.
 
 ```
 repo init -u <manifest URL> -b <branch> --git-lfs --no-clone-bundle

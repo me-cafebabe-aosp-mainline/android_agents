@@ -17,9 +17,9 @@ description: >-
 
 # Building how-to
 
-This skill describes how to build in AOSP source tree.
+This skill describes how to build in an AOSP source tree.
 
-Note: Not all distributions follows the common steps, some of them might invent their own alternative, with description on their wiki or README in their manifest repository.
+Note: Not all distributions follow the common steps. Some of them might invent their own alternative, with a description on their wiki or README in their manifest repository.
 
 ## Setting up the build host
 
@@ -35,13 +35,13 @@ source build/envsetup.sh
 
 More commands are available only after doing that, including build system commands, and commands from host build output.
 
-At the meantime, the script automatically globs `vendorsetup.sh` scripts from `device` `vendor` `product` directories and invokes them.
+In the meantime, the script automatically globs `vendorsetup.sh` scripts from the `device`, `vendor`, and `product` directories and invokes them.
 
 2. Select the product, build flavor, and release.
 
 More environment variables are available only after doing that.
 
-AOSP uses `lunch` command for this.
+AOSP uses the `lunch` command for this.
 
 This is output of `lunch --help` command from Android 17:
 
@@ -74,12 +74,12 @@ respectively.
 - `aosp_<device codename>`
 - `lineage_<device codename>`
 
-Usually the device trees defines the products.
-Product does not exactly equal to device; Multiple products may belong to one same device.
+Usually the device trees define the products.
+A product is not exactly the same as a device. Multiple products may belong to the same device.
 
 `TARGET_BUILD_VARIANT` could be one of:
 - `user`: Optimized for performance and security, for end users. Bad for device bringup, for example, SELinux could not be turned into Permissive mode.
-- `userdebug`: `user` but keeps the ability to debug. LineageOS's official release builds picks this rather than `user`. In practice, this is enough for device bringup. Prefer using that for device bringup.
+- `userdebug`: `user` but keeps the ability to debug. LineageOS's official release builds pick this rather than `user`. In practice, this is enough for device bringup. Prefer using that for device bringup.
 - `eng`: For engineering.
 
 `lunch` takes `TARGET_PRODUCT [TARGET_RELEASE [TARGET_BUILD_VARIANT]]` or the one-argument form `product-release-variant`.
@@ -87,10 +87,10 @@ How a device tree defines those products is in `device-tree-structure`.
 
 `TARGET_RELEASE` is set to a release configuration. A section below explains it.
 
-Many distributions have their own alternative to `lunch` command,
+Many distributions have their own alternative to the `lunch` command,
 which is usually a bash function defined on their `vendor/<distribution>/**/envsetup.sh`.
 
-LineageOS's `breakfast` command wraps `lunch` command.
+LineageOS's `breakfast` command wraps the `lunch` command.
 It's simpler to use, because it only expects the user to supply the device codename.
 It automatically picks the current release for `TARGET_RELEASE`, which is the one that LineageOS focuses on.
 LineageOS adds `roomservice.py`; `lunch` runs it to automatically sync the wanted device repositories. See `repositories-management` skill.
@@ -103,10 +103,10 @@ To list the available release configs, run `ls build/release/release_configs/|cu
 
 There are usually these release configs: `[a-z]p[0-9]a` (example: `cp2a`) and `trunk_staging`.
 
-The former one corresponds to each Android QPR versions, used for releases;
+The former one corresponds to each Android QPR version, used for releases;
 the latter one is only used for AOSP development.
 
-Distributions commonly uses only the latest one from the former one
+Distributions commonly use only the latest one from the former one
 (the last one when ordered alphabetically), they barely take care of any other configurations.
 
 While AOSP holds the release configurations in `build/release`,
@@ -148,12 +148,12 @@ The major types of these commands:
 - Device intermediates: `<device output>/obj`
 - (LineageOS addition) Inline kernel building intermediates: `<device intermediates>/{DTB_OBJ,DTBO_OBJ,KERNEL_OBJ}`
 
-To clean rebuild for a device, usually just deleting the device output directory is good to go.
+For a clean rebuild of a device, usually just deleting the device output directory is good to go.
 
 Dirty rebuilding a device also works, which means the device output directory is kept.
 
-The build system can always make the build output match with latest changes
-(only except for a small number of modules where custom build rules is used).
+The build system can always make the build output match the latest changes
+(except for a small number of modules where custom build rules are used).
 
 In LineageOS, the command `cout` is used to enter the device output directory directly.
 
@@ -179,15 +179,15 @@ Build the wanted partition images by running `m` with the corresponding PHONY ta
 
 ## Build OTA package
 
-AOSP have the PHONY target `otapackage` and its variants.
+AOSP has the PHONY target `otapackage` and its variants.
 
 Distributions usually define their own PHONY target for OTA package,
 in `vendor/<distribution>/build/tasks/*.mk`.
-It usually just depend on AOSP `otapackage` with their own extra steps.
+It usually just depends on AOSP `otapackage` with their own extra steps.
 
 LineageOS's custom PHONY target for OTA package is called `bacon`.
 
-LineageOS have a command called `brunch <device>` that does `breakfast <device>` and `mka bacon` together.
+LineageOS has a command called `brunch <device>` that does `breakfast <device>` and `mka bacon` together.
 
 ## Build for fastboot to flash all partitions
 
@@ -200,7 +200,7 @@ run `m updatepackage` to build it, and flash using `fastboot update <package>`.
 
 `fastboot flashall` needs a `board-info.txt`. The file's shape is in `device-tree-structure`. `TARGET_BOARD_INFO_FILE` selects one explicitly.
 
-Fastboot knows what partitions to flash and how, by fastboot info file, which is like a script. 
+Fastboot knows what partitions to flash and how, by a fastboot info file, which is like a script. 
 The build system could automatically generate it,
 however some special devices might need their own one, specified by `TARGET_BOARD_FASTBOOT_INFO_FILE`.
 
@@ -211,7 +211,7 @@ Note: This section has nothing to do with the board/device/product configuration
 `Android.mk` is the file that declares module build rules, which existed from the beginning of AOSP.
 Usage of `Android.mk` is whitelisted starting from Android 16.
 
-`Android.bp` intends to replace `Android.mk`, which was introduced together with Soong build system in Android 7.
+`Android.bp` is meant to replace `Android.mk`. It was introduced together with the Soong build system in Android 7.
 
 `Android.mk` can depend on `Android.bp` modules, but `Android.bp` can never depend on `Android.mk` modules.
 
@@ -219,11 +219,11 @@ Check out `build/make/core` for `Android.mk` module handling,
 and `build/soong/*/` for `Android.bp` module handling (can look at `*_test.go` for examples).
 
 Use `*_defaults` module types (e.g. `apex_defaults`, `cc_defaults`)
-when defining multiple `Android.bp` modules that shares a common scheme.
+when defining multiple `Android.bp` modules that share a common scheme.
 
 ## Soong namespace
 
-Soong namespace is primarily used to isolate different subtrees that has conflicting `Android.bp` modules each other.
+Soong namespace is primarily used to isolate different subtrees that have `Android.bp` modules conflicting with each other.
 
 It is similar to the `ifeq ($(USE_THIS_PROJECT),true) ... endif` guard on Makefiles.
 

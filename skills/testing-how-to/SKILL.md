@@ -146,9 +146,9 @@ Set up a libvirt QEMU VM with:
 
 Boot from the installation media. The VM enters recovery from it.
 Run Android's factory reset, then flash the OTA package from the installation media.
-Finally, shut down the VM and remove installation media, the VM is then ready to use.
+Finally, shut down the VM and remove the installation media. The VM is then ready to use.
 
-The VM's GRUB boot menu has 10 seconds of timeout by default;
+The VM's GRUB boot menu has 10 seconds of timeout by default.
 Its `Settings` sub-menu has options which are useful for debugging.
 
 To reach the VM over adb, open its GRUB boot menu, go to `Settings` -> `Insecure ADB`, and choose `Enable insecure ADB`.

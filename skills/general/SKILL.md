@@ -34,7 +34,7 @@ Read `AGENTS.md` in this skill's parent directory for how to maintain the series
 
 This series targets the latest available AOSP version.
 
-Never mention about paths specific to a build host in the skills.
+Never mention paths specific to a build host in the skills.
 
 ## Glossary
 
@@ -107,7 +107,7 @@ CodeLinaro (formerly CodeAurora, "CAF") is where Qualcomm publishes the open-sou
 
 LineageOS pulls as many CodeLinaro components as it can for Qualcomm hardware, not for anything else.
 
-Some custom ROM projects base on CodeLinaro for better Qualcomm support. That makes non-Qualcomm work harder, though a few people still run it on non-Qualcomm devices.
+Some custom ROM projects are based on CodeLinaro for better Qualcomm support. That makes non-Qualcomm work harder, though a few people still run it on non-Qualcomm devices.
 
 ## Referencing other repositories
 

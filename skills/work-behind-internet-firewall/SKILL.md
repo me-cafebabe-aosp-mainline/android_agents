@@ -7,7 +7,7 @@ description: Work around firewalled or lossy internet when downloading AOSP, Lin
 
 When `android.googlesource.com`, `gerrit.googlesource.com`, or `github.com` are blocked or lossy (common in mainland China), use university mirrors and SSH. `dl.google.com` and `storage.googleapis.com` can be accessed directly without a proxy. `repo init` / `repo sync` themselves are in `repositories-management`.
 
-Browse AOSP documentations at https://source.android.google.cn instead of https://source.android.com
+Browse AOSP documentation at https://source.android.google.cn instead of https://source.android.com.
 
 ## Frequent path
 
@@ -47,17 +47,17 @@ git config --global url.https://aosp.tuna.tsinghua.edu.cn/.insteadOf https://and
 
 `--reference <local-mirror>` on `repo init` reuses objects from a nearby AOSP mirror. Tuna `aosp-monthly` is a first-sync tarball of `.repo`; unpack then `repo sync`. Help: `/help/aosp-monthly/`.
 
-5. Prefer using SSH when directly connecting to GitHub, HTTPS gets random packet drop. `git@github.com:org/repo.git`, or persist with `url.ssh://git@github.com/.insteadOf https://github.com/` in `~/.gitconfig`. Git LFS objects follow the git remote.
-6. proxychains with VPN for sites that have no mirror, or programs that doesn't allow configuring a mirror. Leave `repo sync` on the mirrors.
+5. Prefer using SSH when connecting directly to GitHub. HTTPS drops packets at random. `git@github.com:org/repo.git`, or persist with `url.ssh://git@github.com/.insteadOf https://github.com/` in `~/.gitconfig`. Git LFS objects follow the git remote.
+6. Use `proxychains` with a VPN for sites that have no mirror, or for programs that don't allow configuring a mirror. Leave `repo sync` on the mirrors.
 
 ## Mirrors
 
 Read that mirror's `/help/` page for paths that differ.
 
 - [mirrors.cernet.edu.cn](https://mirrors.cernet.edu.cn) — records university mirrors in China; some sites have a mirror for AOSP, LineageOS, git-repo
-- [mirrors.tuna.tsinghua.edu.cn](https://mirrors.tuna.tsinghua.edu.cn) — most reliable and most frequent in syncing upstream, but have wait queue recently. AOSP git is `https://aosp.tuna.tsinghua.edu.cn/` (dedicated host, same paths as googlesource). LineageOS `/git/lineageOS/`, git-repo `/git/git-repo`, plus `/help/AOSP/`, `/help/lineageOS/`, `/help/git-repo/`, `/help/aosp-monthly/`, `/help/github-raw/`, `/help/github-release/`
-- [mirrors.bfsu.edu.cn](https://mirrors.bfsu.edu.cn) — uses Tsinghua as upstream, similar to Tsinghua, but don't have wait queue yet. AOSP is the subdir `/git/AOSP/`; LineageOS `/git/lineageOS/`; git-repo `/git/git-repo`
-- [mirrors.ustc.edu.cn](https://mirrors.ustc.edu.cn) — have ratelimit. AOSP root: `/aosp/`
+- [mirrors.tuna.tsinghua.edu.cn](https://mirrors.tuna.tsinghua.edu.cn) — most reliable and most frequent in syncing upstream, but recently has wait queue. AOSP git is `https://aosp.tuna.tsinghua.edu.cn/` (dedicated host, same paths as googlesource). LineageOS `/git/lineageOS/`, git-repo `/git/git-repo`, plus `/help/AOSP/`, `/help/lineageOS/`, `/help/git-repo/`, `/help/aosp-monthly/`, `/help/github-raw/`, `/help/github-release/`
+- [mirrors.bfsu.edu.cn](https://mirrors.bfsu.edu.cn) — uses Tsinghua as upstream, similar to Tsinghua, but doesn't have wait queue yet. AOSP is the subdir `/git/AOSP/`; LineageOS `/git/lineageOS/`; git-repo `/git/git-repo`
+- [mirrors.ustc.edu.cn](https://mirrors.ustc.edu.cn) — has a rate limit. AOSP root: `/aosp/`
 - [gh-proxy.org](https://gh-proxy.org) — GitHub HTTP proxy (redirects to gh-proxy.com) for a single clone, release, or raw file. It terminates TLS, so the operator can view the decrypted request and response (URL, headers, git pack, file body). Prefer using mirror sites in most cases. University `github-raw` / `github-release` when they carry that project
 
 Tsinghua roots: `https://aosp.tuna.tsinghua.edu.cn/`, `https://mirrors.tuna.tsinghua.edu.cn/git/lineageOS/`, `https://mirrors.tuna.tsinghua.edu.cn/git/git-repo`.

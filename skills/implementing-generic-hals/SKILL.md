@@ -235,7 +235,7 @@ The domain is `type <domain>, domain;` and `app_domain(<domain>)`. It may `find`
 
 The package is `vendor.<owner>.<domain>`, with the interface the app needs (`IControl`, `IVirtualSensors`, and so on). In the mainline tree `<owner>` is `mainline`. The framework never calls it. When the destination tree already has an interface for this feature, implement that interface, or a backend of it. A second control interface beside it splits the clients. Which owner to use is Where the HAL goes.
 
-The interface is VINTF-stable: `stability: "vintf"` on the `aidl_interface`, and `@VintfStability` on every type. Both ends shipping in one APEX does not relax this. A binder of an unstable interface served by a vendor process has vendor stability, and the app process runs the system's libbinder. The call fails with "Cannot do a user transaction on a vendor stability binder". The check is in `frameworks/native/libs/binder/BpBinder.cpp`.
+The interface is VINTF-stable: `stability: "vintf"` on the `aidl_interface`, and `@VintfStability` on every type. Shipping both ends in one APEX does not relax this. A binder of an unstable interface served by a vendor process has vendor stability, and the app process runs the system's libbinder. The call fails with "Cannot do a user transaction on a vendor stability binder". The check is in `frameworks/native/libs/binder/BpBinder.cpp`.
 
 Versioning:
 
