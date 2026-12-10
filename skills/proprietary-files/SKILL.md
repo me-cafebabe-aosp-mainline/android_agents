@@ -58,6 +58,14 @@ List lines are literal paths. extract-utils does not expand wildcards in them. F
 
 Keep pinned, renamed, and fixed-up entries in a hand-written list.
 
+### Output and reruns
+
+Vendor output goes to the tree that holds the `tools/extract-utils` the script loads. That root is found by resolving the path, so a `tools/` symlink in another tree sends the output into the tree it points to. Check `extract_utils/tools.py` before trusting the output location.
+
+Each run empties the vendor directory except its dot entries, so `.git` survives, and then re-extracts. Commit or back up hand edits in a generated vendor tree before running.
+
+`--only-target` handles only the device's own list. The common tree's list runs in a full run or with `--only-common`. A failing common entry stops the full run and leaves `--only-target` unaffected.
+
 ### Comments
 
 `#` lines are how these lists are usually annotated.
