@@ -215,6 +215,8 @@ Usage of `Android.mk` is whitelisted starting from Android 16.
 
 `Android.mk` can depend on `Android.bp` modules, but `Android.bp` can never depend on `Android.mk` modules.
 
+Qualcomm vendor mount points are `mkdir` modules in `hardware/qcom-caf/common`: `vendor_firmware_mnt_mountpoint`, `vendor_bt_firmware_mountpoint`, and `vendor_dsp_mountpoint`. Add them to `PRODUCT_PACKAGES`. An `Android.mk` rule that creates the same directory overrides `vendor/lineage/build/core/mkdir.mk`, and Kati warns `overriding commands for target`.
+
 Check out `build/make/core` for `Android.mk` module handling,
 and `build/soong/*/` for `Android.bp` module handling (can look at `*_test.go` for examples).
 
@@ -231,6 +233,7 @@ Use `//<namespace>/<module>` to reference a module from a non-imported soong nam
 
 A soong namespace can import other soong namespaces,
 then it can reference modules from the imported soong namespace without the `//<namespace>` prefix.
+Imports are not transitive. Namespace C that imports A does not see the namespaces A imports. List those namespaces in C as well. `PRODUCT_SOONG_NAMESPACES` makes a namespace visible to the product. It does not import it into another namespace.
 
 An `Android.bp` module inside a soong namespace can be included in `PRODUCT_PACKAGES`
 only if the soong namespace is listed on `PRODUCT_SOONG_NAMESPACES`.
