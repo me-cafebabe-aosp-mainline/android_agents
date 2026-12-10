@@ -2,14 +2,29 @@
 name: oem-xiaomi
 description: >-
   Xiaomi, Redmi, and POCO bring-up facts: bootloader permission, fastboot
-  firmware packages, MiCode kernel branches, and the ODMs and part vendors
-  behind the low-end series. Use when unlocking one of these phones,
+  firmware packages, MiCode kernel branches, the ODMs and part vendors
+  behind the low-end series, and firmware version id.
+  Use when unlocking one of these phones,
   separating a China unit from a Global one, downloading a fastboot package,
-  finding a published kernel branch, or tracing a shared BSP or part vendor.
+  finding a published kernel branch, tracing a shared BSP or part vendor,
+  or understanding xiaomi firmware version id.
   /oem-xiaomi
 ---
 
 # Xiaomi OEM
+
+## Firmware version ID
+
+A stable ID `V14.0.5.0.TJBMIXM` on MIUI, or `OS4.0.5.0.XOBCNXM` on HyperOS. The suffix is seven characters:
+
+| Characters | Meaning |
+|------------|---------|
+| 1 | On MIUI, the Android platform letter. `T` is the build whose filename says `13.0`. On a HyperOS `OS…` id, the Android version is the filename field or the updater page |
+| 2 | Device code, not the codename. `umi` on that Android 13 build is `JB` |
+| 2 | Region letters. Usual stable IDs end in the channel codes from Unlock permission (`CNXM`, `MIXM`, and the rest) |
+| 2 | Branch. `XM` is the usual stable branch |
+
+Other region and branch pairs occur. The seven-character split still holds.
 
 ## Bootloader unlocking
 
@@ -104,7 +119,7 @@ The channel in the name is the sales region. A Global package on a China unit is
 |-------|---------|
 | `codename` | `fastboot getvar product`. A variant (`onclite`) is its own name |
 | `channel` | A word such as `global` or `cn`. A China package often has no word before `_images_` |
-| `version` | Stable build id, below |
+| `version` | Firmware version ID |
 | `date` | `YYYYMMDD.0000.00` |
 | `android` | Numeric Android version, such as `13.0` |
 | `hash` | Ten hex digits. A repacked copy may drop them |
@@ -112,19 +127,6 @@ The channel in the name is the sales region. A Global package on a China unit is
 The unpacked top directory drops the date, the trailing channel word, and the hash: `umi_global_images_V14.0.5.0.TJBMIXM_13.0`. `misc.txt` repeats `device` and `build_number`.
 
 A MIUI weekly build uses a short version (`9.3.21`, `21.11.24`) and has no seven-character suffix.
-
-### Version id
-
-A stable id is `V14.0.5.0.TJBMIXM` on MIUI, or `OS4.0.5.0.XOBCNXM` on HyperOS. The suffix is seven characters:
-
-| Characters | Meaning |
-|------------|---------|
-| 1 | On MIUI, the Android platform letter. `T` is the build whose filename says `13.0`. On a HyperOS `OS…` id, the Android version is the filename field or the updater page |
-| 2 | Device code, not the codename. `umi` on that Android 13 build is `JB` |
-| 2 | Region letters. Usual stable ids end in the channel codes from Unlock permission (`CNXM`, `MIXM`, and the rest) |
-| 2 | Branch. `XM` is the usual stable branch |
-
-Other region and branch pairs occur. The seven-character split still holds.
 
 ### Inside a fastboot archive
 
