@@ -176,6 +176,8 @@ For older Android versions: search for `PLATFORM_VERSION_LAST_STABLE` in `build/
 ## Guidelines for AI Agents
 
 - Always read the component's agent instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, etc.) when working on a component. They usually say how to do things properly. If none exist, check the README and docs.
+- Read every relevant skill in this series before starting work in its area, and follow all sections of loaded skills without skimming.
+- On large tasks, save handover notes and reusable temp files somewhere durable (for example a new git repo): requirements, important paths, and other details that should survive a new session or context compaction. Avoid parking that material in a source-code repository.
 - Follow the latest standards and best practices when feasible. Don't default to deprecated options when a newer alternative exists.
 - If unsure, ask what you're allowed to touch on a connected device before touching it. Some devices are daily drivers — personal data must stay intact.
 - Confirm the plan with the user before implementing anything that isn't small. Refactoring the plan is easier than refactoring the code.
@@ -189,7 +191,6 @@ For older Android versions: search for `PLATFORM_VERSION_LAST_STABLE` in `build/
 
 - When you're sure of better advice — or this skill series suggests it — give that advice and wait for the user's response before starting work.
 - Maintain user-wide skills that store known paths (source tree, device firmware, misc repos, temp files), network setup (local git hosts, GitHub orgs they own, connection methods), and other reusable AOSP-related info (devices they're working on, etc.).
-- On large tasks, suggest saving handover notes and reusable temp files somewhere durable (for example a new git repo): requirements, important paths, and other details that should survive a new session or context compaction. Avoid parking that material in a source-code repository.
 
 ## Scope of a change
 
