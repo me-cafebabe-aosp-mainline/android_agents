@@ -540,18 +540,6 @@ Minor:
 - Rounded corners
 - Screen casting
 
-## A type the platform already declares is not declared again
-
-`checkpolicy` reports `Duplicate declaration of type` when two policy files in the same build declare one type name. Keep the declaration that ships with the platform or the common ROM policy, and delete the device copy. File contexts and allow rules in the device tree still name that type. `lirc_device`, now declared in the common vendor policy, is one case.
-
-## A context entry the built policy already has is not written again
-
-`checkfc` reports `Multiple same specifications` when two context files in one policy build use the same path or service name. `checkpolicy` reports `duplicate entry for genfs entry` for a genfs path. Each stops at the first duplicate. Keep the entry from the SoC or common policy when it assigns the same type, and delete the device copy. The label does not change. Compare every entry in the device file with the policy directories this product compiles. A wakeup node the SoC vendor policy already labels `sysfs_wakeup` is one case. The Lineage power HAL binary, already labeled `hal_power_default_exec` in the common vendor policy, is another. An hwservice name the SoC policy already labels, such as `::vppService`, is another.
-
-## A binder rule names a process domain
-
-`neverallow * { -domain }:binder *` rejects a binder permission on a type that is not a process. A `service_manager` type names a service, and it does not host binder calls. Allow the binder call on the server domain. `hal_nfc_service` is the service name; `hal_nfc_default` is the NFC HAL process.
-
 ## Addressing SELinux denials while bringing up the device
 
 Some denials show overly broad labels (e.g. `u:object_r:device:s0`, `u:object_r:sysfs:s0`).
