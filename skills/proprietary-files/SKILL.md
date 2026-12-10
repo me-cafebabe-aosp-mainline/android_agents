@@ -2,8 +2,9 @@
 name: proprietary-files
 description: >-
   LineageOS proprietary blob lists and extract-utils. Use when reading or
-  editing a proprietary-files list, extract-files.py or extract-files.sh,
-  setup-makefiles, blob pinning, or the generated vendor tree.
+  editing a proprietary-files list, adapting one from another device,
+  extract-files.py or extract-files.sh, setup-makefiles, blob pinning, or
+  the generated vendor tree.
 ---
 
 # Proprietary files
@@ -47,9 +48,13 @@ vendor/app/App.apk;PRESIGNED
 vendor/lib64/libpinned.so|<sha1>|<fixup_sha1>
 ```
 
+### A list from another device is that device's set
+
+Deleting lines the new source lacks keeps the intersection of the two devices. This device can ship files the other list never named, including configuration files, so those files stay out of the vendor tree and nothing in the extract reports them. For each family in that list, compare the extraction source and add what this source has. Do this whether or not the list is generated.
+
 ### Globbing on the source
 
-List lines are literal paths. extract-utils does not expand wildcards in them. For a family of files, use a generated list instead:
+List lines are literal paths. extract-utils does not expand wildcards in them. A generated list is one way to fill a family from the source. A hand-written list still has to be compared with the source, as the previous section says.
 
 - `add_generated_proprietary_file(file_list_name, partition, rel_path=None, regex=None, skip_file_list_name=None)` builds its list from the source directory. A file is kept when `regex` matches its path relative to `partition/rel_path`.
 - `skip_file_list_name` names a list of paths to leave out. Those paths are relative to `partition/rel_path` too, not to the partition root.
