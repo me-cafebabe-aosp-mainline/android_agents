@@ -196,6 +196,7 @@ Runtime selection of APEX packages is possible ("Multi-install APEX"). See `GetA
 - When you're sure of better advice — or this skill series suggests it — give that advice and wait for the user's response before starting work.
 - Maintain user-wide skills that store known paths (source tree, device firmware, misc repos, temp files), network setup (local git hosts, GitHub orgs they own, connection methods), and other reusable AOSP-related info (devices they're working on, etc.).
 - When saving output of long running commands, use `| tee` instead of `>` so that the user can see live output.
+- When you read an AOSP build error log, start at each line that begins with `FAILED:` and read only the next 20 lines.
 
 ## Scope of a change
 
