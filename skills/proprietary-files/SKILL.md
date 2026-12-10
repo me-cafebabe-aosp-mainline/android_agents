@@ -33,7 +33,7 @@ The short public note is `pages/internal/working_with_blobs.md`. The line format
 ```
 
 - `#` starts a comment. A blank line and then a comment starts a section. `--section` keeps one section. The shell matches the comment as a case-insensitive substring. Python matches it with `fnmatch`. `--section` limits extraction. Makefile generation reads the whole list.
-- The first path component is the partition (`vendor`, `odm`, `system`, `system_ext`, `product`). The rest is the path on that partition.
+- The first path component is the partition (`vendor`, `odm`, `system`, `system_ext`, `product`). The rest is the path on that partition. Python does not default a missing prefix. The shell extractor treated an unprefixed path as `system`. Write `system/` explicitly. An unprefixed `etc/foo` is looked up at the dump root and fails with `file not found`.
 - A leading `-` forces a module. With ELF checking on, these also become modules: `.so` under `lib` or `lib64`, `.ko` under `lib/modules`, files under `bin` or `lib/rfsa`, `.apk`, `.jar`, `.apex`, and files under `etc/vintf`. `.apk`, `.jar`, `.apex`, and vintf files do so even when the check is off.
 - `:` is the installed name when it differs from the source name. The extractor tries the installed name first, then the source name. `;TRYSRCFIRST` tries the source name first.
 - `;ARG` is a flag for extraction or for the generated makefile. Common flags are `PRESIGNED`, `SYMLINK`, `MODULE_SUFFIX`, and `REQUIRED`. The full set is `FileArgs` in `tools/extract-utils/extract_utils/file.py`.
@@ -69,6 +69,7 @@ Each run empties the vendor directory except its dot entries, so `.git` survives
 ### Missing files, pins, and prebuilts
 
 - A listed file that the source lacks stops a full run with `file not found`. Remove the entry when none of the firmware you have contains it.
+- A 32-bit prebuilt needs an arm variant of every library it links. A list that ships only `vendor/lib64/libfoo.so` defines a 64-bit module, and a 32-bit consumer fails with `missing variant` for `arch:arm`. List `vendor/lib/libfoo.so` when the dump has that copy.
 - A pin that matches neither the source nor the backup stops the run with `Some files failed to process`. A pin is a claim about the bytes, so decide which side is right before you edit it. A common list also changes the blobs of every device that uses it, so say so in the commit.
 - A `vendor` prebuilt with the same module name as a module the tree builds from source fails with `found in multiple namespaces`. Drop the prebuilt when the product already installs the source module, through `PRODUCT_PACKAGES` or a HAL config such as `AUDIO_HARDWARE`. Keep prebuilts the source tree does not build.
 - A prebuilt in `vendor` cannot take the name of a `system_ext_specific` module. Soong fails with `partition is different`.
@@ -101,7 +102,7 @@ LineageOS 22 and later. LineageOS 23 ships only these templates, under `tools/ex
 
 `blob_fixups` maps an installed path, or a tuple of paths, to a chained `blob_fixup()`. The methods (patchelf, regex, binary replace, patch files) are in `extract_utils/fixups_blob.py`. Patch files sit in the device tree, and the fixup names them. `lib_fixups` starts from the shared `lib_fixups` and adds a rule for a whole library name, such as a `_vendor` suffix. A fixup stays in the tree that owns the file.
 
-`namespace_imports` is written into the generated `Android.bp` `imports`. What a Soong namespace does is in `building-how-to`.
+`namespace_imports` is written into the generated `Android.bp` `imports`. Those imports are not transitive. A device namespace that needs a module from a namespace the common tree imports has to import that namespace itself. What a Soong namespace does is in `building-how-to`.
 
 A common tree uses `ExtractUtils.device`. A device tree that shares one uses `ExtractUtils.device_with_common(module, '<common>', vendor)`. That imports the common tree's `extract-files.py` and runs both vendor trees. `--only-common`, `--only-target`, and `--only-name` limit the run.
 
