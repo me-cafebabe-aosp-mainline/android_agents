@@ -162,4 +162,6 @@ For LineageOS-based distributions, see `vendor/<distribution>/{build,config}/` f
 
 A make variable in `TARGET_KERNEL_ADDITIONAL_FLAGS` replaces the same variable the kernel build rules already passed. `HOSTCFLAGS` is one of those. The rules put the host sysroot and the kernel-build-tools include path there. Replacing `HOSTCFLAGS` drops both. Host tools then compile against the host libc and link against the prebuilt sysroot, and `sign-file` cannot see the OpenSSL headers that kernel-build-tools ships. `LLVM_IAS` and the lld host link flags are already in the kernel make flags. Do not assign `HOSTCFLAGS` again.
 
+The OpenSSL headers in kernel-build-tools are BoringSSL, and that copy defines `OPENSSL_NO_ENGINE`. `ENGINE_by_id` and the other PKCS#11 calls are not declared. A host program that calls them fails to compile. Compile that path out when `OPENSSL_NO_ENGINE` or `OPENSSL_IS_BORINGSSL` is set. PEM signing and certificate extraction still work. `scripts/sign-file.c` and `scripts/extract-cert.c` are the pair that hit this.
+
 The latest LineageOS has added support for building GKI 2.0 kernel trees using the Kleaf kernel build system during build bootstrap.
