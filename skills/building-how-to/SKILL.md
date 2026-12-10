@@ -235,6 +235,13 @@ then it can reference modules from the imported soong namespace without the `//<
 An `Android.bp` module inside a soong namespace can be included in `PRODUCT_PACKAGES`
 only if the soong namespace is listed on `PRODUCT_SOONG_NAMESPACES`.
 
+`imports` must name a directory that is itself a soong namespace, so its `Android.bp` declares `soong_namespace`.
+A directory with only Make files, or with no `Android.bp`, fails with `namespace <path> does not exist`
+even though the directory is there. Remove that import.
+
+Two namespaces that are visible to the same product and both define a module name fail with
+`found in multiple namespaces`. Keep one definition.
+
 Example soong namespace definition on `Android.bp`:
 
 ```
