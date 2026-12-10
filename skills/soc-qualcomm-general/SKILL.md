@@ -66,7 +66,7 @@ Some Chinese blogs list more of these terms.
 - For part names that start with `sm`, the last two digits identify the variant in that generation. `50` is usually the original variant. For example, `sm7225` and `sm7250` belong to the same family and generation, and so do `sm8450` and `sm8475`.
 - For three-digit market names, used before the `Snapdragon X Gen Y` format, the original variant usually ends in 5, and an upgraded variant adds 5 to that number. For example, Snapdragon 850 is an upgrade of 845, and 870 is an upgrade of 865.
 - Legacy family market names do not map onto `sdm` part names. For example, treating Snapdragon 430 (`msm8937`) as `sdm435` is invalid.
-- Newer generations, starting with `sm8350`, tend to hide the part name in source and use the code name everywhere instead.
+- Newer generations, starting with `sm8250`, tend to hide the part name in source and use the code name everywhere instead.
 
 ## Open-source releases
 
@@ -96,7 +96,7 @@ Release tag prefixes:
 
 Release-tag prefix style by SoC generation:
 
-- `msm8916`, `msm8960`, `msm8974`: `LA.BR...`
+- `msm8916`, `msm8960`, `msm8974`, etc: `LA.BR...`
 - Generations in between: `LA.UM...`
 - Since `sm8450`: `LA.VENDOR...`
 
@@ -227,7 +227,7 @@ That branch is based mostly on the BSP branch a newer SoC launched with, plus th
 Not every sibling SoC is supported on the new branch.
 Those SoCs usually do not have their critical bits ported to the new kernel, but the Android vendor components usually still support them.
 
-Moving to a new BSP base usually also requires SoC firmware updates, which the vendor can ship alongside.
+Moving to a new BSP base sometimes also requires SoC firmware updates, which the vendor can ship alongside.
 The community usually cannot follow those updates, because the firmware is strongly verified and dangerous to experiment with.
 In that case, porting the old drivers and blobs is an option.
 
