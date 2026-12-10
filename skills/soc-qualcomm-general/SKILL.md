@@ -364,13 +364,11 @@ On legacy trees, add this to the `Platform` section of the board-configuration m
 BOARD_USES_QCOM_HARDWARE := true
 ```
 
-`hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml` is the shared framework compatibility matrix for optional Qualcomm vendor HALs, both HIDL and AIDL. It is a `type="framework"` matrix. `common.mk` does not add it, so the device or family board config has to:
+Include common Qualcomm framework compatibility matrix on board-configuration makefile,
+add one path from below that exists in the tree:
 
 ```Makefile
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
-    hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml
+    hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml \
+    vendor/lineage/config/device_framework_matrix.xml
 ```
-
-Every path in `DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE` has to exist in the tree. A missing path fails the `framework_compatibility_matrix.device.xml` rule. A device matrix and an OEM matrix are further entries in the same variable. They do not replace the shared Qualcomm file.
-
-A path inherited from an older branch is a common missing path. Trees from the LineageOS 18.1 era often still name `vendor/lineage/config/device_framework_matrix.xml`, and current `vendor/lineage` branches do not ship that file.
