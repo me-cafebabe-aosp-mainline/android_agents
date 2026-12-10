@@ -117,6 +117,8 @@ soong_namespace {
 }
 ```
 
+A device tree defines only one Soong namespace, at its root.
+
 Root `Android.mk`:
 
 ```Makefile
