@@ -295,8 +295,9 @@ Use that only when the build rules have not changed. See the next section.
 
 ## Special build targets
 
+- Kernel related (e.g. `kernel`, `dtbimage`, `dtboimage`): See `vendor/<distribution>/build/tasks/kernel.mk`.
 - `nothing`: Builds nothing. `m nothing` checks that product config, Kati, and Soong parse. The step itself only prints `Successfully read the makefiles.`
-- `selinux_policy`: Builds the SELinux policies. They land under `$(PRODUCT_OUT)/*/etc/selinux`.
+- `selinux_policy`: Builds the SELinux policies. They land under `$(PRODUCT_OUT)/*/etc/selinux`. Defined by `system/sepolicy/Android.bp`.
 
 ## Regenerating the ninja file at the start of a build
 
