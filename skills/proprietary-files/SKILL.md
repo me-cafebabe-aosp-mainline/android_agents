@@ -47,6 +47,17 @@ vendor/app/App.apk;PRESIGNED
 vendor/lib64/libpinned.so|<sha1>|<fixup_sha1>
 ```
 
+### Globbing on the source
+
+List lines are literal paths. extract-utils does not expand wildcards in them. For a family of files, use a generated list instead:
+
+- `add_generated_proprietary_file(file_list_name, partition, rel_path=None, regex=None, skip_file_list_name=None)` builds its list from the source directory. A file is kept when `regex` matches its path relative to `partition/rel_path`.
+- `skip_file_list_name` names a list of paths to leave out. Those paths are relative to `partition/rel_path` too, not to the partition root.
+- The list is rewritten only with `--regenerate` (`-r`). Without that flag, the existing file is used.
+- Commit the regenerated list and review it with `git diff`. That diff shows what changed between two dumps.
+
+Keep pinned, renamed, and fixed-up entries in a hand-written list.
+
 ### Comments
 
 `#` lines are how these lists are usually annotated.
