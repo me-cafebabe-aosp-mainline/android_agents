@@ -4,7 +4,7 @@ description: >-
   Configure and run a build in an AOSP or AOSP-derived source tree: envsetup,
   product and variant selection, release configs, build variables, partition
   images, OTA packages, fastboot flashall, cold start and page cache,
-  ninja regeneration, and Siso. Use when sourcing build/envsetup.sh, running lunch,
+  and ninja regeneration. Use when sourcing build/envsetup.sh, running lunch,
   breakfast, brunch, m, or mka, choosing TARGET_PRODUCT, TARGET_BUILD_VARIANT,
   or TARGET_RELEASE, building bootimage, systemimage, vendorimage, otapackage,
   bacon, nothing, or selinux_policy, flashing with fastboot flashall or
@@ -12,10 +12,8 @@ description: >-
   Android.mk module rules, using Soong namespaces, when about to rerun
   breakfast or lunch before m, when building
   out/combined-$TARGET_PRODUCT.ninja instead of regenerating, when a build
-  is slow before it starts, when a build sits after `Starting ninja...`
-  (that pause is Siso, not a hung build), when choosing Siso or
-  `SOONG_NINJA`, or when the user
-  runs /building-how-to.
+  is slow before it starts, when a build sits after `Starting ninja...`,
+  or when the user runs /building-how-to.
 ---
 
 # Building how-to
@@ -279,32 +277,11 @@ If the slow part is everything before a `regenerating` line, or before `No need 
 the build is reading source files into the cache.
 
 If the slow part is after `Starting ninja...` and before the build actually starts,
-see Siso below. On Android 17 that wait is Siso stating the output tree.
+the build is checking output files statuses.
+
 On a cold cache it is the long one. About 50 minutes is a usual case on a slow host, not a limit.
 A `ninja may be stuck` warning during that wait does not mean the process is dead.
 Later builds in the same boot are much faster once the cache is warm.
-
-## A pause after Starting ninja is Siso, not a hung build
-
-Since Android 17, `m` runs Siso (`prebuilts/siso`) instead of Ninja.
-Android 16 defaults to Ninja, and that tree may not ship `prebuilts/siso`.
-`SOONG_NINJA=ninja` selects Ninja. `SOONG_NINJA=siso` forces Siso where the prebuilt exists.
-
-Before it runs any build step, Siso loads `out/.siso_fs_state` and `out/.siso_deps`,
-then stats the output files recorded there (`update from disk`).
-A full product can be well over a million files.
-With a cold page cache on slow storage, that scan is the pause after `Starting ninja...`.
-`soong_ui` prints `ninja may be stuck` every 5 minutes during it,
-because Siso does not update `.ninja_log` until the scan finishes.
-
-Ninja only stats inputs of the targets you named, so the same target can start much sooner.
-
-A persistent `lunch` shell does not skip this scan.
-The first `m` after boot still pays for it. Later `m` runs in that boot are faster once the files are cached.
-
-`SOONG_NINJA=ninja m <targets>` still runs product config and Kati, and skips only the Siso scan.
-Running the prebuilt `ninja` on the combined ninja file skips product config, Kati, and Siso.
-Use that only when the build rules have not changed. See the next section.
 
 ## Special build targets
 
@@ -325,7 +302,6 @@ out/soong/release-config/release_config-<product>-<release>.vars was modified, r
 That regeneration takes several minutes and re-parses the Makefiles. Skip it when the build rules have not changed.
 
 In a persistent shell that already ran `lunch` or `breakfast`, run `m` again. Do not run `lunch` or `breakfast` another time.
-That still uses Siso, so the first `m` after boot can sit at `Starting ninja...`. See the Siso section.
 
 When each command starts a new shell, build the combined ninja file that is already generated:
 
