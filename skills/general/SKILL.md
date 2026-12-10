@@ -183,7 +183,7 @@ Runtime selection of APEX packages is possible ("Multi-install APEX"). See `GetA
 
 - Always read the component's agent instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, etc.) when working on a component. They usually say how to do things properly. If none exist, check the README and docs.
 - Read every relevant skill in this series before starting work in its area, and follow all sections of loaded skills without skimming.
-- When a fix or a verified pitfall is likely to come up again, record it in the skill that owns that topic, in the same change, and tell the user which skill. Keep it short and concept-first, as the series' `AGENTS.md` asks.
+- When a fix or a verified pitfall is likely to come up again, record the mechanism in the skill that owns that topic, in the same change, and tell the user which skill. The case you hit is an example of that mechanism, not the whole rule. The series' `AGENTS.md` says how.
 - On large tasks, save handover notes and reusable temp files somewhere durable (for example a new git repo): requirements, important paths, and other details that should survive a new session or context compaction. Avoid parking that material in a source-code repository.
 - Follow the latest standards and best practices when feasible. Don't default to deprecated options when a newer alternative exists.
 - If unsure, ask what you're allowed to touch on a connected device before touching it. Some devices are daily drivers — personal data must stay intact.

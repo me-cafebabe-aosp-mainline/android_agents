@@ -218,7 +218,7 @@ Usage of `Android.mk` is whitelisted starting from Android 16.
 
 `Android.mk` can depend on `Android.bp` modules, but `Android.bp` can never depend on `Android.mk` modules.
 
-Qualcomm vendor mount points are `mkdir` modules in `hardware/qcom-caf/common`: `vendor_firmware_mnt_mountpoint`, `vendor_bt_firmware_mountpoint`, and `vendor_dsp_mountpoint`. Add them to `PRODUCT_PACKAGES`. An `Android.mk` rule that creates the same directory overrides `vendor/lineage/build/core/mkdir.mk`, and Kati warns `overriding commands for target`.
+One installed path has one rule. An `Android.mk` rule and a Soong module that install the same path make Kati warn `overriding commands for target`, and the `Android.mk` commands are the ones that run. Package the module that already installs the path. This applies to files and to directories. `hardware/qcom-caf/common` already provides `mkdir` modules for the Qualcomm vendor mount points: `vendor_firmware_mnt_mountpoint`, `vendor_bt_firmware_mountpoint`, and `vendor_dsp_mountpoint`. `vendor/lineage/build/core/mkdir.mk` creates other directories the same way.
 
 Check out `build/make/core` for `Android.mk` module handling,
 and `build/soong/*/` for `Android.bp` module handling (can look at `*_test.go` for examples).

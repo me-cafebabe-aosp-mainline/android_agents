@@ -70,11 +70,11 @@ Some Chinese blogs list more of these terms.
 - For three-digit market names, used before the `Snapdragon X Gen Y` format, the original variant usually ends in 5, and an upgraded variant adds 5 to that number. For example, Snapdragon 850 is an upgrade of 845, and 870 is an upgrade of 865.
 - Legacy family market names do not map onto `sdm` part names. For example, treating Snapdragon 430 (`msm8937`) as `sdm435` is invalid.
 
-## SoC codenames are not device names
+## SoC codenames are not part names or device names
 
-From `sm8250` on, `TARGET_BOARD_PLATFORM`, kernel defconfigs, and most source paths use the SoC codename and hide the part name. `lito` is the codename of `sm7250`. It is not a device.
+`TARGET_BOARD_PLATFORM`, the kernel defconfig, and `QCOM_HARDWARE_VARIANT` are three different strings. The platform value and the defconfig use the SoC codename. The part name is the other name for that silicon. `QCOM_HARDWARE_VARIANT` is the `hardware/qcom-caf/<variant>` directory for a whole kernel family, not the part name of one SoC in it.
 
-The names the build accepts are listed in `hardware/qcom-caf/common/qcom_boards.mk`. `qcom_defs.mk` groups them by kernel family (`UM_*_FAMILY`). `BoardConfigQcom.mk` maps each family to `QCOM_HARDWARE_VARIANT`, the `hardware/qcom-caf/<variant>` directory. One variant covers the whole family. `lito` is in `UM_4_19_FAMILY` with `kona` and `bengal`, and that family uses `sm8250`.
+From `sm8250` on, source tends to hide the part name and use the codename. `lito` is the codename of `sm7250`. It is not a device. The names the build accepts are in `hardware/qcom-caf/common/qcom_boards.mk`. `qcom_defs.mk` groups them by kernel family (`UM_*_FAMILY`). `BoardConfigQcom.mk` maps each family to one variant. `lito`, `kona`, and `bengal` are `UM_4_19_FAMILY`, and that family uses `sm8250`.
 
 ## Open-source releases
 
@@ -371,6 +371,6 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml
 ```
 
-A device-specific matrix stays in the device tree and is listed in the same variable. An OEM matrix belongs there too, and neither replaces this file.
+Every path in `DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE` has to exist in the tree. A missing path fails the `framework_compatibility_matrix.device.xml` rule. A device matrix and an OEM matrix are further entries in the same variable. They do not replace the shared Qualcomm file.
 
-Trees carried forward from the LineageOS 18.1 era often still name `vendor/lineage/config/device_framework_matrix.xml`. Current `vendor/lineage` branches do not ship that file. Soong then fails `framework_compatibility_matrix.device.xml` because the source path does not exist. Point the variable at the qcom-caf common file.
+A path inherited from an older branch is a common missing path. Trees from the LineageOS 18.1 era often still name `vendor/lineage/config/device_framework_matrix.xml`, and current `vendor/lineage` branches do not ship that file.
