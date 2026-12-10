@@ -539,6 +539,10 @@ Minor:
 - Rounded corners
 - Screen casting
 
+## A type the platform already declares is not declared again
+
+`checkpolicy` reports `Duplicate declaration of type` when two policy files in the same build declare one type name. Keep the declaration that ships with the platform or the common ROM policy, and delete the device copy. File contexts and allow rules in the device tree still name that type. `lirc_device`, now declared in the common vendor policy, is one case.
+
 ## Addressing SELinux denials while bringing up the device
 
 Some denials show overly broad labels (e.g. `u:object_r:device:s0`, `u:object_r:sysfs:s0`).
