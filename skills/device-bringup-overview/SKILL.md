@@ -543,9 +543,9 @@ Minor:
 
 `checkpolicy` reports `Duplicate declaration of type` when two policy files in the same build declare one type name. Keep the declaration that ships with the platform or the common ROM policy, and delete the device copy. File contexts and allow rules in the device tree still name that type. `lirc_device`, now declared in the common vendor policy, is one case.
 
-## A genfs path the built policy already labels is not labeled again
+## A context entry the built policy already has is not written again
 
-`checkpolicy` reports `duplicate entry for genfs entry` when two files in one policy build name the same filesystem and path. It stops at the first duplicate. Keep the entry from the SoC or common policy when it assigns the same type, and delete the device copy. The label does not change. Compare every genfs path in the device file with the policy directories this product compiles. A wakeup node the SoC vendor policy already labels `sysfs_wakeup` is one case.
+`checkfc` reports `Multiple same specifications` when two context files in one policy build use the same path or service name. `checkpolicy` reports `duplicate entry for genfs entry` for a genfs path. Each stops at the first duplicate. Keep the entry from the SoC or common policy when it assigns the same type, and delete the device copy. The label does not change. Compare every entry in the device file with the policy directories this product compiles. A wakeup node the SoC vendor policy already labels `sysfs_wakeup` is one case. The Lineage power HAL binary, already labeled `hal_power_default_exec` in the common vendor policy, is another. An hwservice name the SoC policy already labels, such as `::vppService`, is another.
 
 ## A binder rule names a process domain
 
