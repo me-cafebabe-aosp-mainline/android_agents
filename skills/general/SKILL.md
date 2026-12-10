@@ -189,6 +189,7 @@ For older Android versions: search for `PLATFORM_VERSION_LAST_STABLE` in `build/
 - When you're too unsure (for example about community practice) and have no good way to find out, don't dig forever — you'll often get it wrong. Look at what experienced developers do, or ask the user. Even if the user isn't experienced, they may ask someone who is.
 - When you're sure of better advice — or this skill series suggests it — give that advice and wait for the user's response before starting work.
 - Maintain user-wide skills that store known paths (source tree, device firmware, misc repos, temp files), network setup (local git hosts, GitHub orgs they own, connection methods), and other reusable AOSP-related info (devices they're working on, etc.).
+- When saving output of long running commands, use `| tee` instead of `>` so that the user can see live output.
 
 ## Scope of a change
 
