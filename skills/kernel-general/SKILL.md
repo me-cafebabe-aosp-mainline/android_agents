@@ -166,4 +166,6 @@ The OpenSSL headers in kernel-build-tools are BoringSSL, and that copy defines `
 
 `LLVM=1` selects clang and the LLVM binutils. It does not by itself choose the kernel's target triple. A Makefile that adds `--target` only when `CROSS_COMPILE` is set then compiles the kernel as the host. Arm64 inline asm fails on register names such as `w0`. Derive the triple from the architecture when `CROSS_COMPILE` is empty.
 
+The inline build uses the platform clang unless `TARGET_KERNEL_CLANG_VERSION` names another prebuilt under `prebuilts/clang`. The value is the revision without the `clang-` prefix. A tree that has not taken the warning fixes for the current clang builds with the older prebuilt it last matched. `-Wdefault-const-init-field-unsafe` and `-Wimplicit-enum-enum-cast` arrived after `clang-r563880`. An undeclared identifier and an implicit function declaration are errors on that older clang too; those still need a source fix.
+
 The latest LineageOS has added support for building GKI 2.0 kernel trees using the Kleaf kernel build system during build bootstrap.
