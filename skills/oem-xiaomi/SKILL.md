@@ -146,6 +146,8 @@ Scripts come as `.sh` and `.bat`:
 
 Each script checks `fastboot getvar product` against the codename. It stops when `fastboot getvar anti` is higher than `images/anti_version.txt`.
 
+`flash_all` scripts also flash `crclist.txt` at the start of the session, which makes the bootloader verify subsequent partition writes against the stock CRCs. Flashing a modified image (such as a patched `boot.img`) in the same session fails with `Check CRC failed`; `fastboot reboot bootloader` clears the in-memory CRC list.
+
 ## Open source releases
 
 Phone, Redmi, and POCO kernel source is under [MiCode](https://github.com/MiCode). The index is the default branch, `README`, of [Xiaomi_Kernel_OpenSource](https://github.com/MiCode/Xiaomi_Kernel_OpenSource).
