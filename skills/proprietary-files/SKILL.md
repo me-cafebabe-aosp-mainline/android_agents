@@ -99,6 +99,8 @@ A versioned reference (`name@version`) binds only to that version. An unversione
 
 An undefined symbol that none of the `DT_NEEDED` libraries define fails the same check, and the linker refuses to load the file. Clearing a version cannot create a symbol the provider does not export. When the caller does not depend on the result, a shim that defines the symbol, added to `DT_NEEDED` with `add_needed`, lets the file load. The feature that symbol implemented is absent. `libarcmulticamsat.so` calling `ARC_MCVOZ_EnableRotationCorrection`, which `libmulticam_video_optical_zoom.so` from the same image does not export, is one case.
 
+A C++ signature change leaves the old mangled name undefined even when the platform still has the operation. A template or a new parameter list is a different symbol. A compat library that defines the old symbol has to be a `DT_NEEDED` entry, through `add_needed`, and a `shared_libs` entry. `android::base::Trim(const std::string&)` became `Trim<T>(T&&)`; `libbase_shim` still defines the old symbol.
+
 `check_elf_files: false` still skips the check for that prebuilt. Soong runs it when the property is on, the module is a device module, `BUILD_BROKEN_PREBUILT_ELF_FILES` is unset, and `RELEASE_SOONG_CHECK_ELF_FILES` is true. That flag is true from the `bp4a` release config on, so Android 16 and 17 run the check in Soong. `BUILD_BROKEN_PREBUILT_ELF_FILES` turns it off for the whole build.
 
 extract-utils warns that `check_elf=False` on `ExtractUtilsModule` is deprecated and will be removed in Android 16. LineageOS 23.2 and 24 still accept it, and it still writes `check_elf_files: false` and skips `shared_libs` for every generated prebuilt. `TARGET_ENABLE_CHECKELF` left with the shell extractor.
