@@ -9,8 +9,10 @@ description: >-
   or TARGET_RELEASE, building bootimage, systemimage, vendorimage, otapackage,
   bacon, nothing, or selinux_policy, flashing with fastboot flashall or
   fastboot update, reading out/ or get_build_var, writing Android.bp or
-  Android.mk module rules, using Soong namespaces, when a build regenerates
-  the ninja file, when a build is slow before it starts or around
+  Android.mk module rules, using Soong namespaces, when about to rerun
+  breakfast or lunch before m, when building
+  out/combined-$TARGET_PRODUCT.ninja instead of regenerating, when a build
+  is slow before it starts or around
   `Starting ninja...`, when choosing Siso or `SOONG_NINJA`, or when the user
   runs /building-how-to.
 ---
@@ -309,40 +311,30 @@ Use that only when the build rules have not changed. See the next section.
 - `nothing`: Builds nothing. `m nothing` checks that product config, Kati, and Soong parse. The step itself only prints `Successfully read the makefiles.`
 - `selinux_policy`: Builds the SELinux policies. They land under `$(PRODUCT_OUT)/*/etc/selinux`. Defined by `system/sepolicy/Android.bp`.
 
-## Regenerating the ninja file at the start of a build
+## Do not rerun breakfast or lunch just to build
 
-If the ninja file was modified, or if a change affects Soong build rules,
-the build regenerates the ninja file when it starts.
-
-Common triggers:
-- Rerunning `lunch` or `breakfast`, even when the environment and the target are unchanged
-- Updating `Android.bp` rules, directly or indirectly (for example, changing a Soong config variable)
-
-`lunch` and `breakfast` run product config. Every run rewrites
+A new shell that runs `breakfast` or `lunch` before `m` rewrites
 `out/soong/release-config/release_config-${TARGET_PRODUCT}-${TARGET_RELEASE}.vars`.
-The contents often stay the same, but the modification time changes.
-The next `m` prints:
+The contents often stay the same, but the modification time changes, so the next `m` prints:
 
 ```
 out/soong/release-config/release_config-<product>-<release>.vars was modified, regenerating...
 ```
 
-That step often takes several minutes. It also re-parses the Makefiles.
+That regeneration takes several minutes and re-parses the Makefiles. Skip it when the build rules have not changed.
 
-These workarounds are not necessary in a persistent shell, where the environment set up by `lunch` remains.
-Do not run `lunch` or `breakfast` again there. Keep using `m`.
+In a persistent shell that already ran `lunch` or `breakfast`, run `m` again. Do not run `lunch` or `breakfast` another time.
 That still uses Siso, so the first `m` after boot can sit at `Starting ninja...`. See the Siso section.
 
-Use a workaround when each command starts a new shell and runs `lunch` or `breakfast` again,
-and the build rules have not changed. Run ninja on the combined ninja file already generated for this product:
+When each command starts a new shell, build the combined ninja file that is already generated:
 
 ```bash
 prebuilts/build-tools/$(get_host_prebuilt_prefix)/bin/ninja -f out/combined-${TARGET_PRODUCT}.ninja <targets>
 ```
 
-`get_host_prebuilt_prefix` comes from `build/envsetup.sh`.
+`get_host_prebuilt_prefix` comes from `build/envsetup.sh`. Source that script, and do not run `lunch` or `breakfast` before this command.
 This uses the existing ninja file and does not re-parse `Android.bp` or Makefiles.
-If those rules changed, run `m` and let it regenerate.
+If an `Android.bp`, a Makefile, or a Soong config variable changed, run `m` and let it regenerate.
 
 `m nothing` still goes through product config and Kati, so a fresh `breakfast` makes it regenerate too.
 Use `m nothing` only when you need that parse check.
