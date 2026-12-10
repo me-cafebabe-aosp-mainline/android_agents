@@ -81,7 +81,7 @@ A common tree uses `ExtractUtils.device`. A device tree that shares one uses `Ex
 
 ### Shell
 
-Through LineageOS 22.2. The templates are `tools/extract-utils/templates/single-device` and `multi-device` in that tree. The helper is `extract_utils.sh`. `blob_fixup` is a shell function. The list line is the one above.
+Through LineageOS 22.2; removed in LineageOS 23.0 (Python `extract-files.py` only). The templates are `tools/extract-utils/templates/single-device` and `multi-device` in that tree. The helper is `extract_utils.sh`. `blob_fixup` is a shell function. The list line is the one above.
 
 The helper extracts the path passed to `extract` or `extract_firmware`. Which lists to pass, including a flag that switches directories or pulls in a further common tree, is code in that device tree's own script.
 
