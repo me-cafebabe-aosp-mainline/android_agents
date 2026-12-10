@@ -13,6 +13,7 @@ description: >-
   breakfast or lunch before m, when building
   out/combined-$TARGET_PRODUCT.ninja instead of regenerating, when a build
   is slow before it starts, when a build sits after `Starting ninja...`,
+  avoiding the build stopping right after an error,
   or when the user runs /building-how-to.
 ---
 
@@ -140,6 +141,12 @@ The major types of these commands:
 - List and locate available modules
 - (LineageOS addition) Gerrit Code Review operations
 - (LineageOS addition) Add git remotes
+
+## Avoid the build stopping right after an error
+
+Pass `-k 0` to `make`, `m`, or `mka` command,
+so that the build system continues building the
+remaining buildable targets when an error occurs.
 
 ## The build output
 
