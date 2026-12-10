@@ -5,10 +5,11 @@ description: >-
   and generation, CAF (CodeAurora) and CodeLinaro release tags (LA.UM,
   LA.VENDOR, LA.QSSI), device/qcom BSP trees, the proprietary BSP, kernel
   upgrades, stack changes (bootloader, camera, display, Wi-Fi), common
-  partitions (abl, modem, persist, xbl), and LineageOS qcom-caf forks
-  and shared config. Use when working on a Snapdragon or other Qualcomm
-  SoC, a CAF or CLO tag, hardware/qcom-caf, a Qualcomm BSP or base kernel,
-  or /soc-qualcomm-general.
+  partitions (abl, modem, persist, xbl), LineageOS qcom-caf forks and
+  shared config, and the shared vendor framework compatibility matrix.
+  Use when working on a Snapdragon or other Qualcomm SoC, a CAF or CLO
+  tag, hardware/qcom-caf, a Qualcomm BSP or base kernel, a device
+  framework compatibility matrix, or /soc-qualcomm-general.
 ---
 
 # Qualcomm SoC general
@@ -355,3 +356,14 @@ On legacy trees, add this to the `Platform` section of the board-configuration m
 ```Makefile
 BOARD_USES_QCOM_HARDWARE := true
 ```
+
+`hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml` is the shared framework compatibility matrix for optional Qualcomm vendor HALs, both HIDL and AIDL. It is a `type="framework"` matrix. `common.mk` does not add it, so the device or family board config has to:
+
+```Makefile
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
+    hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml
+```
+
+A device-specific matrix stays in the device tree and is listed in the same variable. An OEM matrix belongs there too, and neither replaces this file.
+
+Trees carried forward from the LineageOS 18.1 era often still name `vendor/lineage/config/device_framework_matrix.xml`. Current `vendor/lineage` branches do not ship that file. Soong then fails `framework_compatibility_matrix.device.xml` because the source path does not exist. Point the variable at the qcom-caf common file.
