@@ -164,4 +164,6 @@ A make variable in `TARGET_KERNEL_ADDITIONAL_FLAGS` replaces the same variable t
 
 The OpenSSL headers in kernel-build-tools are BoringSSL, and that copy defines `OPENSSL_NO_ENGINE`. `ENGINE_by_id` and the other PKCS#11 calls are not declared. A host program that calls them fails to compile. Compile that path out when `OPENSSL_NO_ENGINE` or `OPENSSL_IS_BORINGSSL` is set. PEM signing and certificate extraction still work. `scripts/sign-file.c` and `scripts/extract-cert.c` are the pair that hit this.
 
+`LLVM=1` selects clang and the LLVM binutils. It does not by itself choose the kernel's target triple. A Makefile that adds `--target` only when `CROSS_COMPILE` is set then compiles the kernel as the host. Arm64 inline asm fails on register names such as `w0`. Derive the triple from the architecture when `CROSS_COMPILE` is empty.
+
 The latest LineageOS has added support for building GKI 2.0 kernel trees using the Kleaf kernel build system during build bootstrap.
