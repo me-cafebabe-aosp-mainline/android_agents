@@ -175,8 +175,9 @@ Shipping API level also matters; it affects compatibility behavior in the build 
 If vendor components are too old for a new Android version, or too non-standard to work cleanly with AOSP, common community workarounds are:
 - Take components from similar devices
 - Migrate to an OSS alternative
+- Point a blob at the older platform library it was built against. `hardware/lineage/compat` ships frozen copies under versioned sonames (`libui-v34.so`, `libutils-v32.so`). `patchelf --replace-needed` changes that one dependency. The extract-utils form is in `proprietary-files`.
 - Hex-edit the ELF files
-- Inject custom shim libraries with `patchelf` to keep binaries running or override functions (LineageOS's `hardware/lineage/compat` has many common shims)
+- Inject a shim with `patchelf` when that older library does not export the symbol, or the blob still needs the current library as well (`hardware/lineage/compat` has those shims)
 - Wrap an unsupported HAL interface in a still-supported one (implement a new HAL service; optionally rename the old interface to avoid registration conflicts). Check LineageOS's `hardware/lineage/interfaces` first.
 
 For SoC-specific parts, taking from other devices in the same SoC generation is usually fine.
