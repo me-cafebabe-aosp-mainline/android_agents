@@ -547,6 +547,10 @@ Minor:
 
 `checkpolicy` reports `duplicate entry for genfs entry` when two files in one policy build name the same filesystem and path. It stops at the first duplicate. Keep the entry from the SoC or common policy when it assigns the same type, and delete the device copy. The label does not change. Compare every genfs path in the device file with the policy directories this product compiles. A wakeup node the SoC vendor policy already labels `sysfs_wakeup` is one case.
 
+## A binder rule names a process domain
+
+`neverallow * { -domain }:binder *` rejects a binder permission on a type that is not a process. A `service_manager` type names a service, and it does not host binder calls. Allow the binder call on the server domain. `hal_nfc_service` is the service name; `hal_nfc_default` is the NFC HAL process.
+
 ## Addressing SELinux denials while bringing up the device
 
 Some denials show overly broad labels (e.g. `u:object_r:device:s0`, `u:object_r:sysfs:s0`).
