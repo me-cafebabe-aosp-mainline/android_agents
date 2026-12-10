@@ -58,6 +58,8 @@ For repositories hosted at `github.com/LineageOS`, code review happens only at [
 Example LineageOS Gerrit SSH remote URL for a repository:
 `ssh://<username>@review.lineageos.org:29418/LineageOS/<repository>`.
 
+LineageOS Gerrit does not allow fetching; Once you know the git commit hash, fetch it from GitHub instead.
+
 Be very careful when directly pushing to HEAD;
 You're not allowed to perform force pushes by yourself, and
 they mostly won't accept rewinding the HEAD to an earlier state.
