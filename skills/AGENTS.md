@@ -6,6 +6,7 @@
 
 ## Rules of maintaining agent skills in this directory
 
+- Skills  with `user-` prefix are defined by the user, covered by `.gitignore` and not intentionally part of this repository.
 - Follow common best practices for the `description` field in the skill header. There is no need to see how the existing skills do it.
 - Follow the `git-commit-style` skill.
 - Keep it readable and maintainable for human developers.
