@@ -9,6 +9,8 @@ An AOSP source tree is a forest of git repositories driven by Google's `repo` to
 
 Not every directory is a `repo` project: some paths are `linkfile`s from another project, and some git clones were added by hand.
 
+## Do not search .repo/projects or edit manifest.xml
+
 Do not recursively search `.repo/projects` or `.repo/project-objects`. They are huge. Do not edit `.repo/manifest.xml`; repo regenerates it.
 
 ## Where the manifests live

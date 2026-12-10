@@ -270,10 +270,15 @@ The stock OS tells the fitted vendor apart by:
 - GPIO values
 - Probing each vendor's driver
 
+## A device tree named MTP or QRD is the SoC reference, not the phone
+
 Some Qualcomm devices are built from Qualcomm's MTP (Mobile Test Platform) or QRD (Qualcomm Reference Design).
 When the Linux device tree is not under the device's own name, look in the MTP and QRD trees.
 
-## Miscellaneous notes
+## The cust partition is stock-only
 
-- The `cust` partition is only used by the stock OS. An AOSP build can repurpose it.
-- Newer Xiaomi devices refuse a Global firmware package on a China unit.
+The `cust` partition is only used by the stock OS. An AOSP build can repurpose it.
+
+## A China unit rejects a Global firmware package
+
+Newer Xiaomi devices refuse a Global firmware package on a China unit.

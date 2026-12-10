@@ -9,6 +9,8 @@ Product and board Make set namespaced variables; Android.bp reads them. Prefer `
 
 Macros: `build/make/core/config.mk`. Platform vars: `build/make/core/android_soong_config_vars.mk`. Select: `build/soong/docs/selects.md`. Older wrappers: `build/soong/README.md` (Soong config variables). String-enum rule: `build/make/Changes.md`. Conversion notes: `build/soong/docs/mk2bp.md`.
 
+## Do not put device variables in the ANDROID namespace
+
 Namespace `ANDROID` is reserved. Do not add device or vendor variables there.
 
 If an `Android.bp` has `soong_namespace {}`, the product also needs `PRODUCT_SOONG_NAMESPACES += <path>` so those modules are visible. That list is separate from Soong config namespaces.

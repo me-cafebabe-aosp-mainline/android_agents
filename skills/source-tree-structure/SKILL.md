@@ -20,7 +20,7 @@ The GitHub repository name is the tree path with `/` replaced by `_`, plus a pre
 - `vendor/oem/device` -> `proprietary_vendor_oem_device`
 - `whatever/else/in/aosp-tree` -> `android_whatever_else_in_aosp-tree`
 
-## Notes
+## Some external modules are invisible, and some trees rebrand Lineage paths
 
 - Some `external/` modules set Soong `visibility` so only framework components and `//vendor` can depend on them.
 - Some distributions import LineageOS components and rebrand them. `hardware/lineage` may become `hardware/<distribution>`, and the interface prefix `vendor.lineage.` may become `vendor.<distribution>.`.

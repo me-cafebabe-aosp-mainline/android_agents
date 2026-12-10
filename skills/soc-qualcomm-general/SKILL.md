@@ -5,11 +5,13 @@ description: >-
   and generation, CAF (CodeAurora) and CodeLinaro release tags (LA.UM,
   LA.VENDOR, LA.QSSI), device/qcom BSP trees, the proprietary BSP, kernel
   upgrades, stack changes (bootloader, camera, display, Wi-Fi), common
-  partitions (abl, modem, persist, xbl), LineageOS qcom-caf forks and
-  shared config, and the shared vendor framework compatibility matrix.
-  Use when working on a Snapdragon or other Qualcomm SoC, a CAF or CLO
-  tag, hardware/qcom-caf, a Qualcomm BSP or base kernel, a device
-  framework compatibility matrix, or /soc-qualcomm-general.
+  partitions (abl, modem, persist, xbl), SoC codenames (lito is sm7250,
+  not a device), LineageOS qcom-caf forks and shared config, and the
+  shared vendor framework compatibility matrix. Use when working on a
+  Snapdragon or other Qualcomm SoC, a SoC codename such as lito or
+  kona, a CAF or CLO tag, hardware/qcom-caf, a Qualcomm BSP or base
+  kernel, a device framework compatibility matrix, or
+  /soc-qualcomm-general.
 ---
 
 # Qualcomm SoC general
@@ -67,7 +69,12 @@ Some Chinese blogs list more of these terms.
 - For part names that start with `sm`, the last two digits identify the variant in that generation. `50` is usually the original variant. For example, `sm7225` and `sm7250` belong to the same family and generation, and so do `sm8450` and `sm8475`.
 - For three-digit market names, used before the `Snapdragon X Gen Y` format, the original variant usually ends in 5, and an upgraded variant adds 5 to that number. For example, Snapdragon 850 is an upgrade of 845, and 870 is an upgrade of 865.
 - Legacy family market names do not map onto `sdm` part names. For example, treating Snapdragon 430 (`msm8937`) as `sdm435` is invalid.
-- Newer generations, starting with `sm8250`, tend to hide the part name in source and use the code name everywhere instead.
+
+## SoC codenames are not device names
+
+From `sm8250` on, `TARGET_BOARD_PLATFORM`, kernel defconfigs, and most source paths use the SoC codename and hide the part name. `lito` is the codename of `sm7250`. It is not a device.
+
+The names the build accepts are listed in `hardware/qcom-caf/common/qcom_boards.mk`. `qcom_defs.mk` groups them by kernel family (`UM_*_FAMILY`). `BoardConfigQcom.mk` maps each family to `QCOM_HARDWARE_VARIANT`, the `hardware/qcom-caf/<variant>` directory. One variant covers the whole family. `lito` is in `UM_4_19_FAMILY` with `kona` and `bengal`, and that family uses `sm8250`.
 
 ## Open-source releases
 

@@ -16,7 +16,7 @@ description: >-
 
 This skill expects the test platform to be running a debugging build flavor, with adbd running as root.
 
-## Important notes
+## Do not change the test device beyond the test
 
 - Be aware of what the test will affect, and which changes are acceptable on the test platform. Do not make any others.
 - If the change might affect other users' use cases, replicate the minimal environment needed and test it, when that is feasible.

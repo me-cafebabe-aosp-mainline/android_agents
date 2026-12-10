@@ -57,7 +57,7 @@ In addition to "Minimal kernel requirements" in `device-bringup-overview`:
 - Bring CVE fixes from a supported ACK branch.
 - Take SLTS updates from organizations such as CIP and OpenELA.
 
-## OEM kernel tarballs
+## Do not keep developing on an OEM kernel tarball
 
 OEM (or ODM) "kernel source" drops are often a tarball, not a git history.
 Treat them as **source intake**, then move to a known public base — do not live on the tarball long term.

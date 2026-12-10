@@ -389,7 +389,7 @@ Keep one branch per distro version in the same repository. When the platform mov
 
 A major version update follows the rebase guidance in the `general` skill.
 
-## Loading order of makefiles
+## inherit-product runs after the caller, include runs immediately
 
 `build/make/core/envsetup.mk` includes `product_config.mk`, then `board_config.mk`. `main.mk` includes `Android.mk` files after that. Later passes see variables set by earlier ones.
 

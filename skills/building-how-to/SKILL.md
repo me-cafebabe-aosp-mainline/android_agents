@@ -12,8 +12,9 @@ description: >-
   Android.mk module rules, using Soong namespaces, when about to rerun
   breakfast or lunch before m, when building
   out/combined-$TARGET_PRODUCT.ninja instead of regenerating, when a build
-  is slow before it starts or around
-  `Starting ninja...`, when choosing Siso or `SOONG_NINJA`, or when the user
+  is slow before it starts, when a build sits after `Starting ninja...`
+  (that pause is Siso, not a hung build), when choosing Siso or
+  `SOONG_NINJA`, or when the user
   runs /building-how-to.
 ---
 
@@ -264,7 +265,7 @@ soong_namespace {
 }
 ```
 
-## Cold starting a build
+## A slow start before ninja is the page cache
 
 When a build starts, the build system has to check a lot of files:
 source files, build rules, and build output.
@@ -283,7 +284,7 @@ On a cold cache it is the long one. About 50 minutes is a usual case on a slow h
 A `ninja may be stuck` warning during that wait does not mean the process is dead.
 Later builds in the same boot are much faster once the cache is warm.
 
-## Siso
+## A pause after Starting ninja is Siso, not a hung build
 
 Since Android 17, `m` runs Siso (`prebuilts/siso`) instead of Ninja.
 Android 16 defaults to Ninja, and that tree may not ship `prebuilts/siso`.

@@ -233,6 +233,10 @@ If you have a root shell on the working Android OS,
 run `ldd <ELF file>` for the most accurate ELF dependency chain
 (`ldd` comes from `bionic/linker/ldd.sh`), or inspect other items.
 
+## Do not write the bootloader or other non-Android partitions
+
+Never write to or rely on non-Android partitions, such as the bootloader, unless that is explicitly allowed, or the working Android OS already does so in the same way.
+
 ## Recommended behaviors
 
 - Put things in the right places and keep the tree organized.
@@ -245,7 +249,6 @@ run `ldd <ELF file>` for the most accurate ELF dependency chain
 - Keep migrating to OSS and to common/generic/upstream components without losing functionality. If a component contains device-specific modifications and has an upstream, try the upstream version with those modifications applied on top.
 - Keep each device tree as its own repository; never bury it in a monorepo.
 - Move one step at a time — avoid changing many connected variables at once.
-- Never write to or rely on non-Android partitions (e.g. the bootloader) unless that is explicitly allowed, or the working Android OS already does so in the same way.
 - Leave free space (and free inodes) on at least `vendor` for quick edits and testing. The prerequisite is EXT4 with `BOARD_EXT4_SHARE_DUP_BLOCKS` disabled.
 - Record device-specific important/special facts, hacks, workarounds, and dos and don'ts in the device's `AGENTS.md` (`device-tree-structure`).
 - Use controlled-variable testing for messy issues.

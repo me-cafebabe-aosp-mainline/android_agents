@@ -58,7 +58,7 @@ List lines are literal paths. extract-utils does not expand wildcards in them. F
 
 Keep pinned, renamed, and fixed-up entries in a hand-written list.
 
-### Output and reruns
+### A rerun wipes the vendor tree
 
 Vendor output goes to the tree that holds the `tools/extract-utils` the script loads. That root is found by resolving the path, so a `tools/` symlink in another tree sends the output into the tree it points to. Check `extract_utils/tools.py` before trusting the output location.
 
@@ -66,7 +66,7 @@ Each run empties the vendor directory except its dot entries, so `.git` survives
 
 `--only-target` handles only the device's own list. The common tree's list runs in a full run or with `--only-common`. A failing common entry stops the full run and leaves `--only-target` unaffected.
 
-### Missing files, pins, and prebuilts
+### A missing file, a bad pin, or a name clash stops the build
 
 - A listed file that the source lacks stops a full run with `file not found`. Remove the entry when none of the firmware you have contains it.
 - A 32-bit prebuilt needs an arm variant of every library it links. A list that ships only `vendor/lib64/libfoo.so` defines a 64-bit module, and a 32-bit consumer fails with `missing variant` for `arch:arm`. List `vendor/lib/libfoo.so` when the dump has that copy.

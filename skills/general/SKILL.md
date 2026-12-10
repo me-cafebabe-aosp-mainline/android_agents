@@ -159,11 +159,17 @@ For recent Android versions with `build/release`: read `build/release/flag_value
 
 For older Android versions: search for `PLATFORM_VERSION_LAST_STABLE` in `build/make`.
 
-## Miscellaneous notes
+## An init service with the default SELinux label does not start
 
-- Runtime selection of APEX packages is possible ("Multi-install APEX"); see `GetApexSelectFilenameFromProp()` in `system/apex/apexd`.
-- When basing on an upstream repository, prefer rebases over merges for major version updates (for example, many custom ROMs do not merge Android 17 onto an Android 16 tree, and a stable-branch kernel does not merge a higher major-version tag).
-- Service executables defined in init rc must have a valid SELinux label (not the default) or they won't be allowed to start. LineageOS lifts that limit.
+Service executables defined in an init rc must have a valid SELinux label, not the default, or they are not allowed to start. LineageOS lifts that limit.
+
+## Prefer a rebase over a merge for a major version bump
+
+When basing on an upstream repository, rebase for a major version update. Many custom ROMs do not merge Android 17 onto an Android 16 tree, and a stable-branch kernel does not merge a higher major-version tag.
+
+## APEX packages can be selected at runtime
+
+Runtime selection of APEX packages is possible ("Multi-install APEX"). See `GetApexSelectFilenameFromProp()` in `system/apex/apexd`.
 
 ## Rules for AI Agents
 
