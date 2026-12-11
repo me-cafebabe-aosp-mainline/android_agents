@@ -5,11 +5,13 @@ description: >-
   shifts (ION/DMA-BUF, SDCardFS/FUSE, FBE), common AOSP paths for trees,
   DTs, modules, and defconfigs, OEM kernel tarball intake, keeping
   deprecated kernels on ACK/SLTS, rebasing device deltas onto ACK/SoC bases
-  (including GKI image vs vendor modules), and inline builds via CodeLinaro,
-  LineageOS, and Kleaf. Use when classifying or locating an Android kernel
-  tree, importing an OEM kernel release tarball, rebasing or updating a
-  device/family kernel, maintaining an old major, or wiring inline/Kleaf
-  kernel builds.
+  (including GKI image vs vendor modules), keeping that delta maintainable
+  (config fragments, overlay dtsi files, guarded code, separate files,
+  and clearer component names), and inline builds via CodeLinaro,
+  LineageOS, and Kleaf. Use when classifying or locating an Android
+  kernel tree, importing an OEM kernel release tarball, rebasing or
+  updating a device/family kernel, keeping a device delta maintainable,
+  maintaining an old major, or wiring inline/Kleaf kernel builds.
 ---
 
 # Kernel general
@@ -138,6 +140,16 @@ Drop rather than fight:
 - Do not resolve by blanket `-X ours` / `-X theirs`. A rebase that "completes" with the wrong side kept is worse than a conflict left open.
 
 Large histories full of noise are often clearer to *re-apply as a curated patch series* on the new base than to `git rebase` every commit blindly. Preserve useful commit metadata when you can (see `general` on importing from other repositories); the goal is a readable device delta on a known base, not a perfect replay of every dead end.
+
+### Keep the device delta maintainable
+
+- Adapt the device to follow common behaviors and to use common components when possible.
+- Add config changes as fragments, and include those fragments in the build. Do not edit existing configs directly.
+- Add device-tree changes as overlay `.dtsi` files, and include those files in the device-specific DT. Do not edit existing device trees directly.
+- Guard device-specific code changes, for example `#if defined(CONFIG_MACH_OEM_DEVICE1) || defined(CONFIG_MACH_OEM_DEVICE2)`.
+- Import a heavily changed component as a separate component. Do not import those changes into the existing component.
+- Import large device-specific functions into a separate source file, and call those functions from the existing file. Do not mix them into existing source files.
+- Organize device-specific components, and rename any whose name is confusing.
 
 ### After the rebase
 
