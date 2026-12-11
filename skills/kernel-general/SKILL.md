@@ -48,7 +48,7 @@ Driver modules:
 - Out-of-tree modules: e.g. `vendor/qcom/opensource/audio-kernel` in the AOSP tree
 
 Kernel configurations:
-- SoC defconfig: `arch/arm64/configs/(vendor)?/<SoC>_defconfig`
+- SoC defconfig: `arch/arm64/configs/(vendor)?/<SoC>_defconfig` (Note: Qualcomm devices normally uses the `-perf` variant)
 - LineageOS device-specific defconfig (rarely used today): `arch/arm64/configs/lineageos_<device>_defconfig`
 - Device-specific config fragments: `<device family>.config` and `<device>.config` in-tree, in subdirs, or out-of-tree
 
