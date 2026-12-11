@@ -56,6 +56,7 @@ Kernel configurations:
 
 In addition to "Minimal kernel requirements" in `device-bringup-overview`:
 
+- Bring compatibility fixes for latest Clang/LLVM toolchain, device-tree compiler, OpenSSL library, and other build dependencies.
 - Bring CVE fixes from a supported ACK branch.
 - Take SLTS updates from organizations such as CIP and OpenELA.
 
