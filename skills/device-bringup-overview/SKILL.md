@@ -477,7 +477,7 @@ so the framework knows the hardware's specifics.
 - Put the ramoops region at a high memory address if the existing one fails
 - Relax SELinux denial generation limits (see `system/logging/logd/logd.rc`)
 - Add a temporary service that stores logs on a partition
-- Enable `CONFIG_PSTORE` in the kernel
+- Enable `CONFIG_PSTORE` in the kernel and configure it (`console` buffer for dmesg, `pmsg` buffer for logcat).
 
 ## Making ADB start early during boot
 
