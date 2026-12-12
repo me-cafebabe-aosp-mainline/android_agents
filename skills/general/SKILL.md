@@ -10,8 +10,18 @@ description: >-
 
 # General skill for AOSP
 
-This skill covers common sense for anyone working with AOSP --
-useful for making the right calls with less probing.
+This skill covers common sense for anyone working with AOSP -- useful for making the right calls with less probing.
+
+This skill series should have what you need (see **The agent skill series** below). Read every skill that applies in full, do not cap the read in any way (including `limit: `), and do not skim sections. Useful details are usually in inner sections.
+
+If a search in the skills directory does not find the answer, try:
+- The keyword may be absent. Read the skill that covers that area of AOSP.
+- Search AOSP-related code search engines, code review sites, or wikis.
+- Search in a more specific path. A search at the AOSP tree root, `.repo/projects`, or the output directory hangs.
+
+Follow the rules, guidelines, best practices, and recommended behaviors in this series for any AOSP-related work.
+
+If this skill is loaded, the task is AOSP-related.
 
 ## The agent skill series
 
@@ -213,7 +223,6 @@ On older trees without `build/release`, `BUILD_ID` is still the place.
 ## Guidelines for AI Agents
 
 - Always read the component's agent instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, etc.) when working on a component. They usually say how to do things properly. If none exist, check the README and docs.
-- Read every relevant skill in this series before starting work in its area, and follow all sections of loaded skills without skimming.
 - When asked what a term means (acronym, abbreviation, partition, image name), read the glossaries and lookup tables in this series before searching the tree. This skill first, then the skill for that SoC, OEM, distro, or file type. A tree-root search for a term hangs and misses the table that already defines it.
 - When a fix or a verified pitfall is likely to come up again, record the mechanism in the skill that owns that topic, in the same change, and tell the user which skill. The case you hit is an example of that mechanism, not the whole rule. The series' `AGENTS.md` says how.
 - On large tasks, always keep saving handover notes and reusable temp files somewhere durable (for example a new git repo): requirements, important paths, statuses, goals, to-dos, and other details that should survive a new session or context compaction. Avoid parking that material in a source-code repository.
