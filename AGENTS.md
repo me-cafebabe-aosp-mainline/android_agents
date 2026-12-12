@@ -20,4 +20,10 @@ AOSP project-wide agent skills in the `skills/` subdirectory.
 
 You MUST load the skill named `general` from there, in all cases of working in the AOSP source tree containing this repository.
 
+## Read skills as project documentation
+
+If skills are not auto-invoked or you would only skim them, open the relevant `SKILL.md` files and read them in full as project documentation, the same way you read this file. Do not skim sections or cap the read.
+
+## Maintaining the skills
+
 Before modifying the agent skills, you MUST read the `AGENTS.md` file at the skills root directory first.
