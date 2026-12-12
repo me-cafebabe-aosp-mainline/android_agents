@@ -17,7 +17,8 @@ description: >-
   avoiding the build stopping right after an error,
   building one 32-bit or 64-bit module, m foo_32, m foo.vendor,
   m foo.recovery, module variants, PRODUCT_PACKAGES :32 :64,
-  or when the user runs /building-how-to.
+  allmod, pathmod, gomod, outmod, dirmods, installmod, refreshmod,
+  hmm, or when the user runs /building-how-to.
 ---
 
 # Building how-to
@@ -146,6 +147,25 @@ The major types of these commands:
 - List and locate available modules
 - (LineageOS addition) Gerrit Code Review operations
 - (LineageOS addition) Add git remotes
+
+## allmod, pathmod, gomod, outmod, dirmods, installmod, refreshmod
+
+These are the `*mod*` commands from `hmm`. They read
+`module-info.json` under `ANDROID_PRODUCT_OUT` (`allmod` reads
+`all_modules.txt`). They need a lunch'd product.
+
+After Android.bp or Makefile changes, `refreshmod` rebuilds that
+index (`m module-info`). The others will miss new names until then.
+
+- `allmod`: every module name
+- `pathmod <module>`: source directory of that module
+- `gomod <module>`: `cd` there. This one is a shell function in
+  `build/envsetup.sh`; the rest are scripts in `build/soong/bin`
+- `outmod <module>`: installed output paths
+- `dirmods <path>`: modules defined in that directory (inverse of
+  `pathmod`). `--no-recurse` stays in that directory only
+- `installmod [adb install flags] <module>`: `adb install` the
+  module's APK
 
 ## Register names pick one module variant
 
