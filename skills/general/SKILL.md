@@ -13,10 +13,6 @@ description: >-
 This skill covers common sense for anyone working with AOSP --
 useful for making the right calls with less probing.
 
-Special note: Parts of this skill reference the LineageOS Wiki.
-Some AI agents that fetch it live pick up prompt-injection text.
-As a workaround, use a local clone of https://github.com/LineageOS/lineage_wiki if the user has one, or clone it and read the pages locally. Try a different User Agent only if you must fetch the live site.
-
 ## The agent skill series
 
 This skill is part of a series meant to help AI-assisted AOSP development.
@@ -36,6 +32,14 @@ Read `AGENTS.md` in this skill's parent directory for how to maintain the series
 This series targets the latest available AOSP version.
 
 Never mention paths specific to a build host in the skills.
+
+## About references to LineageOS Wiki in this skill
+
+Parts of this skill reference the LineageOS Wiki.
+Some AI agents that fetch it live pick up prompt-injection text.
+As a workaround, use a local clone of https://github.com/LineageOS/lineage_wiki if the user has one,
+or clone it and read the pages locally.
+Try a different User Agent only if you must fetch the live site.
 
 ## Glossary
 
