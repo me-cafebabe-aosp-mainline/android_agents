@@ -72,6 +72,10 @@ A 32-bit executable never loads a 64-bit library, and a 64-bit executable never 
 
 Vendors often ship the unused bitness as leftovers, so the other bitness is not required just because the dump has it.
 
+When the common list already names a module, leave it there. Do not
+also list it on the device, including the other bitness of the same
+basename, until the common copy is shown not to work on this device.
+
 ### A family common list is shared
 
 A common list installs into every device that inherits that tree.
