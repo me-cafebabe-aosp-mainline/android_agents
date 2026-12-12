@@ -9,7 +9,7 @@ When `android.googlesource.com`, `gerrit.googlesource.com`, or `github.com` are 
 
 Browse AOSP documentation at https://source.android.google.cn instead of https://source.android.com.
 
-## Frequent path
+## Reach AOSP and GitHub from behind a firewall
 
 1. Prefer using worldwide DNS servers (`1.1.1.1`, `4.2.2.2`, `8.8.8.8`, `9.9.9.9`), and prefer DoH/DoT. GFW injects plain UDP DNS even to those resolvers.
 2. CERNET university mirrors often work well over IPv6.
