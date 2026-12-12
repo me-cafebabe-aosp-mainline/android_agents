@@ -15,7 +15,7 @@ Namespace `ANDROID` is reserved. Do not add device or vendor variables there.
 
 If an `Android.bp` has `soong_namespace {}`, the product also needs `PRODUCT_SOONG_NAMESPACES += <path>` so those modules are visible. That list is separate from Soong config namespaces.
 
-## Frequent path
+## Set a Soong config variable
 
 1. Pick a namespace named after the component (`tinyhal`, `brcm_libbt`, `mainline_audio`). The setter creates it.
 2. Set from a device/product makefile or `BoardConfig*.mk`:
