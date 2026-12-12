@@ -11,8 +11,9 @@ description: >-
   fastboot update, reading out/ or get_build_var, writing Android.bp or
   Android.mk module rules, using Soong namespaces, when about to rerun
   breakfast or lunch before m, when building
-  out/combined-$TARGET_PRODUCT.ninja instead of regenerating, when a build
-  is slow before it starts, when a build sits after `Starting ninja...`,
+  out/combined-$TARGET_PRODUCT.ninja with siso or ninja instead of
+  regenerating, when a build is slow before it starts, when a build sits
+  after `Starting ninja...`,
   avoiding the build stopping right after an error,
   or when the user runs /building-how-to.
 ---
@@ -310,7 +311,15 @@ That regeneration takes several minutes and re-parses the Makefiles. Skip it whe
 
 In a persistent shell that already ran `lunch` or `breakfast`, run `m` again. Do not run `lunch` or `breakfast` another time.
 
-When each command starts a new shell, build the combined ninja file that is already generated:
+When each command starts a new shell, build the combined ninja file that is already generated.
+
+Starting from Android 17, Soong uses Siso instead of ninja. Use `siso ninja`, not the ninja binary:
+
+```bash
+prebuilts/siso/$(get_host_prebuilt_prefix)/siso ninja -f out/combined-${TARGET_PRODUCT}.ninja <targets>
+```
+
+On earlier Android versions, the executor is still ninja:
 
 ```bash
 prebuilts/build-tools/$(get_host_prebuilt_prefix)/bin/ninja -f out/combined-${TARGET_PRODUCT}.ninja <targets>
@@ -319,6 +328,8 @@ prebuilts/build-tools/$(get_host_prebuilt_prefix)/bin/ninja -f out/combined-${TA
 `get_host_prebuilt_prefix` comes from `build/envsetup.sh`. Source that script, and do not run `lunch` or `breakfast` before this command.
 This uses the existing ninja file and does not re-parse `Android.bp` or Makefiles.
 If an `Android.bp`, a Makefile, or a Soong config variable changed, run `m` and let it regenerate.
+
+Do not mix the two executors on the same `out/`. Siso keeps its own state next to the combined ninja file.
 
 `m nothing` still goes through product config and Kati, so a fresh `breakfast` makes it regenerate too.
 Use `m nothing` only when you need that parse check.
