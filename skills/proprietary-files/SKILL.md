@@ -87,6 +87,12 @@ reason to unpin and refill from one sibling.
 A blob that differs on one device belongs on that device's list.
 Keep the common copy for the others.
 
+A blob the common list still lacks can be copied from one device
+dump for bringup. Extract only that entry. Do not re-extract the
+rest of the common list from that dump. Mark the line as from that
+device, and treat it as temporary until a proper family source
+exists.
+
 ### Globbing on the source
 
 List lines are literal paths. extract-utils does not expand wildcards in them.
