@@ -43,7 +43,7 @@ Where the trees sit is `source-tree-structure`. Which HALs a device needs at boo
 
 `hardware/mainline/common/Android.bp` declares a Soong namespace. A product that uses a module from that tree adds `hardware/mainline/common` to `PRODUCT_SOONG_NAMESPACES`. What a namespace does is `soong-config-examples`.
 
-## Three shapes
+## Kernel-backed, wrapper, and vendor-extension HALs
 
 | Shape | What it implements | Examples |
 |---|---|---|
