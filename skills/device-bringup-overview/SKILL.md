@@ -535,7 +535,7 @@ Major:
 - Media codec
 - NFC
 - OTA updates
-- Radio (SIM, call, SMS, data, IMS)
+- Radio (SIM, call, SMS, data, VoLTE/VoNR, IMS, Video telephony)
 - Reverse charging
 - Security (hardware-backed)
 - Sensors
