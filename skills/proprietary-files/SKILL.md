@@ -98,6 +98,16 @@ A hand-written list still has to be compared with the source, as the previous se
 
 Keep pinned, renamed, and fixed-up entries in a hand-written list.
 
+### Generated vendor makefiles
+
+`Android.bp` and `*-vendor.mk` in the vendor tree are extract-utils output.
+Persistent changes belong in the device list and `extract-files.py`.
+Regenerating writes the vendor files.
+
+A hand edit of a generated vendor makefile is only a local test.
+Do not commit it. Put the same change in the list or in
+`extract-files.py`, then regenerate.
+
 ### A rerun wipes the vendor tree
 
 Vendor output goes to the tree that holds the `tools/extract-utils` the script loads.
