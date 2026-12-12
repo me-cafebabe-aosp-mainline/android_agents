@@ -385,7 +385,7 @@ Name the branch `<distribution>-<version>[_<purpose>]`.
 | Version | That distro's number for this Android release and QPR. Same string as the manifest branch. Not the API level, and not the `cp2a`-style release config | `24.0` |
 | Purpose | Optional underscore suffix for a branch that tracks that version and carries extra work | `_test` |
 
-`lineage-24.0` builds against the `lineage-24.0` platform. `lineage-24.0_test` is a purpose branch cut from it. The version already steps with QPRs (`22.2`, `23.0`, `23.1`, `23.2`, `24.0`); the suffix does not encode another QPR.
+`lineage-24.0` builds against the `lineage-24.0` platform. `lineage-24.0_test` is a purpose branch cut from it. From LineageOS 22.0, the number after the dot is the QPR (`22.2`, `23.0`, `23.1`, `23.2`, `24.0`); the suffix does not encode another QPR. How to read that QPR, and the 20.0 / 21.0 exception, is in the `general` skill.
 
 Keep one branch per distro version in the same repository. When the platform moves to a new version, add a branch of the new name. The device tree, its family common trees, and its `vendor/<oem>/<device>` tree use that same branch, so one sync gets a matching set. A dependency that must track some other branch is pinned in `lineage.dependencies` (`repositories-management`).
 

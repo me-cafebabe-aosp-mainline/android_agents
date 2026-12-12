@@ -2,9 +2,10 @@
 name: general
 description: >-
   Shared AOSP working knowledge: glossary, release cycle, custom ROM ecosystem,
-  referencing other repos, deprecations, agent rules and guidelines, and scope
-  of a change. Use when working anywhere in an AOSP (or AOSP-derived) source
-  tree, custom ROMs, LineageOS, device trees, or related agent skills.
+  referencing other repos, deprecations, identifying the Android version and QPR
+  from the filesystem, agent rules and guidelines, and scope of a change.
+  Use when working anywhere in an AOSP (or AOSP-derived) source tree, custom
+  ROMs, LineageOS, device trees, or related agent skills.
 ---
 
 # General skill for AOSP
@@ -155,9 +156,37 @@ Places to check:
 
 ## How to identify the Android version from the filesystem
 
-For recent Android versions with `build/release`: read `build/release/flag_values/<latest release>/RELEASE_PLATFORM_VERSION_LAST_STABLE.textproto`.
+For recent Android versions with `build/release`: `RELEASE_PLATFORM_VERSION_LAST_STABLE` under `build/release/flag_values/`. Later QPRs often inherit it from the major instead of redefining it.
 
 For older Android versions: search for `PLATFORM_VERSION_LAST_STABLE` in `build/make`.
+
+That is the major version. It does not change across QPRs.
+
+## How to identify the Android QPR from the filesystem
+
+The build's name for a QPR is the release config / Build ID prefix (`cp2a` / `CP2A`), not `PLATFORM_VERSION`.
+
+On trees with `build/release`, read it from:
+- `BUILD_ID` in `build/core/build_id.mk`
+- the `aosp_current` alias in `build/release/release_config_map.textproto`
+- the last `[a-z]p[0-9]a` name under `build/release/release_configs/` when sorted alphabetically
+
+Those should agree on a consistent AOSP drop. Newer configs inherit older ones, so the directory still lists earlier QPRs; seeing `bp2a` there does not mean the tree is that QPR. `trunk_staging` and `mainline_*` are not platform QPRs.
+
+On a LineageOS tree, `PRODUCT_VERSION_MAJOR.MINOR` in `vendor/lineage/config/version.mk` is their branch number, and `vars/aosp_target_release` is the AOSP release config they lunch. From 22.0, the number after the dot is the QPR: `.0` is the initial platform drop of that major, `.1` is QPR1, `.2` is QPR2. A skipped Android QPR skips that minor. 20.0 and 21.0 are not this scheme.
+
+`BUILD_ID` and the distro pin should match. `aosp_current` on a distro `build/release` can lag.
+
+The prefix is not "QPR n". Two eras:
+
+- Through Android 14 QPR1: first letter is the dessert; second letter `P` is the initial platform drop, `Q` is a QPR; the digit is the QPR number (`TQ2A` is Tiramisu QPR2).
+- From Android 14 QPR2: first letter is calendar year (`A` is 2024); second letter `P` is the primary platform vertical; the digit is the calendar quarter (`BP4A` is 2025 Q4). That is the quarterly name (`25Q4`) written as a release config. Map the quarter onto the Android release calendar: a major, then QPR1, QPR2, QPR3 in the following quarters. The major moved one quarter earlier starting with Android 16. A quarter can be skipped.
+
+`RELEASE_PLATFORM_SDK_VERSION_FULL` only moves when that QPR also bumps the API. The same integer SDK can be the major or a QPR that did not bump.
+
+When the calendar is ambiguous, look the Build ID up on https://source.android.com/docs/setup/reference/build-numbers.
+
+On older trees without `build/release`, `BUILD_ID` is still the place.
 
 ## Rules for AI Agents
 
