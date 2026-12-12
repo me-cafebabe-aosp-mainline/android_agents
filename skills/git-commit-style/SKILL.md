@@ -73,7 +73,7 @@ EOF
 
 Quote the heredoc delimiter (`<<'EOF'`) so backticks, `$`, and `!` stay literal. Then check `git log -1`.
 
-## History
+## Do not amend a pushed commit
 
 - Unpushed commit you authored: `git commit --amend -F -` is fine, same heredoc rule.
 - Already pushed or merged: do not amend, rebase past it, or force-push. Land a new commit on top, and say in the body what the earlier commit missed.
