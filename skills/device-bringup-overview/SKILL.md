@@ -258,6 +258,7 @@ Never write to or rely on non-Android partitions, such as the bootloader, unless
 - Record device-specific important/special facts, hacks, workarounds, and dos and don'ts in the device's `AGENTS.md` (`device-tree-structure`).
 - Use controlled-variable testing for messy issues.
 - When looking for a base device tree, start with LineageOS. Search devices in a local LineageOS Wiki clone. If nothing ideal turns up there, try in this order: the device's own community > family tree on GitHub (`android_device_<oem>_<platform>-common`) > dedicated tree on GitHub (`android_device_<oem>_<device>`).
+- When a specific piece is unclear, look at the commits that introduced the same kind of change on a mature tree for a similar device. The current files show the result. The commit shows what it replaced and why. Follow that logic for this device; do not copy the sibling's values as-is.
 - If a device-specific component would take too much pointless work (for example an old binary that needs heavy shimming) and importing from a similar device/SoC is technically fine, import it instead.
 - When removing or replacing a component, also clean up surrounding pieces that are now obsolete, such as configuration files and properties.
 - Bringing up a device across multiple Android versions usually requires many behavioral changes. In that case, use a device tree that already targets the Android version you want as a base or as a reference. That saves a lot of effort.
@@ -441,7 +442,9 @@ and `build/make/core/soong_config.mk`.
 Less common entries are usually module build configs;
 look at the module's build rules for details.
 
-When unsure, check similar device trees for examples.
+When an entry is unclear, look at the commits that added the same
+kind of change on a mature tree for a similar device, and follow
+that logic here.
 
 ## Enabling one type of supported hardware
 
