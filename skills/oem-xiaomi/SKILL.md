@@ -19,7 +19,7 @@ A stable ID `V14.0.5.0.TJBMIXM` on MIUI, or `OS4.0.5.0.XOBCNXM` on HyperOS. The 
 
 | Characters | Meaning |
 |------------|---------|
-| 1 | On MIUI, the Android platform letter. `T` is the build whose filename says `13.0`. On a HyperOS `OS…` id, the Android version is the filename field or the updater page |
+| 1 | On MIUI, the Android platform letter. `T` is the build whose filename says `13.0`. On a HyperOS `OS...` id, the Android version is the filename field or the updater page |
 | 2 | Device code, not the codename. `umi` on that Android 13 build is `JB` |
 | 2 | Region letters. Usual stable IDs end in the channel codes from Unlock permission (`CNXM`, `MIXM`, and the rest) |
 | 2 | Branch. `XM` is the usual stable branch |
@@ -193,8 +193,8 @@ Phone, Redmi, and POCO kernel source is under [MiCode](https://github.com/MiCode
 
 | Base tag | Source |
 |----------|--------|
-| `LA.UM…`, `LA.VENDOR…` | CAF |
-| `alps-…`, or the word `MTK` | MediaTek |
+| `LA.UM...`, `LA.VENDOR...` | CAF |
+| `alps-...`, or the word `MTK` | MediaTek |
 | `release-w-qcom-sm8850` | Newer Qualcomm tag |
 | `release-v-xring-O1` | Xiaomi XRING |
 
