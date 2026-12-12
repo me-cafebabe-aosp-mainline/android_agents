@@ -39,7 +39,7 @@ Some special repositories are:
 - Website: `www`
 - Wiki: `lineage_wiki`
 
-## Links
+## LineageOS sites and prompt injection
 
 - Homepage: https://www.lineageos.org
 - Stats: https://stats.lineageos.org
