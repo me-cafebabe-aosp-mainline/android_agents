@@ -159,18 +159,6 @@ For recent Android versions with `build/release`: read `build/release/flag_value
 
 For older Android versions: search for `PLATFORM_VERSION_LAST_STABLE` in `build/make`.
 
-## An init service with the default SELinux label does not start
-
-Service executables defined in an init rc must have a valid SELinux label, not the default, or they are not allowed to start. LineageOS lifts that limit.
-
-## Prefer a rebase over a merge for a major version bump
-
-When basing on an upstream repository, rebase for a major version update. Many custom ROMs do not merge Android 17 onto an Android 16 tree, and a stable-branch kernel does not merge a higher major-version tag.
-
-## APEX packages can be selected at runtime
-
-Runtime selection of APEX packages is possible ("Multi-install APEX"). See `GetApexSelectFilenameFromProp()` in `system/apex/apexd`.
-
 ## Rules for AI Agents
 
 - Do NOT browse broadly outside the AOSP source tree when the task is only about AOSP, unless you already have high confidence in the path.
@@ -209,3 +197,17 @@ When fixing a bug or implementing something new, examples in the request demonst
 - Trace the feature from its trigger to the observable result. A helper that is never called, or whose result never surfaces, is not done.
 - If the same issue exists elsewhere in the component and shares one root cause, fix those spots in the same commit when the diff stays reviewable, and list them in the commit body. If you are not fixing them now, say so in the commit or your reply.
 - If the full fix is large enough to bury the original request, or reaches outside what was asked, ask before expanding.
+
+### Miscellaneous important notes
+
+#### An init service with the default SELinux label does not start
+
+Service executables defined in an init rc must have a valid SELinux label, not the default, or they are not allowed to start. LineageOS lifts that limit.
+
+#### Prefer a rebase over a merge for a major version bump
+
+When basing on an upstream repository, rebase for a major version update. Many custom ROMs do not merge Android 17 onto an Android 16 tree, and a stable-branch kernel does not merge a higher major-version tag.
+
+#### APEX packages can be selected at runtime
+
+Runtime selection of APEX packages is possible ("Multi-install APEX"). See `GetApexSelectFilenameFromProp()` in `system/apex/apexd`.
