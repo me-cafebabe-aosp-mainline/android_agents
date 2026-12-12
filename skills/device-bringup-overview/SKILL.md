@@ -387,7 +387,7 @@ Check kernel version requirements under `kernel/configs`. Those mainly feed VINT
 
 Check kernel version lifetimes in `kernel/configs/kernel-lifetimes.xml`. That is more for planning and usually does not matter in practice.
 
-#### About BPF
+#### BPF is the biggest blocker for legacy kernels
 
 BPF became mandatory in Android 12 -- the biggest blocker for legacy kernels.
 
