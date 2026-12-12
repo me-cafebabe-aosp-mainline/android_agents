@@ -15,6 +15,8 @@ description: >-
   regenerating, when a build is slow before it starts, when a build sits
   after `Starting ninja...`,
   avoiding the build stopping right after an error,
+  building one 32-bit or 64-bit module, m foo_32, m foo.vendor,
+  m foo.recovery, module variants, PRODUCT_PACKAGES :32 :64,
   or when the user runs /building-how-to.
 ---
 
@@ -144,6 +146,47 @@ The major types of these commands:
 - List and locate available modules
 - (LineageOS addition) Gerrit Code Review operations
 - (LineageOS addition) Add git remotes
+
+## Register names pick one module variant
+
+Each installable combination of architecture and image is a register
+name. `m` and `ALL_MODULES.<name>.*` use that name. `allmod` and
+`outmod` list them.
+
+The unsuffixed name is a phony that depends on every multilib of that
+image. On a 64-bit-primary device, `m liblog` builds both 64-bit and
+32-bit system `liblog`. The 2nd-arch register name adds `_32`, so
+`m liblog_32` is 32-bit only.
+
+A module that also has a platform variant gets an image suffix before
+the arch suffix:
+
+- `.vendor`
+- `.product`
+- `.recovery`
+- `.ramdisk`
+- `.vendor_ramdisk`
+
+`m liblog.vendor` is both vendor bitnesses. `m liblog.vendor_32` is
+vendor 32-bit only.
+
+The image suffix is omitted when the module exists only on that
+image (`vendor: true`, `recovery: true`, `ramdisk: true`,
+`vendor_ramdisk: true`). The unsuffixed name is then that partition.
+
+`PRODUCT_PACKAGES` and `LOCAL_REQUIRED_MODULES` spell bitness with a
+colon on the same names:
+
+- `foo:32` resolves to `foo_32`
+- `foo:64` resolves to `foo` (the 64-bit primary)
+- `foo` resolves to both, when `foo_32` exists
+
+`foo.vendor:32` is `foo.vendor_32`. `m` does not accept the colon
+form; pass the register name.
+
+Host-cross 2nd-arch uses `_64` instead of `_32`. Other suffixes
+(`.sdk`, NDK, APEX, sanitizers) follow the same register-name
+scheme.
 
 ## Avoid the build stopping right after an error
 
