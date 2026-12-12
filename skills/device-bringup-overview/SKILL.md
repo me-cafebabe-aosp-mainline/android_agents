@@ -241,7 +241,7 @@ run `ldd <ELF file>` for the most accurate ELF dependency chain
 
 Never write to or rely on non-Android partitions, such as the bootloader, unless that is explicitly allowed, or the working Android OS already does so in the same way.
 
-## Recommended behaviors
+## Guidelines to follow
 
 - Put things in the right places and keep the tree organized.
 - Avoid framework-side hacks for specific hardware when possible. If that is not possible, at least guard the hacks so they do not affect other users.
