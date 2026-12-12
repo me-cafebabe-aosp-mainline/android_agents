@@ -89,10 +89,13 @@ Use ordinary git from there. The `commit-msg` hook repo installs adds `Change-Id
 
 `repo start <branch> [<path>]` creates a topic branch. `repo upload` pushes to the remote's `review` host (Gerrit). Distro-specific Gerrit setup belongs in that community skill.
 
-## Other commands
+## Do not reset a tree without asking
+
+`repo sync -d` and `repo forall -c 'git reset --hard'` reset to the manifest revision. Destructive; ask first.
+
+## repo status, list, and forall
 
 - `repo status` / `repo diff` -- dirty projects
 - `repo list` -- path <-> name
 - `repo forall -c '<cmd>'` -- run a command in every project
-- `repo sync -d` / `repo forall -c 'git reset --hard'` -- reset to the manifest revision; destructive, ask first
 - Hand-added git clones are invisible to `repo` until a local manifest lists them
