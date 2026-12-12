@@ -64,7 +64,7 @@ Run on the files you touched:
 
 Do not search the tree for other formatters.
 
-## Docs
+## Update README and AGENTS.md in the same change
 
 If behavior, properties, ABI, or invariants change, update the relevant `README.md` and `AGENTS.md` in the same change.
 
