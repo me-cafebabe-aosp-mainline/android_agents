@@ -248,6 +248,7 @@ Never write to or rely on non-Android partitions, such as the bootloader, unless
 - Commit every change, including temporary hacks (mark those with "DNM") and working-in-progress changes (mark those with "WIP").
 - Consider testing OSS components by swapping them into the working Android OS. Binaries from a newer Android version usually will not run on older ones unless linked statically.
 - If the device is part of a family that shares an SoC family, try to keep basic source compatibility with the siblings.
+- When a family tree already ships a component, keep that copy. Do not add a device-specific module, HAL, daemon, or blob of the same name until the common copy is shown not to work on this device.
 - Initialize git when creating a new repository from scratch.
 - Keep migrating to OSS and to common/generic/upstream components without losing functionality. If a component contains device-specific modifications and has an upstream, try the upstream version with those modifications applied on top.
 - Keep each device tree as its own repository; never bury it in a monorepo.
