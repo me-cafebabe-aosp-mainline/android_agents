@@ -37,9 +37,7 @@ The message matches the diff: no extra claims, no missing behavior.
 
 No host paths, user names, device serials, or other personal information in the message.
 
-## Trailers
-
-### Assisted-by
+## Assisted-by
 
 For every AI-assisted commit (not for cherry-picking), end with both, in this order:
 
@@ -48,7 +46,7 @@ Assisted-by: LLM
 Assisted-by: <Agent>:<Model ID>
 ```
 
-### Change-Id
+## Change-Id
 
 Leave `Change-Id:` to the repo `commit-msg` hook.
 
