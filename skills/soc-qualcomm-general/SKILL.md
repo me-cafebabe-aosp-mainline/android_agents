@@ -1,8 +1,9 @@
 ---
 name: soc-qualcomm-general
 description: >-
-  Qualcomm mobile SoCs on Android: part names (apq, msm, sdm, sm), series
-  and generation, CAF (CodeAurora) and CodeLinaro release tags (LA.UM,
+  Qualcomm mobile SoCs on Android: glossary,
+  part names (apq, msm, sdm, sm), series and generation,
+  CAF (CodeAurora) and CodeLinaro release tags (LA.UM,
   LA.VENDOR, LA.QSSI), device/qcom BSP trees, the proprietary BSP, kernel
   upgrades, stack changes (bootloader, camera, display, Wi-Fi), common
   partitions (abl, modem, persist, xbl), SoC codenames (lito is sm7250,
