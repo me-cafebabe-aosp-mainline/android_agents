@@ -3,10 +3,11 @@ name: device-bringup-overview
 description: >-
   Guides Project Treble device bringup: main and upgrade flows, BSP reuse vs
   mainline-style kernels, OSS kernel bringup, minimal bootable device trees,
-  hardware enablement, SELinux during bringup, debugging tips, and feature
-  checklists. Use when bringing up or porting a device, upgrading a device
-  tree to a newer Android version, enabling hardware or HALs, or debugging
-  early boot and vendor-component issues.
+  hardware enablement, SELinux during bringup, debugging tips, isolating
+  boot failures, and feature checklists. Use when bringing up or porting a
+  device, upgrading a device tree to a newer Android version, enabling
+  hardware or HALs, debugging early boot and vendor-component issues, or
+  when a device does not boot.
 ---
 
 # Device bringup overview
@@ -500,6 +501,13 @@ and cannot flip SELinux to permissive via boot parameter.
 Workaround: repack the boot image with debug boot-image addons, then `setenforce` from a root shell after boot.
 
 To see how a debug boot image differs from a normal one, follow `INSTALLED_FILES_FILE_DEBUG_RAMDISK` in `build/make/core/Makefile`.
+
+## Troubleshooting boot issues
+
+- Check whether charger mode boots. If it does, userspace was entered, system partitions were mounted, and second-stage init was run.
+- Follow the "Debugging tips during bringup" section above to collect logs, and inspect them carefully.
+- Replace layers with known-working images until it boots further, in this order: the kernel and its modules (`*_dlkm` partitions, or `/lib/modules` on `vendor`); then `odm` and `vendor`; then `system`, `system_ext`, and `product` (a GSI is fine for those).
+- Set SELinux to permissive on boot.
 
 ## Device bringup checklist
 
