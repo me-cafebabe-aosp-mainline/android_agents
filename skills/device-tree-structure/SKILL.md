@@ -27,8 +27,8 @@ Soong's finder lists every `AndroidProducts.mk` under `device/`, `vendor/`, and 
 
 Each `AndroidProducts.mk` sets:
 
-- `PRODUCT_MAKEFILES` — one entry per lunch target. `path/to/<product>.mk` names the product from the filename. `<product>:path/to/file.mk` names it explicitly. `LOCAL_DIR` is that file's directory (`LOCAL_PATH` is not set here).
-- `COMMON_LUNCH_CHOICES` — old menu entries, `<product>-<user|userdebug|eng>`. It does not select the product.
+- `PRODUCT_MAKEFILES` -- one entry per lunch target. `path/to/<product>.mk` names the product from the filename. `<product>:path/to/file.mk` names it explicitly. `LOCAL_DIR` is that file's directory (`LOCAL_PATH` is not set here).
+- `COMMON_LUNCH_CHOICES` -- old menu entries, `<product>-<user|userdebug|eng>`. It does not select the product.
 
 Product names must be unique across the whole tree. The makefile for `TARGET_PRODUCT` is imported, and `TARGET_DEVICE` is set from its `PRODUCT_DEVICE`.
 

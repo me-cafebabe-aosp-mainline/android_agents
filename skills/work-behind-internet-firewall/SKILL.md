@@ -54,11 +54,11 @@ git config --global url.https://aosp.tuna.tsinghua.edu.cn/.insteadOf https://and
 
 Read that mirror's `/help/` page for paths that differ.
 
-- [mirrors.cernet.edu.cn](https://mirrors.cernet.edu.cn) — records university mirrors in China; some sites have a mirror for AOSP, LineageOS, git-repo
-- [mirrors.tuna.tsinghua.edu.cn](https://mirrors.tuna.tsinghua.edu.cn) — most reliable and most frequent in syncing upstream, but recently has wait queue. AOSP git is `https://aosp.tuna.tsinghua.edu.cn/` (dedicated host, same paths as googlesource). LineageOS `/git/lineageOS/`, git-repo `/git/git-repo`, plus `/help/AOSP/`, `/help/lineageOS/`, `/help/git-repo/`, `/help/aosp-monthly/`, `/help/github-raw/`, `/help/github-release/`
-- [mirrors.bfsu.edu.cn](https://mirrors.bfsu.edu.cn) — uses Tsinghua as upstream, similar to Tsinghua, but doesn't have wait queue yet. AOSP is the subdir `/git/AOSP/`; LineageOS `/git/lineageOS/`; git-repo `/git/git-repo`
-- [mirrors.ustc.edu.cn](https://mirrors.ustc.edu.cn) — has a rate limit. AOSP root: `/aosp/`
-- [gh-proxy.org](https://gh-proxy.org) — GitHub HTTP proxy (redirects to gh-proxy.com) for a single clone, release, or raw file. It terminates TLS, so the operator can view the decrypted request and response (URL, headers, git pack, file body). Prefer using mirror sites in most cases. University `github-raw` / `github-release` when they carry that project
+- [mirrors.cernet.edu.cn](https://mirrors.cernet.edu.cn) -- records university mirrors in China; some sites have a mirror for AOSP, LineageOS, git-repo
+- [mirrors.tuna.tsinghua.edu.cn](https://mirrors.tuna.tsinghua.edu.cn) -- most reliable and most frequent in syncing upstream, but recently has wait queue. AOSP git is `https://aosp.tuna.tsinghua.edu.cn/` (dedicated host, same paths as googlesource). LineageOS `/git/lineageOS/`, git-repo `/git/git-repo`, plus `/help/AOSP/`, `/help/lineageOS/`, `/help/git-repo/`, `/help/aosp-monthly/`, `/help/github-raw/`, `/help/github-release/`
+- [mirrors.bfsu.edu.cn](https://mirrors.bfsu.edu.cn) -- uses Tsinghua as upstream, similar to Tsinghua, but doesn't have wait queue yet. AOSP is the subdir `/git/AOSP/`; LineageOS `/git/lineageOS/`; git-repo `/git/git-repo`
+- [mirrors.ustc.edu.cn](https://mirrors.ustc.edu.cn) -- has a rate limit. AOSP root: `/aosp/`
+- [gh-proxy.org](https://gh-proxy.org) -- GitHub HTTP proxy (redirects to gh-proxy.com) for a single clone, release, or raw file. It terminates TLS, so the operator can view the decrypted request and response (URL, headers, git pack, file body). Prefer using mirror sites in most cases. University `github-raw` / `github-release` when they carry that project
 
 Tsinghua roots: `https://aosp.tuna.tsinghua.edu.cn/`, `https://mirrors.tuna.tsinghua.edu.cn/git/lineageOS/`, `https://mirrors.tuna.tsinghua.edu.cn/git/git-repo`.
 

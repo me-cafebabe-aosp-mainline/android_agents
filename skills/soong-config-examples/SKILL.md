@@ -26,7 +26,7 @@ $(call soong_config_set,tinyhal,out_rate_default,48000)
 $(call soong_config_set,libinit,vendor_init_lib,//$(DEVICE_PATH):init_foo)
 ```
 
-3. Read in `Android.bp`. Match the setter type to the branch: `soong_config_set_bool` → unquoted `true:`; `soong_config_set` → a quoted string or `any @ name` (one string); `soong_config_set_string_list` → `any @ name` (a list).
+3. Read in `Android.bp`. Match the setter type to the branch: `soong_config_set_bool` -> unquoted `true:`; `soong_config_set` -> a quoted string or `any @ name` (one string); `soong_config_set_string_list` -> `any @ name` (a list).
 
 ```
 cflags: [

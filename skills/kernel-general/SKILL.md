@@ -25,8 +25,8 @@ For device kernel bringup and choosing a base kernel, see `device-bringup-overvi
 - 4.19: early GKI development kernel; still mostly used the legacy way
 - 5.4: GKI 1.0. In practice still not generic enough, and does not yet behave like a real GKI kernel
 - 5.10 onwards: GKI 2.0
-- 4.14 onwards: ION v1 → ION v2
-- 5.4 onwards: ION → DMA-BUF
+- 4.14 onwards: ION v1 -> ION v2
+- 5.4 onwards: ION -> DMA-BUF
 - 5.4 onwards: SDCardFS deprecation
 - `android12-5.4` onwards: FUSE passthrough
 - 4.14 onwards: FBE v2 + Metadata encryption mechanisms for userdata
@@ -41,7 +41,7 @@ Kernel tree paths in an AOSP tree:
 
 Linux device trees:
 - Usual device-specific DTs: `arch/arm64/boot/dts/<SoC>/<device>`
-- SoC-vendor proprietary DTs: `arch/arm64/boot/dts/vendor` → `vendor/<SoC vendor>/proprietary/devicetrees` in the Android BSP tree
+- SoC-vendor proprietary DTs: `arch/arm64/boot/dts/vendor` -> `vendor/<SoC vendor>/proprietary/devicetrees` in the Android BSP tree
 
 Driver modules:
 - In-tree modules (may be symlinks): `drivers/staging/prima`, `techpack/audio`
@@ -63,18 +63,18 @@ In addition to "Minimal kernel requirements" in `device-bringup-overview`:
 ## Do not keep developing on an OEM kernel tarball
 
 OEM (or ODM) "kernel source" drops are often a tarball, not a git history.
-Treat them as **source intake**, then move to a known public base — do not live on the tarball long term.
+Treat them as **source intake**, then move to a known public base -- do not live on the tarball long term.
 For the prove-then-rebase loop, see "OSS kernel bringup flow" in `device-bringup-overview`.
 For commit provenance when importing, see `general`.
 
 Conceptual flow:
 
-1. **Prove the drop** — unpack, build with the OEM's stated defconfig/fragments, and boot that artifact on a working OS before cleanup or rebase. A tarball that does not rebuild is evidence, not a base.
-2. **Snapshot in git with provenance** — import as a vendor-drop commit (or tag): download URL or portal name, build/firmware id, date, and path inside the archive. The tarball is a snapshot; do not invent fake history for it.
-3. **Identify the real base** — kernel version, ACK-like markers, SoC defconfig/techpack layout, and DT style point at an ACK + SoC generation. Use that to pick a public 1+2 base (see rebasing below), not to stay on the dump.
-4. **Separate the device delta** — board/device DTs, defconfig fragments, and unique drivers/modules for the *shipping* device. While curating, drop EVT/DVT leftovers, random upstream cherry-picks, and OEM-framework-only optimizations; that delta is what you carry forward.
-5. **Rebase or re-apply onto a public base** — replay the delta onto ACK/SoC (or a clean community tree). Prefer that over growing commits on top of the raw import forever.
-6. **Stop depending on the tarball** — once the public-base tree builds and boots, the OEM drop is reference material, not the day-to-day tree.
+1. **Prove the drop** -- unpack, build with the OEM's stated defconfig/fragments, and boot that artifact on a working OS before cleanup or rebase. A tarball that does not rebuild is evidence, not a base.
+2. **Snapshot in git with provenance** -- import as a vendor-drop commit (or tag): download URL or portal name, build/firmware id, date, and path inside the archive. The tarball is a snapshot; do not invent fake history for it.
+3. **Identify the real base** -- kernel version, ACK-like markers, SoC defconfig/techpack layout, and DT style point at an ACK + SoC generation. Use that to pick a public 1+2 base (see rebasing below), not to stay on the dump.
+4. **Separate the device delta** -- board/device DTs, defconfig fragments, and unique drivers/modules for the *shipping* device. While curating, drop EVT/DVT leftovers, random upstream cherry-picks, and OEM-framework-only optimizations; that delta is what you carry forward.
+5. **Rebase or re-apply onto a public base** -- replay the delta onto ACK/SoC (or a clean community tree). Prefer that over growing commits on top of the raw import forever.
+6. **Stop depending on the tarball** -- once the public-base tree builds and boots, the OEM drop is reference material, not the day-to-day tree.
 
 ### What tarballs often get wrong
 
@@ -97,11 +97,11 @@ Record where the drop came from, do not redistribute what you cannot justify, an
 In addition to "OSS kernel bringup flow" in `device-bringup-overview`.
 
 Prefer rebasing device (or family) commits onto a newer base over merging the new base in.
-Do not merge a higher major kernel version onto a lower major "stable" branch — retarget the branch to the new major instead.
+Do not merge a higher major kernel version onto a lower major "stable" branch -- retarget the branch to the new major instead.
 
 ### Typical base stack
 
-Most Android device kernels are layered roughly like this (bottom → top):
+Most Android device kernels are layered roughly like this (bottom -> top):
 
 1. ACK (`androidXX-Y.Z` and related tags)
 2. SoC vendor / CodeLinaro (or equivalent) deltas on that ACK
@@ -125,7 +125,7 @@ Carry when it still applies:
 - Device/family defconfig fragments and known-good config deltas
 - Out-of-tree modules that the hardware still needs (paths often move; the *capability* is what you carry)
 
-Rewrite on the new base when APIs or subsystems moved (common across majors: ION ↔ DMA-BUF, SDCardFS → FUSE, techpack/layout churn, GKI module boundaries).
+Rewrite on the new base when APIs or subsystems moved (common across majors: ION <-> DMA-BUF, SDCardFS -> FUSE, techpack/layout churn, GKI module boundaries).
 
 Drop rather than fight:
 - Drivers and configs for hardware this device does not have
@@ -156,12 +156,12 @@ Large histories full of noise are often clearer to *re-apply as a curated patch 
 
 - Rebuild and boot a minimal Android OS (e.g. recovery) before chasing full-system feature work.
 - Expect defconfig, module lists, DT bindings, and out-of-tree paths to need a pass even when the git rebase was "clean".
-- Do not mix a major-base rebase with unrelated bringup or cleanup in the same testing cycle — one variable at a time.
+- Do not mix a major-base rebase with unrelated bringup or cleanup in the same testing cycle -- one variable at a time.
 
 ### GKI-shaped trees
 
 On GKI 2.0-style setups, the generic kernel image and the vendor/device modules may move on different cadences.
-Updating vendor modules for a new GKI ABI is not the same problem as rebasing a classic monolithic device kernel onto a new ACK/SoC tag — keep those updates separate and test the ABI surface explicitly.
+Updating vendor modules for a new GKI ABI is not the same problem as rebasing a classic monolithic device kernel onto a new ACK/SoC tag -- keep those updates separate and test the ABI surface explicitly.
 
 ## Inline kernel building support
 

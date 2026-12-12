@@ -91,8 +91,8 @@ Use ordinary git from there. The `commit-msg` hook repo installs adds `Change-Id
 
 ## Other commands
 
-- `repo status` / `repo diff` — dirty projects
-- `repo list` — path ↔ name
-- `repo forall -c '<cmd>'` — run a command in every project
-- `repo sync -d` / `repo forall -c 'git reset --hard'` — reset to the manifest revision; destructive, ask first
+- `repo status` / `repo diff` -- dirty projects
+- `repo list` -- path <-> name
+- `repo forall -c '<cmd>'` -- run a command in every project
+- `repo sync -d` / `repo forall -c 'git reset --hard'` -- reset to the manifest revision; destructive, ask first
 - Hand-added git clones are invisible to `repo` until a local manifest lists them

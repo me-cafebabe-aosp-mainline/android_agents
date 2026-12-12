@@ -11,4 +11,5 @@
 - Follow the `git-commit-style` skill.
 - Keep it readable and maintainable for human developers.
 - Keep each skill reasonably small and tidy.
+- Write paragraphs in ASCII only. Code snippets and other quoted text may keep non-ASCII when that is part of the quoted original.
 - State the mechanism that covers every case of that kind. A device, SoC, path, architecture, or error from the task you just hit is an example of that mechanism. Do not write that one situation as the rule.

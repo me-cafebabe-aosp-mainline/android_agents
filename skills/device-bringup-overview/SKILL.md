@@ -46,7 +46,7 @@ People familiar with the pre-Project Treble era are welcome to improve it.
 
 6. Pull in immediately useful shared pieces, such as SoC-family configurations and SELinux policies.
 
-7. Put minimal effort into booting a minimal Android OS — usually recovery.
+7. Put minimal effort into booting a minimal Android OS -- usually recovery.
 
 8. Get basic features working, such as: display, input devices, serial port, USB, disk partition access.
 
@@ -134,13 +134,13 @@ adding their own policies, and complying with regulations.
 
 #### What can be obtained and redistributed
 
-The community usually only gets the kernel portion of the final BSP source — and even that can be incomplete.
+The community usually only gets the kernel portion of the final BSP source -- and even that can be incomplete.
 So people often reverse-engineer from prebuilts instead.
 
 A relatively small part of the SoC BSP may be published by the SoC vendor.
 Using it may still require adaptations to match ODM/OEM-defined behavior.
 
-Some OEMs ship components from companies that issue DMCA takedowns against public repos containing their code —
+Some OEMs ship components from companies that issue DMCA takedowns against public repos containing their code --
 notably "Megvii Technology Ltd." and "SenseTime Group Ltd.".
 Do not redistribute those components publicly. If they show up as ELF libraries, try shim libraries that replace them.
 When the extractor refuses them, and when a private list may still name them, see `proprietary-files`.
@@ -166,7 +166,7 @@ From what we've seen, an FCM usually lasts about 5 major Android versions.
 
 FCM naming changed to the `202404`-style form in Android 14 QPR3.
 
-See `system/libvintf/include/vintf/Level.h` for Android version ↔ FCM mapping.
+See `system/libvintf/include/vintf/Level.h` for Android version <-> FCM mapping.
 
 Shipping API level also matters; it affects compatibility behavior in the build system and framework.
 
@@ -221,7 +221,7 @@ Also note file types (some entries are symlinks),
 mount state on the device (these partitions may contain mountpoints),
 and file attributes (for example, SELinux labels on executables).
 
-Watch paths that are shared but often carry vendor additions —
+Watch paths that are shared but often carry vendor additions --
 for example `build.prop` and `etc/vintf/manifest.xml`.
 Those also overlap with the OSS build; merge carefully.
 
@@ -252,7 +252,7 @@ Never write to or rely on non-Android partitions, such as the bootloader, unless
 - Initialize git when creating a new repository from scratch.
 - Keep migrating to OSS and to common/generic/upstream components without losing functionality. If a component contains device-specific modifications and has an upstream, try the upstream version with those modifications applied on top.
 - Keep each device tree as its own repository; never bury it in a monorepo.
-- Move one step at a time — avoid changing many connected variables at once.
+- Move one step at a time -- avoid changing many connected variables at once.
 - Leave free space (and free inodes) on at least `vendor` for quick edits and testing. The prerequisite is EXT4 with `BOARD_EXT4_SHARE_DUP_BLOCKS` disabled.
 - Record device-specific important/special facts, hacks, workarounds, and dos and don'ts in the device's `AGENTS.md` (`device-tree-structure`).
 - Use controlled-variable testing for messy issues.
@@ -387,7 +387,7 @@ Check kernel version lifetimes in `kernel/configs/kernel-lifetimes.xml`. That is
 
 #### About BPF
 
-BPF became mandatory in Android 12 — the biggest blocker for legacy kernels.
+BPF became mandatory in Android 12 -- the biggest blocker for legacy kernels.
 
 `NetBpfLoad.cpp` mainly picks the BPF feature level from the kernel version
 (and lately that also hints at the minimum supported kernel version).
@@ -460,8 +460,8 @@ For non-critical hardware, install the matching permission XML from `frameworks/
 so Android knows the hardware is available.
 
 Fancier hardware like fingerprint often needs framework overlays for entries
-in `res/` XML under framework-related packages — for example
-`config_biometric_sensors` and `config_intrusiveNotificationLed` —
+in `res/` XML under framework-related packages -- for example
+`config_biometric_sensors` and `config_intrusiveNotificationLed` --
 so the framework knows the hardware's specifics.
 
 ## Debugging tips during bringup
@@ -482,8 +482,8 @@ so the framework knows the hardware's specifics.
 ## Making ADB start early during boot
 
 Prerequisites:
-- Disable ADB authentication (`ro.adb.secure=0` and `ro.secure=0` in `/system/build.prop`, or override them from `init`/`libinit`) — auth is hard to complete before boot finishes.
-- Disable APEX compression with `OVERRIDE_PRODUCT_COMPRESSED_APEX := false` — adbd lives in a compressed APEX by default, and compressed APEX mounting needs `/data` mounted read-write.
+- Disable ADB authentication (`ro.adb.secure=0` and `ro.secure=0` in `/system/build.prop`, or override them from `init`/`libinit`) -- auth is hard to complete before boot finishes.
+- Disable APEX compression with `OVERRIDE_PRODUCT_COMPRESSED_APEX := false` -- adbd lives in a compressed APEX by default, and compressed APEX mounting needs `/data` mounted read-write.
 - Set boot parameter `androidboot.apex.early_adbd=true`.
 - Use init-rc USB setup (`sys.usb.configfs=1`), not the USB Gadget HAL.
 - Make sure that USB setup does not start too late.
@@ -503,7 +503,7 @@ To see how a debug boot image differs from a normal one, follow `INSTALLED_FILES
 
 ## Device bringup checklist
 
-Note: this list may be incomplete — check the device's specs for what actually applies.
+Note: this list may be incomplete -- check the device's specs for what actually applies.
 
 Major:
 
@@ -549,7 +549,7 @@ Some denials show overly broad labels (e.g. `u:object_r:device:s0`, `u:object_r:
 Referencing those labels directly often hits neverallows.
 Label the names or paths with a narrower type first.
 
-Avoid running unusual programs while collecting denials — they create noise.
+Avoid running unusual programs while collecting denials -- they create noise.
 
 Keep policies in the repository they belong to; don't dump every denial fix in one place.
 
