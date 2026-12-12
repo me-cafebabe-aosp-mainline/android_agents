@@ -95,25 +95,27 @@ which is usually a bash function defined on their `vendor/<distribution>/**/envs
 
 LineageOS's `breakfast` command wraps the `lunch` command.
 It's simpler to use, because it only expects the user to supply the device codename.
-It automatically picks the current release for `TARGET_RELEASE`, which is the one that LineageOS focuses on.
+It sets `TARGET_RELEASE` from `vendor/lineage/vars/aosp_target_release`.
 LineageOS adds `roomservice.py`; `lunch` runs it to automatically sync the wanted device repositories. See `repositories-management` skill.
 
 ## More information about TARGET_RELEASE
 
-This was introduced in Android 14.
+This was introduced in Android 14. `lunch` sets `TARGET_RELEASE` to a release configuration. That name is the lowercase Build ID prefix (`cp2a` for `CP2A....`).
 
-To list the available release configs, run `ls build/release/release_configs/|cut -d '.' -f 1`.
+Without a release argument, `lunch` defaults to `trunk_staging`. That is AOSP's development config, not a shipped QPR.
 
-There are usually these release configs: `[a-z]p[0-9]a` (example: `cp2a`) and `trunk_staging`.
+Configs live in `build/release`. Distributions add more under `vendor/<distribution>/release`. `list_releases` lists what the current product can lunch.
 
-The former one corresponds to each Android QPR version, used for releases;
-the latter one is only used for AOSP development.
+Kinds of names under `build/release/release_configs/`:
+- `[a-z]p[0-9]a`: one per platform QPR, used for release builds. Newer inherit older, so older names stay on disk. Some older ones set `disallow_lunch_use`.
+- `trunk_staging`: AOSP development only.
+- `mainline_*`: mainline trains, not platform QPRs.
 
-Distributions commonly use only the latest one from the former one
-(the last one when ordered alphabetically), they barely take care of any other configurations.
+`aosp_current` in `release_config_map.textproto` aliases the current platform drop.
 
-While AOSP holds the release configurations in `build/release`,
-distributions have their own additions in `vendor/<distribution>/release`.
+Distributions lunch only the QPR they ship. That is usually the last `[a-z]p[0-9]a` when sorted alphabetically. On a distro tree, the vendor pin and `BUILD_ID` win; `aosp_current` can lag.
+
+How to read the name as a major and a QPR is in the `general` skill.
 
 ## About build variables
 
