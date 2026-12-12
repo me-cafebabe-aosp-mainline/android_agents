@@ -72,6 +72,17 @@ A 32-bit executable never loads a 64-bit library, and a 64-bit executable never 
 
 Vendors often ship the unused bitness as leftovers, so the other bitness is not required just because the dump has it.
 
+### A family common list is shared
+
+A common list installs into every device that inherits that tree.
+Extracting it from one device dump replaces those blobs for every
+sibling. Pins that do not match that dump fail the run. That is a
+warning that the dump is not the source those pins name, not a
+reason to unpin and refill from one sibling.
+
+A blob that differs on one device belongs on that device's list.
+Keep the common copy for the others.
+
 ### Globbing on the source
 
 List lines are literal paths. extract-utils does not expand wildcards in them.
