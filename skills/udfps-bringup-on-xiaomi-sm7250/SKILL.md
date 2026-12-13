@@ -40,8 +40,9 @@ The questions that stay the same:
   Leave this chain alone.
 - Screen-off is a finger report from the touch controller into a doze
   sensor, then the same illumination path. The bool the framework
-  reads, the sensor type string, and the node that sensor polls are
-  that device's.
+  reads, the sensor type string, the node that sensor polls, and the
+  touch-mode call that arms the controller in suspend are that
+  device's.
 
 A panel's numbers below are an example. Read the HAL sysprop and the
 display HAL that `QCOM_HARDWARE_VARIANT` selects. When a value is
@@ -194,6 +195,11 @@ and builds `fod_dim_layer`. Its alpha comes from the panel's
 `qcom,disp-fod-dim-lut`, pairs of brightness and alpha. A missing LUT
 returns alpha 0, so the dim layer is fully transparent.
 
+Use one dimmer. `config_udfpsFrameworkDimming` selects a SystemUI dim
+layer and its brightness-alpha array. This chain leaves that bool
+false and dims in the kernel LUT. Turning the bool on stacks a second
+dim on the same press.
+
 The connector then calls `dsi_panel_set_fod_hbm`. That sends
 `qcom,mdss-dsi-dispparam-hbm-fod-on-command` or the matching off
 command. After the call it sets `fod_ui` on the DSI display device and
@@ -225,14 +231,22 @@ On a change it calls the fingerprint module `extCmd` with command
 exists only after that touch driver calls `tp_common_set_<name>_ops`.
 
 `fod_status` is the node the handler writes, `1` or `0`, when the file
-opens. The touch driver uses it to report fingers while the panel is
-suspended. A field named `fod_status` inside the driver is not this
-node. A missing file skips the write. It does not explain `fod_ui`
-staying `0`, and a fake sysfs file does not implement it.
+opens. That write is userspace telling the driver to arm FOD. A field
+named `fod_status` inside the driver is not this node. A missing file
+skips the write. It does not explain `fod_ui` staying `0`, and a fake
+sysfs file does not implement it.
 
 `fp_state` is a different node. The touch driver publishes it when a
 finger is in the FOD area. Screen-off reads it. It does not light the
 panel.
+
+`fod_ui` is on the DSI display sysfs. This tree labels
+`soc:qcom,dsi-display` as `vendor_sysfs_graphics`, which also covers
+the `-primary` path, and the fingerprint HAL is allowed that type.
+`fp_state` and `fod_status` are `sysfs_touchpanel`. The sensors HAL
+and the fingerprint HAL need that type, or enforcing mode denies the
+poll and the write. Init may chown `fod_status`. That chown does not
+create the file.
 
 ## Screen-off reports a finger, then runs the same illumination path
 
@@ -254,14 +268,38 @@ Confirm the flag in the release this tree builds. The secure setting
 `screen_off_udfps_enabled` is the user toggle.
 `config_screen_off_udfps_default_on` is its default.
 
+Leave `doze_display_state_supported` false. While it is false, a doze
+pulse is sent as `STATE_ON` instead of `STATE_DOZE`, so the panel
+command can run. The framework default is already false.
+
 The touch controller keeps FOD detection during suspend only when its
-own FOD mode is on. The driver sets that mode through its own
-interface. For the Focaltech driver in this family, that is the vendor
-touch-mode call into an internal field, or `aod_status`. With the mode
-at 0 the driver still notifies `fp_state` and then drops the touch.
-`/sys/touchpanel/fod_status` reaches that mode only when the driver
-registered `tp_common_set_fod_status_ops` and the store writes the same
-field. A driver that never registers the ops ignores the handler.
+FOD mode is on. Focaltech stores that mode in an internal field from
+`setModeValue(Touch_Fod_Enable)`, mode `10`, or from
+`Touch_Aod_Enable`, mode `11`. Suspend keeps the gesture when
+`aod_status` is set, or when the FOD field is neither `-1` (not
+enabled) nor `100` (no fingers enrolled). With the field at `0` the
+driver still notifies `fp_state` and then drops the touch.
+
+That call is `SET_CUR_VALUE` on `/dev/xiaomi-touch`. In this kernel
+header `SET_CUR_VALUE` is `0`, and `_IOC_NR(0x5400)` is `0`, which is
+the command the working handler sends. Stock touchfeature opens that
+device and issues the same ioctl. The stock init file also chowns
+`/sys/class/touch/tp_dev/fod_status`. No binary in the stock vendor
+image contains that path. This Focaltech driver creates `tp_dev` with
+`fod_test` and does not create `fod_status` there.
+
+`/sys/touchpanel/fod_status` reaches the field only when the driver
+registered `tp_common_set_fod_status_ops` and the store writes it.
+This driver does not. The sm7250 handler writes that sysfs node and
+leaves `onAcquired` empty, so it never issues the ioctl.
+
+The handler that does is the sm6150 one. On acquired vendor code `21`
+(waiting for authentication) or `23` (waiting for enroll) it sends
+mode `10` with value `1`. On a good acquire, and on cancel, it sends
+value `-1`. The domain that issues the ioctl needs access to
+`xiaomi-touch`. Stock gives the node to `system` because touchfeature
+runs there. A handler inside the fingerprint HAL needs the HAL domain
+allowed instead.
 
 Once the sensor fires, SystemUI shows the overlay and the screen-on
 path runs: plane bit, panel command, `fod_ui`, `extCmd`. The panel
@@ -296,10 +334,18 @@ together.
 
 Screen-on enroll works and screen-off does not: the finger report
 never reached doze. Check `fp_state`, the sensor type string, the
-overlay bool the framework reads, and the touch controller's FOD mode
-during suspend. Illumination after that report is the screen-on path.
+overlay bool the framework reads, and whether mode `10` was sent on
+`/dev/xiaomi-touch`. A `fod_status` sysfs write does not arm this
+Focaltech driver. Illumination after that report is the screen-on
+path.
 
 The icon is the wrong size on a correct center: `pixel_pitch`.
+
+The enrollment ring is `config_udfpsEnrollProgressBar`, in dp. Settings
+expands the sensor box by that amount on every side. The Settings
+default is `280`. This family's common overlay sets `100`. That number
+is per panel. It is not the sensor radius, and it is not the older
+"radius / 2 + 5" figure.
 
 The icon is in the wrong place: `sensor_location` is still another
 panel's circle, or the stock box was stored as if it were already a
