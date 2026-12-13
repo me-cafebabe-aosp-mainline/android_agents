@@ -138,7 +138,22 @@ device, and the icon size is wrong. Padding inside the sensor bounds is
 
 A wrong pitch draws the bright spot off the optical area even when the
 circle center is right. A sibling panel's pitch is the wrong panel.
-Measure this panel. Do not reuse the number from the tree you copied.
+
+Calculate it from this panel's diagonal and native resolution:
+
+```
+size_mm = diagonal_inches * 25.4
+diagonal_px = sqrt(width_px^2 + height_px^2)
+pixel_pitch = round(size_mm / diagonal_px * 1000, 2)
+```
+
+The result is micrometres per pixel, rounded to two decimals. LineageOS
+wiki device data stores that diagonal as `screen.size` in inches and
+the resolution as `screen.resolution` (`WxH`). The script that applies
+this to those pages is
+https://gist.github.com/luk1337/088f16c7c335593017c9b5cd4666a6b0
+Use this panel's size and resolution. A copied overlay value is the
+panel it was calculated for.
 
 ## surfaceflinger.udfps_lib selects the pressed z-order
 
