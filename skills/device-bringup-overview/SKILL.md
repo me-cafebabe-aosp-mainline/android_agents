@@ -474,6 +474,24 @@ module, and a community illumination path that includes kernel nodes.
 questions. Take the implementation from a mature sibling of the device
 you have. The flags in that skill are the Xiaomi SM7250 chain.
 
+## Stock paths belong to the vendor's own service
+
+The vendor image often ships one piece of a feature. The ROM
+reimplements the rest, including the kernel nodes. Stock init, stock
+properties, and stock sysfs paths belong to the vendor's own service.
+
+An init `chown` does not create a file, and it does not mean a program
+opens that path. The node has to exist in the kernel this tree boots,
+and some userspace program has to use it.
+
+## Device trees often keep leftovers
+
+Device trees accumulate entries the current tree does not use. A
+makefile variable nothing reads, an overlay name the current framework
+no longer reads, or a `chown` of a node this kernel does not create.
+Find the reader, or the node, before treating the leftover as the
+contract.
+
 ## Debugging tips during bringup
 
 - Avoid suppressing userspace dmesg lines (`printk.devkmsg=on`)
