@@ -107,7 +107,9 @@ The location belongs on the device, not in the family common makefile.
 Each panel has its own circle.
 
 Stock Xiaomi firmware often publishes a top-left box
-(`location.X_Y` plus `size.width_height`). The AIDL circle is:
+(`location.X_Y` plus `size.width_height`) in the vendor `build.prop`.
+Older trees stored that box as `vendor.lineage.fod.position_x`,
+`position_y`, and `size`. The AIDL circle is:
 
 ```
 center_x = x + width / 2
@@ -356,11 +358,12 @@ path.
 
 The icon is the wrong size on a correct center: `pixel_pitch`.
 
-The enrollment ring is `config_udfpsEnrollProgressBar`, in dp. Settings
-expands the sensor box by that amount on every side. The Settings
-default is `280`. This family's common overlay sets `100`. That number
-is per panel. It is not the sensor radius, and it is not the older
-"radius / 2 + 5" figure.
+The enrollment ring is `config_udfpsEnrollProgressBar`. The overlay
+setup that converted the stock box stores `(stock size / 2) + 5`
+there. A stock size of 197 became 104. Settings expands the sensor
+box by that integer on every side. The resource comment says dp. The
+view that multiplies by the overlay scale factor treats it as pixels.
+The Settings default of 280 is not a measurement of this panel.
 
 The icon is in the wrong place: `sensor_location` is still another
 panel's circle, or the stock box was stored as if it were already a
