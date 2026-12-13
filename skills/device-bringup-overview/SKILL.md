@@ -468,6 +468,10 @@ in `res/` XML under framework-related packages -- for example
 `config_biometric_sensors` and `config_intrusiveNotificationLed` --
 so the framework knows the hardware's specifics.
 
+Optical UDFPS on Xiaomi SM7250 is its own chain (HAL circle, SystemUI
+`pixel_pitch`, SurfaceFlinger z-order, display `FOD_ZPOS`, `fod_ui`).
+That is `udfps-bringup-on-xiaomi-sm7250`. Other vendors do not share it.
+
 ## Debugging tips during bringup
 
 - Avoid suppressing userspace dmesg lines (`printk.devkmsg=on`)
