@@ -1,31 +1,50 @@
 ---
 name: udfps-bringup-on-xiaomi-sm7250
 description: >-
-  Optical under-display fingerprint (FOD, UDFPS) on Xiaomi SM7250 / lito.
-  The vendor piece is fingerprint.*.so. The community reimplements the
-  rest: the AIDL service, SystemUI pixel pitch, the SurfaceFlinger UDFPS
-  extension, FOD_ZPOS in the CAF display HAL, and the kernel fod_ui
-  interface. Use when enabling or debugging UDFPS, FOD, fingerprint
-  enrollment, fod_ui, or pixel_pitch on a Xiaomi SM7250 device. Other
-  vendors and other Xiaomi SoCs do not share this chain.
+  Optical under-display fingerprint (FOD, UDFPS). Xiaomi SM7250 / lito is
+  the worked example: vendor fingerprint.*.so, community illumination,
+  SystemUI pixel pitch, SurfaceFlinger z-order, display FOD_ZPOS, and
+  kernel fod_ui. Use when enabling or debugging UDFPS, FOD, fingerprint
+  enrollment, fod_ui, or pixel_pitch on any device. On another device,
+  read this for the questions and take the implementation from a mature
+  sibling of that device.
 ---
 
 # UDFPS bringup on Xiaomi SM7250
 
-This is the optical under-display path used by Xiaomi SM7250 (lito)
-trees that share `sm7250-common` and the Xiaomi AIDL fingerprint HAL.
-Other vendors, and other Xiaomi SoCs, light the sensor differently.
-Do not copy their flags into this chain, and do not treat this chain
-as their recipe.
+The flags, paths, and commands below are the Xiaomi SM7250 (lito)
+chain, for trees that share `sm7250-common` and the Xiaomi AIDL
+fingerprint HAL.
 
-A panel's numbers are an example. Read the HAL sysprop and the display
-HAL that `QCOM_HARDWARE_VARIANT` selects. When a value is unclear, read
-the commit that introduced the same kind of change on a mature tree for
-a similar device, and follow that logic. The current file only shows
-the result.
+## Another device reads this for the questions
 
-Enrollment needs all three of these. A running HAL and a visible icon
-still fail if any one is wrong.
+On another device, read this section, then close the rest. Take the
+implementation from a mature sibling of that device: the commit that
+introduced the same kind of change. The current files of that sibling
+show the result. The values below are the Xiaomi SM7250 chain.
+
+The questions that stay the same:
+
+- Which file is the vendor sensor module, and which pieces the
+  community reimplemented, including the kernel nodes.
+- Stock init and sysfs belong to the vendor's own service.
+- The framework circle and the icon size are per panel. SystemUI
+  `pixel_pitch` is the AOSP overlay rule for any device that draws
+  that icon.
+- A visible icon can still fail because illumination never reached
+  the sensor. Find the signal that device uses the way this chain
+  uses `fod_ui`.
+- A vendor HAL that already lights the sensor is a different design.
+  Leave this chain alone.
+
+A panel's numbers below are an example. Read the HAL sysprop and the
+display HAL that `QCOM_HARDWARE_VARIANT` selects. When a value is
+unclear, read the commit that introduced the same kind of change on a
+mature tree for a similar device, and follow that logic.
+
+On this chain, enrollment needs the circle, the icon size, and
+illumination. A running HAL and a visible icon still fail if any one
+is wrong.
 
 ## Only fingerprint.*.so is the vendor module
 

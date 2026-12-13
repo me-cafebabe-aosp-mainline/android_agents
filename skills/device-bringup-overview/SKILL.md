@@ -468,9 +468,11 @@ in `res/` XML under framework-related packages -- for example
 `config_biometric_sensors` and `config_intrusiveNotificationLed` --
 so the framework knows the hardware's specifics.
 
-Optical UDFPS on Xiaomi SM7250 is its own chain (HAL circle, SystemUI
-`pixel_pitch`, SurfaceFlinger z-order, display `FOD_ZPOS`, `fod_ui`).
-That is `udfps-bringup-on-xiaomi-sm7250`. Other vendors do not share it.
+Optical UDFPS hides the same split on every vendor: a vendor sensor
+module, and a community illumination path that includes kernel nodes.
+`udfps-bringup-on-xiaomi-sm7250` is the worked example. Read it for the
+questions. Take the implementation from a mature sibling of the device
+you have. The flags in that skill are the Xiaomi SM7250 chain.
 
 ## Debugging tips during bringup
 
