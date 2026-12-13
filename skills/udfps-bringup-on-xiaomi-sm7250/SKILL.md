@@ -1,13 +1,13 @@
 ---
 name: udfps-bringup-on-xiaomi-sm7250
 description: >-
-  Optical under-display fingerprint (FOD, UDFPS) on Xiaomi SM7250 / lito:
-  the Xiaomi AIDL fingerprint HAL circle, SystemUI pixel pitch, the
-  SurfaceFlinger UDFPS extension, FOD_ZPOS in the CAF display HAL this
-  platform builds, and fod_ui illumination. Use when enabling or debugging
-  UDFPS, FOD, fingerprint enrollment, fod_ui, or pixel_pitch on a Xiaomi
-  SM7250 device. Other vendors and other Xiaomi SoCs do not share this
-  chain.
+  Optical under-display fingerprint (FOD, UDFPS) on Xiaomi SM7250 / lito.
+  The vendor piece is fingerprint.*.so. The community reimplements the
+  rest: the AIDL service, SystemUI pixel pitch, the SurfaceFlinger UDFPS
+  extension, FOD_ZPOS in the CAF display HAL, and the kernel fod_ui
+  interface. Use when enabling or debugging UDFPS, FOD, fingerprint
+  enrollment, fod_ui, or pixel_pitch on a Xiaomi SM7250 device. Other
+  vendors and other Xiaomi SoCs do not share this chain.
 ---
 
 # UDFPS bringup on Xiaomi SM7250
@@ -26,6 +26,35 @@ the result.
 
 Enrollment needs all three of these. A running HAL and a visible icon
 still fail if any one is wrong.
+
+## Only fingerprint.*.so is the vendor module
+
+The AIDL service opens one legacy module, `fingerprint.<class>.so`.
+The class list includes `goodix_fod` and `fpc_fod`. That module
+captures, and it answers `extCmd`.
+
+The community owns the rest of this chain, including the kernel
+interfaces it polls:
+
+- The AIDL service, its sysprops, and `UdfpsHandler`
+- SystemUI geometry (`sensor_location`, `pixel_pitch`)
+- `libudfps_extension.xiaomi` and the CAF display `FOD_ZPOS` path
+- Kernel `fod_ui`, and `fod_status` when that touch driver registers it
+
+Stock init, stock touchfeature paths, and the stock box properties
+belong to Xiaomi's own service. This bringup does not run that
+service. A path that exists only on stock says the feature existed.
+The community kernel and `libudfpshandler` are the contract for the
+nodes.
+
+The handler turns a `fod_ui` change into `extCmd(10, 1|0)`. The
+vendor module does not read `fod_ui`. The circle and `pixel_pitch`
+place the community overlay. The module reacts to the illumination
+command and to the light on the sensor.
+
+From the device, take which `fingerprint.*.so` opens, and this
+panel's geometry. From a mature tree's commits, take the community
+wiring. Those commits are the community design.
 
 ## persist.vendor.fingerprint.sensor_location is a circle
 
@@ -151,12 +180,21 @@ a panel circle.
 
 ## What a failed enroll is pointing at
 
-The overlay appears and disappears, and `fod_ui` stays `0`: the pressed
-bit never reached the panel. The extension was not linked, or the
-display HAL in the running image was not built with `-DFOD_ZPOS`. On
-the Goodix blob used with this common tree, capture then fails
-immediately as too-fast. An acquired vendor code from finger-down is
-not that failure.
+The overlay appears and disappears, and `fod_ui` stays `0`: the
+community path never reached the panel. The extension was not linked,
+the display HAL in the running image was not built with `-DFOD_ZPOS`,
+or the kernel this tree boots does not raise `fod_ui` from that plane
+bit. The vendor module then fails the capture. Goodix reports
+too-fast. An acquired vendor code from finger-down is a different
+event.
+
+`fod_ui` toggles and the capture still fails: the vendor module's
+response to `extCmd`. That is the first time `fingerprint.*.so` is
+the suspect.
+
+A missing `fod_status` node means that touch driver did not register
+the community interface. Fix the driver and the handler together. A
+fake sysfs file does not implement it.
 
 The icon is the wrong size on a correct center: `pixel_pitch`.
 
