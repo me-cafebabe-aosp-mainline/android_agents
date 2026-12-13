@@ -3,9 +3,10 @@ name: udfps-bringup-on-xiaomi-sm7250
 description: >-
   Optical under-display fingerprint (FOD, UDFPS). Xiaomi SM7250 / lito is
   the worked example: vendor fingerprint.*.so, community illumination,
-  SystemUI pixel pitch, SurfaceFlinger z-order, display FOD_ZPOS, and
-  kernel fod_ui. Use when enabling or debugging UDFPS, FOD, fingerprint
-  enrollment, fod_ui, or pixel_pitch on any device. On another device,
+  SystemUI pixel pitch, SurfaceFlinger z-order, display FOD_ZPOS,
+  kernel fod_ui, and panel dtsi command properties. Use when enabling
+  or debugging UDFPS, FOD, fingerprint enrollment, fod_ui, or
+  pixel_pitch on any device. On another device,
   read this for the questions and take the implementation from a mature
   sibling of that device.
 ---
@@ -33,7 +34,8 @@ The questions that stay the same:
   that icon.
 - A visible icon can still fail because illumination never reached
   the sensor. Find the signal that device uses the way this chain
-  uses `fod_ui`.
+  uses `fod_ui`, and the per-panel command or table that signal
+  consumes.
 - A vendor HAL that already lights the sensor is a different design.
   Leave this chain alone.
 
@@ -58,7 +60,8 @@ interfaces it polls:
 - The AIDL service, its sysprops, and `UdfpsHandler`
 - SystemUI geometry (`sensor_location`, `pixel_pitch`)
 - `libudfps_extension.xiaomi` and the CAF display `FOD_ZPOS` path
-- Kernel `fod_ui`, and `fod_status` when that touch driver registers it
+- Kernel `fod_ui`, the panel dtsi command properties it consumes, and
+  `fod_status` when that touch driver registers it
 
 Stock init, stock touchfeature paths, and the stock box properties
 belong to Xiaomi's own service. This bringup does not run that
@@ -169,14 +172,42 @@ display HAL that builds is `hardware/qcom-caf/sm8250/display`. Its
 `udfps` Soong variable adds `-DFOD_ZPOS`. Under that flag the composer
 strips `FOD_PRESSED_LAYER_ZORDER` off the layer z, records
 `fod_pressed`, and ORs the bit back into the DRM plane z-order. The
-panel driver raises `fod_ui` from that.
+kernel below turns that bit into `fod_ui` and a panel command.
 
 Confirm `-DFOD_ZPOS` in the variant `QCOM_HARDWARE_VARIANT` names.
 An older CAF display (the `sm8150` `select()` form, for example) is not
 the HAL this platform links. `TARGET_USES_FOD_ZPOS` alone does nothing
 if that flag never reaches the HAL in the image.
 
-## fod_ui is what starts illumination
+## The kernel turns that plane bit into fod_ui and a panel command
+
+`FOD_PRESSED_LAYER_ZORDER` is `0x20000000` in the kernel UAPI
+`include/uapi/drm/sde_drm.h`. On `PLANE_PROP_ZPOS`, the plane driver
+strips that bit and sets `PLANE_PROP_FOD`.
+
+CRTC atomic check treats a plane with that property as the FOD layer
+and builds `fod_dim_layer`. Its alpha comes from the panel's
+`qcom,disp-fod-dim-lut`, pairs of brightness and alpha. A missing LUT
+returns alpha 0, so the dim layer is fully transparent.
+
+The connector then calls `dsi_panel_set_fod_hbm`. That sends
+`qcom,mdss-dsi-dispparam-hbm-fod-on-command` or the matching off
+command. After the call it sets `fod_ui` on the DSI display device and
+`sysfs_notify`s it. An empty command set returns success and sends
+nothing, and `fod_ui` still toggles.
+
+Stock panel dtsi uses different names:
+`mi,mdss-dsi-hbm-fod-on-command`,
+`mi,mdss-dsi-hbm-fod-off-command`, and
+`mi,mdss-dsi-dimlayer-brightness-alpha-lut`. This driver does not read
+those. The panel this device selects has to publish the same sequences
+under the `qcom,` names. The bytes stay that panel's. A sibling panel's
+command list is the wrong panel.
+
+`fod_ui_ready` on the DRM connector is Xiaomi's own notify. The
+community handler does not poll it.
+
+## fod_ui is what starts the vendor illumination command
 
 `sm7250-common` `libudfpshandler` polls, in order:
 
@@ -186,11 +217,20 @@ if that flag never reaches the HAL in the image.
 On a change it calls the fingerprint module `extCmd` with command
 `10` (`COMMAND_NIT`) and param `1` (on) or `0` (off).
 
-If `/sys/touchpanel/fod_status` opens, the same thread writes `1` or
-`0` there. The node is created only when that touch driver registers
-it. A missing node skips the write. It does not explain `fod_ui`
-staying `0`. Do not add a fake sysfs node to finish screen-on enroll.
-Screen-off touch behavior is a separate check after `fod_ui` works.
+`/sys/touchpanel` exists as soon as `tp_common` loads. A file under it
+exists only after that touch driver calls `tp_common_set_<name>_ops`.
+
+`fod_status` is the node the handler writes, `1` or `0`, when the file
+opens. The touch driver uses it to report fingers while the panel is
+suspended. A field named `fod_status` inside the driver is not this
+node. A missing file skips the write. It does not explain `fod_ui`
+staying `0`, and a fake sysfs file does not implement it. Screen-off
+touch is a later check, after `fod_ui` works, and it needs the driver
+to register `tp_common_set_fod_status_ops`.
+
+`fp_state` is a different node. The touch driver publishes it when a
+finger is in the FOD area, for the UDFPS sensor HAL. It does not light
+the panel.
 
 `TARGET_HAS_UDFPS` must be set on the device before the common product
 makefile is inherited. That makefile packages `libudfpshandler` and
@@ -207,13 +247,17 @@ bit. The vendor module then fails the capture. Goodix reports
 too-fast. An acquired vendor code from finger-down is a different
 event.
 
-`fod_ui` toggles and the capture still fails: the vendor module's
-response to `extCmd`. That is the first time `fingerprint.*.so` is
-the suspect.
+`fod_ui` toggles and the spot never brightens: the panel command did
+not run. The dtsi still has the `mi,` names, the command set is empty,
+or the bytes belong to another panel. `fod_ui` moves either way.
+
+`fod_ui` toggles, the spot brightens, and the capture still fails: the
+vendor module's response to `extCmd`. That is the first time
+`fingerprint.*.so` is the suspect.
 
 A missing `fod_status` node means that touch driver did not register
-the community interface. Fix the driver and the handler together. A
-fake sysfs file does not implement it.
+`tp_common_set_fod_status_ops`. Fix the driver and the handler
+together.
 
 The icon is the wrong size on a correct center: `pixel_pitch`.
 
