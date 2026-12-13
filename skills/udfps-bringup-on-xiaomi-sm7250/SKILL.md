@@ -5,8 +5,8 @@ description: >-
   the worked example: vendor fingerprint.*.so, community illumination,
   SystemUI pixel pitch, SurfaceFlinger z-order, display FOD_ZPOS,
   kernel fod_ui, and panel dtsi command properties. Use when enabling
-  or debugging UDFPS, FOD, fingerprint enrollment, fod_ui, or
-  pixel_pitch on any device. On another device,
+  or debugging UDFPS, FOD, fingerprint enrollment, fod_ui,
+  pixel_pitch, or screen-off unlock on any device. On another device,
   read this for the questions and take the implementation from a mature
   sibling of that device.
 ---
@@ -38,6 +38,10 @@ The questions that stay the same:
   consumes.
 - A vendor HAL that already lights the sensor is a different design.
   Leave this chain alone.
+- Screen-off is a finger report from the touch controller into a doze
+  sensor, then the same illumination path. The bool the framework
+  reads, the sensor type string, and the node that sensor polls are
+  that device's.
 
 A panel's numbers below are an example. Read the HAL sysprop and the
 display HAL that `QCOM_HARDWARE_VARIANT` selects. When a value is
@@ -224,13 +228,44 @@ exists only after that touch driver calls `tp_common_set_<name>_ops`.
 opens. The touch driver uses it to report fingers while the panel is
 suspended. A field named `fod_status` inside the driver is not this
 node. A missing file skips the write. It does not explain `fod_ui`
-staying `0`, and a fake sysfs file does not implement it. Screen-off
-touch is a later check, after `fod_ui` works, and it needs the driver
-to register `tp_common_set_fod_status_ops`.
+staying `0`, and a fake sysfs file does not implement it.
 
 `fp_state` is a different node. The touch driver publishes it when a
-finger is in the FOD area, for the UDFPS sensor HAL. It does not light
-the panel.
+finger is in the FOD area. Screen-off reads it. It does not light the
+panel.
+
+## Screen-off reports a finger, then runs the same illumination path
+
+Screen-on enroll does not use this path.
+
+The framework reads `config_screen_off_udfps_enabled`.
+`config_supportScreenOffFod` and `config_supportScreenOffUdfps` are
+not read. `config_dozeUdfpsLongPressSensorType` names the doze sensor.
+On this chain that string is `org.lineageos.sensor.udfps`.
+
+`sensors.udfps` is that sensor. It polls `fp_state` as `x,y,in_area`,
+first `/sys/devices/virtual/touch/tp_dev/fp_state`, then
+`/sys/touchpanel/fp_state`. The common tree packages it and lists it
+in the sensors HAL config.
+
+Doze registers that sensor as the UDFPS long press. The aconfig flag
+`screen_off_unlock_udfps` selects whether the sensor requires AOD.
+Confirm the flag in the release this tree builds. The secure setting
+`screen_off_udfps_enabled` is the user toggle.
+`config_screen_off_udfps_default_on` is its default.
+
+The touch controller keeps FOD detection during suspend only when its
+own FOD mode is on. The driver sets that mode through its own
+interface. For the Focaltech driver in this family, that is the vendor
+touch-mode call into an internal field, or `aod_status`. With the mode
+at 0 the driver still notifies `fp_state` and then drops the touch.
+`/sys/touchpanel/fod_status` reaches that mode only when the driver
+registered `tp_common_set_fod_status_ops` and the store writes the same
+field. A driver that never registers the ops ignores the handler.
+
+Once the sensor fires, SystemUI shows the overlay and the screen-on
+path runs: plane bit, panel command, `fod_ui`, `extCmd`. The panel
+command has to be valid in the power state the panel is actually in.
 
 `TARGET_HAS_UDFPS` must be set on the device before the common product
 makefile is inherited. That makefile packages `libudfpshandler` and
@@ -258,6 +293,11 @@ vendor module's response to `extCmd`. That is the first time
 A missing `fod_status` node means that touch driver did not register
 `tp_common_set_fod_status_ops`. Fix the driver and the handler
 together.
+
+Screen-on enroll works and screen-off does not: the finger report
+never reached doze. Check `fp_state`, the sensor type string, the
+overlay bool the framework reads, and the touch controller's FOD mode
+during suspend. Illumination after that report is the screen-on path.
 
 The icon is the wrong size on a correct center: `pixel_pitch`.
 
