@@ -5,11 +5,13 @@ description: >-
   machine and check it there. Covers logcat buffers and output style,
   building only the modules under test, adb push, init stop and start,
   APEX install, read-write remounts, temporary tmpfs and overlay mounts,
-  and flashing a VM with fastboot over IPv4. Use when testing on a device
-  or VM, reading logcat, pushing a file with adb, remounting a partition,
-  installing an APEX, restarting an init service, trying a file from
-  tmpfs, connecting adb over vsock, flashing the VM with fastboot, or
-  when the user runs /testing-how-to.
+  serving a USB adb device from a host adb server on the network
+  (adb -a), and flashing a VM with fastboot over IPv4. Use when testing
+  on a device or VM, reading logcat, pushing a file with adb, remounting
+  a partition, installing an APEX, restarting an init service, trying a
+  file from tmpfs, connecting adb over vsock, starting adb with -a,
+  reaching a USB device through adb -H, flashing the VM with fastboot,
+  or when the user runs /testing-how-to.
 ---
 
 # Testing how-to
@@ -20,6 +22,27 @@ This skill expects the test platform to be running a debugging build flavor, wit
 
 - Be aware of what the test will affect, and which changes are acceptable on the test platform. Do not make any others.
 - If the change might affect other users' use cases, replicate the minimal environment needed and test it, when that is feasible.
+
+## Serving a USB adb device over the network
+
+The adb server that owns a USB device listens on localhost port 5037 by default, so other machines cannot see that device.
+
+Start the server so it listens on every interface:
+
+```bash
+adb kill-server
+adb -a start-server
+```
+
+Remote clients then talk to that server instead of starting their own:
+
+```bash
+adb -H <host-ip> devices
+```
+
+The USB cable stays connected. This is a host proxy, not `adb tcpip`, which restarts adbd on the device and needs a reachable device address.
+
+Without `-a`, a later `start-server` binds localhost again. Anyone who can reach the listening port can run adb against the attached devices.
 
 ## Advanced logcat usage
 
