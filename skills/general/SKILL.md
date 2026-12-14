@@ -240,6 +240,7 @@ On older trees without `build/release`, `BUILD_ID` is still the place.
 - When saving output of long running commands, use `| tee` instead of `>` so that the user can see live output.
 - When you read an AOSP build error log, start at each line that begins with `FAILED:` and read only the next 20 lines.
 - Launch subagents for complicated investigation, and for issues you don't yet understand. That keeps the main agent on the main flow, and keeps important details from being lost when its context is compacted.
+- Commit every change, including temporary hacks (mark those with "DNM") and working-in-progress changes (mark those with "WIP").
 
 ## Scope of a change
 
