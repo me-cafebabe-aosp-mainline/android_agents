@@ -131,6 +131,32 @@ Otherwise, mount it from the source path in the fstab.
 When adding or replacing files on a partition from recovery, set file permissions and SELinux labels yourself.
 Recovery does not apply the partition's normal defaults.
 
+## Pushing SELinux policy
+
+Build the policy first:
+
+```bash
+m selinux_policy
+```
+
+Every Android partition has its own `etc/selinux` in the product out.
+Find them by globbing `*/etc/selinux` and `*/*/etc/selinux` there.
+The path relative to the product out is the path on the device.
+Scratch directories from the build match `*/etc/selinux` too. They are not partitions.
+
+Push each directory onto that same path.
+Reboot. Init loads the policy from those files at boot.
+
+A file copied onto the partition is labeled from the policy that is loaded now,
+not from `file_contexts` that is not loaded yet.
+When the new file should have a label from those `file_contexts`,
+push the new file after the new policy is loaded,
+or set it with `chcon` before the new policy is loaded.
+
+When the set of policy files changes, the build rules change with that set.
+`m selinux_policy` picks up a new `.te` or a newly added `BOARD_*_SEPOLICY_DIRS` entry.
+A ninja file generated before that list changed does not contain the new files.
+
 ## Miscellaneous ways to test new files temporarily
 
 - Run all of the tests in a tmpfs mount, and avoid relying on partition mounts.
