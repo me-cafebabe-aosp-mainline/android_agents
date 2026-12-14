@@ -580,17 +580,30 @@ Minor:
 
 ## Addressing SELinux denials while bringing up the device
 
-Some denials show overly broad labels (e.g. `u:object_r:device:s0`, `u:object_r:sysfs:s0`).
-Referencing those labels directly often hits neverallows.
-Label the names or paths with a narrower type first.
+A denial is often a missing label or a bug. Allowing a fallback type
+(`device`, `sysfs`, `vendor_file`, `default_prop`) grants every object
+of that type, and those allows hit neverallows.
+Label the name or the path with a narrower type first.
 
-Avoid running unusual programs while collecting denials -- they create noise.
+A Treble neverallow stays a note.
+Vendor policy cannot name a private platform domain, and it cannot
+grant a core domain an access the platform neverallow forbids.
+
+logd sets the kernel audit rate from `persist.logd.audit.rate` when
+boot completes. The default is 5 per second. Denials past that rate
+never reach logd. The kernel log and the pstore console keep what
+still fits there. `selogger dump` reads those, so a collector that
+starts later still sees them. Vendor policy cannot set that property.
+
+Pushing the built policy is in `testing-how-to` skill.
+
+Avoid unusual programs while collecting. They add noise.
+The adb shell is one of those, and its denials are not product policy.
 
 Keep policies in the repository they belong to; don't dump every denial fix in one place.
 
 [selogger](https://github.com/me-cafebabe-aosp-mainline/android_tools_selogger)
-can collect denials in the background during daily testing,
-and helps sort them.
+collects denials in the background during daily testing and sorts them.
 
 ## LineageOS device bringup tools
 
