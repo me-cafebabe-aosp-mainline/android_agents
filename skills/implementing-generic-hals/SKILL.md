@@ -15,7 +15,7 @@ A generic HAL implements one stable interface for a class of hardware. It probes
 
 ## Where the HAL goes
 
-The tree the user named is the destination. Match the siblings already in that tree: the directory, the implementation's short name, the copyright header (`coding-style`), the APEX signing key, the sepolicy, and the compatibility matrix.
+The tree the user named is the destination. Match the siblings already in that tree: the directory, the implementation's short name, the copyright header (`code-style`), the APEX signing key, the sepolicy, and the compatibility matrix.
 
 `hardware/mainline/common` and `hardware/lineage/interfaces` are the examples this skill quotes. Extend one of them when the user asked to change it, or when the new hardware belongs in a HAL that already lives there. A request to implement a HAL for another tree is not a request to add files to those two.
 
@@ -34,12 +34,12 @@ Properties stay `vendor.<domain>.*` in every tree. That prefix belongs to the HA
 
 The two example collections:
 
-- `hardware/mainline/common` is for a mainline Linux kernel. The same components build on pristine AOSP, so names in this tree do not contain `lineage` or `lineageos`. Copyright headers still name The LineageOS Project. The header form is `coding-style`.
+- `hardware/mainline/common` is for a mainline Linux kernel. The same components build on pristine AOSP, so names in this tree do not contain `lineage` or `lineageos`. Copyright headers still name The LineageOS Project. The header form is `code-style`.
 - `hardware/lineage/interfaces` holds generic services, wrappers, and Lineage-only interfaces. Modules there use `lineage` in the service name and `vendor.lineage.*` for extension interfaces. Follow the sibling module in that tree.
 
 Read the component's `AGENTS.md` and `README` before editing its code. Nested agent files are not loaded just because the repo root was. A component `INITIAL_IMPLEMENTATION.md` is a one-time bring-up brief: follow its design, and leave the file alone during later feature work. Inside `hardware/mainline/common`, `interfaces/power/mainline` and `interfaces/thermal/mainline` are still briefs, with no service yet. The sensors implementation to extend there is `interfaces/sensors/mainline`. `interfaces/sensors/mainline_orig` is an older copy of that HAL.
 
-Where the trees sit is `source-tree-structure`. Which HALs a device needs at boot, and when to wrap a vendor blob instead of rewriting it, are `device-bringup-overview`. C++ and Kotlin style, SPDX headers, and formatters are `coding-style`. Commit messages are `git-commit-style`. When a change has to cover every case of a rule, not only the one in the request, that is `general` ("Scope of a change"). Builds, tree-wide search, and flashing follow `general` too.
+Where the trees sit is `source-tree-structure`. Which HALs a device needs at boot, and when to wrap a vendor blob instead of rewriting it, are `device-bringup-overview`. C++ and Kotlin style, SPDX headers, and formatters are `code-style`. Commit messages are `git-commit-style`. When a change has to cover every case of a rule, not only the one in the request, that is `general` ("Scope of a change"). Builds, tree-wide search, and flashing follow `general` too.
 
 `hardware/mainline/common/Android.bp` declares a Soong namespace. A product that uses a module from that tree adds `hardware/mainline/common` to `PRODUCT_SOONG_NAMESPACES`. What a namespace does is `soong-config-examples`.
 
@@ -87,7 +87,7 @@ The VINTF fragment lists the version and `fqname` the process actually registers
 
 Feature XMLs under `frameworks/native/data/etc` claim what the device has. A camera XML for a facing the device lacks makes camera apps misbehave, so the product installs the XMLs that match its cameras. Mainline camera can bundle every camera XML through `include_all_permission_xmls`; leave that off unless every claimed facing is real. IR is installed only on a device that has an IR blaster, and that product makefile installs `android.hardware.consumerir.prebuilt.xml` with the service.
 
-C++ is the usual language for the service. Apps that ship with a HAL are Kotlin. Style, `libbase`, and "no exceptions, return the interface's error type" are `coding-style`. Split a source file that no longer fits in one reading.
+C++ is the usual language for the service. Apps that ship with a HAL are Kotlin. Style, `libbase`, and "no exceptions, return the interface's error type" are `code-style`. Split a source file that no longer fits in one reading.
 
 A new component under `hardware/mainline/common` gets:
 
@@ -303,7 +303,7 @@ One class owns every call to the HAL, and one class owns every change to a syste
 
 Preferences built in code are `isPersistent = false`. The value lives in the HAL or the framework, not in the app's SharedPreferences. Give them stable keys, and update a page in place when its structure did not change, so a value change does not reset scroll position or a slider the user is moving.
 
-The rest of Kotlin structure (a fragment that only renders, `ViewModel` and `StateFlow`, string resources, edge-to-edge insets, R8 keep rules for classes named from the manifest) is `coding-style`.
+The rest of Kotlin structure (a fragment that only renders, `ViewModel` and `StateFlow`, string resources, edge-to-edge insets, R8 keep rules for classes named from the manifest) is `code-style`.
 
 ## Wrappers
 

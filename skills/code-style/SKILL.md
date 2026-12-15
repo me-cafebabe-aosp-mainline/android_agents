@@ -1,9 +1,9 @@
 ---
-name: coding-style
+name: code-style
 description: Code style for AOSP source tree. Use when writing, editing, formatting, or reviewing code, comments, license headers, Android.bp, Makefiles, or SELinux policy.
 ---
 
-# Coding style
+# Code style
 
 The component's agent instructions and the surrounding file win over this skill.
 

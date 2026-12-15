@@ -108,7 +108,7 @@ This section is style only. Do not treat the snippets as a configuration referen
 
 In general:
 
-- Keep the sections ordered, and keep the section names short. See the `coding-style` skill.
+- Keep the sections ordered, and keep the section names short. See the `code-style` skill.
 
 Root `Android.bp`:
 
