@@ -20,13 +20,13 @@ AOSP project-wide agent skills in the `skills/` subdirectory.
 
 ## Do NOT continue with the given task when these conditions are unmet
 
-Do NOT continue with the given task until you fully read and aware of the skills said in the section "Which agent skills from this repository you MUST load" below.
+Do NOT continue with the given task until you fully read and aware of the skills, and until you follow the other instructions, said in the section "Which agent skills from this repository you MUST load" below.
 
 ## Which agent skills from this repository you MUST load
 
 You MUST load these agent skills from this repository:
 
-- Load in all cases: `general`.
+- Load in all cases: `general`. Read its "The agent skill series" section in all cases.
 - Load if they exist: every skill whose name begins with `user-`. Those hold the user's own preferences.
 - Load every skill that is more or less relevant to the task, even if it does not plainly say what to do, or does not directly match your current understanding of the task. For example, a skill mapping where components live in the tree is relevant to any task that involves finding code.
 - Load every skill whose name or description contains important noun keywords from your task.
