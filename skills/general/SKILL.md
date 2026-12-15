@@ -43,8 +43,6 @@ Read `AGENTS.md` in this skill's parent directory for how to maintain the series
 
 This series targets the latest available AOSP version.
 
-Never mention paths specific to a build host in the skills.
-
 ## About references to LineageOS Wiki in this skill
 
 Parts of this skill reference the LineageOS Wiki.
