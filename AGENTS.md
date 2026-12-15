@@ -18,7 +18,11 @@ If you cannot locate the AOSP source tree root, the user may be working only on 
 
 AOSP project-wide agent skills in the `skills/` subdirectory.
 
-You MUST load the skill named `general` from there, in all cases of working in the AOSP source tree containing this repository.
+## Which agent skills from this repository you MUST load
+
+- Load in all cases: `general`.
+- Load if they exist: every skill whose name begins with `user-`. Those hold the user's own preferences.
+- Load every skill that is more or less relevant to the task, even if its description does not plainly say what to do, or does not directly match your current understanding of the task. For example, a skill mapping where components live in the tree is relevant to any task that involves finding code.
 
 ## Read skills as project documentation
 
