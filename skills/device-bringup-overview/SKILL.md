@@ -33,6 +33,13 @@ People familiar with the pre-Project Treble era are welcome to improve it.
 
 4. Back up device-unique data, such as partitions that are not in the public firmware package.
 
+## When planning for device bringup
+
+These should be considered before starting to do actual work:
+
+- Which community or team would you like to work with? If there is one, you may continue with their existing effort and follow their style.
+- Would you like to submit the device port to some ROMs and maintain it officially when ready? If so, you must comply with their rules from the start. See `community-lineageos` skill for LineageOS.
+
 ## The main bringup flow
 
 1. Collect as much useful device information as possible while a working OS is still running.
