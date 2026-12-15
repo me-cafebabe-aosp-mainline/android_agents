@@ -47,6 +47,8 @@ SPDX-FileCopyrightText: <copyright holder>
 SPDX-License-Identifier: Apache-2.0
 ```
 
+`<copyright holder>` should not contain copyright year.
+
 Wrap those two lines in the file's comment syntax: `//` for `Android.bp`, `/* */` for source, `<!-- -->` for XML (after the XML declaration if any).
 
 Keep one empty comment line before and after the copyright text. Lines with only the opening and closing comment tags count as empty lines for spacing purposes.
