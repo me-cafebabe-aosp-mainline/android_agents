@@ -7,6 +7,8 @@ description: Git commit message style for AOSP source tree. Use when creating, a
 
 The component's agent instructions and the majority of `git log` in that repo win over this skill.
 
+Write the subject, body, and trailers in English only.
+
 Wrap every paragraph at 72 characters. Do not wrap code snippets, URLs, or other text that must stay one line.
 
 ## Subject
