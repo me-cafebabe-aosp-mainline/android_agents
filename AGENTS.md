@@ -29,11 +29,11 @@ You MUST load these agent skills from this repository:
 - Load in all cases: `general`.
 - Load if they exist: every skill whose name begins with `user-`. Those hold the user's own preferences.
 - Load every skill that is more or less relevant to the task, even if it does not plainly say what to do, or does not directly match your current understanding of the task. For example, a skill mapping where components live in the tree is relevant to any task that involves finding code.
-- Load every skill that contain important noun keywords from your task description.
+- Load every skill whose name or description contains important noun keywords from your task.
 
-Gather wanted information from these skills first; Prefer it over discovering by yourself.
+Gather the information you need from these skills first; prefer that over discovering it yourself.
 
-If you would only skim these skills, open the relevant `SKILL.md` files and read them in full as project documentation, the same way you read this file. Do not skim sections or cap the read (for example, setting `limit: `).
+If you would only skim these skills, open the relevant `SKILL.md` files and read them in full as project documentation, the same way you read this file. Do not skim sections or cap the read (for example, setting `limit:`).
 
 ## Maintaining the skills
 

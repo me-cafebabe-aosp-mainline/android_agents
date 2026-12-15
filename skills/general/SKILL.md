@@ -18,7 +18,7 @@ Do NOT continue with the given task until you fully read, understand, and follow
 
 If this skill is loaded, the task is AOSP-related.
 
-This skill is part of a series meant to help AI-assisted AOSP development, covers common sense for anyone working with AOSP -- useful for making the right calls with less probing.
+This skill is part of a series meant to help AI-assisted AOSP development. It covers common sense for anyone working with AOSP -- useful for making the right calls with less probing.
 
 This skill series should have what you need for your AOSP task.
 
