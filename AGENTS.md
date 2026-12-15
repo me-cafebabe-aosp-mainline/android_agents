@@ -18,15 +18,22 @@ If you cannot locate the AOSP source tree root, the user may be working only on 
 
 AOSP project-wide agent skills in the `skills/` subdirectory.
 
+## Do NOT continue with the given task when these conditions are unmet
+
+Do NOT continue with the given task until you fully read and aware of the skills said in the section "Which agent skills from this repository you MUST load" below.
+
 ## Which agent skills from this repository you MUST load
+
+You MUST load these agent skills from this repository:
 
 - Load in all cases: `general`.
 - Load if they exist: every skill whose name begins with `user-`. Those hold the user's own preferences.
-- Load every skill that is more or less relevant to the task, even if its description does not plainly say what to do, or does not directly match your current understanding of the task. For example, a skill mapping where components live in the tree is relevant to any task that involves finding code.
+- Load every skill that is more or less relevant to the task, even if it does not plainly say what to do, or does not directly match your current understanding of the task. For example, a skill mapping where components live in the tree is relevant to any task that involves finding code.
+- Load every skill that contain important noun keywords from your task description.
 
-## Read skills as project documentation
+Gather wanted information from these skills first; Prefer it over discovering by yourself.
 
-If skills are not auto-invoked or you would only skim them, open the relevant `SKILL.md` files and read them in full as project documentation, the same way you read this file. Do not skim sections or cap the read.
+If you would only skim these skills, open the relevant `SKILL.md` files and read them in full as project documentation, the same way you read this file. Do not skim sections or cap the read (for example, setting `limit: `).
 
 ## Maintaining the skills
 

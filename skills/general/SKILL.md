@@ -10,9 +10,17 @@ description: >-
 
 # General skill for AOSP
 
-This skill covers common sense for anyone working with AOSP -- useful for making the right calls with less probing.
+## Do NOT continue with the given task when these conditions are unmet
 
-This skill series should have what you need (see **The agent skill series** below). Read every skill that applies in full, do not cap the read in any way (including `limit: `), and do not skim sections. Useful details are usually in inner sections.
+Do NOT continue with the given task until you fully read, understand, and follow instructions on the section "Which agent skills from this repository you MUST load" on `agents/AGENTS.md` (which contain `# AGENTS.md - //agents` header) relative to AOSP source tree root (which is usually your workspace), and the section "The agent skill series" below.
+
+## The agent skill series
+
+If this skill is loaded, the task is AOSP-related.
+
+This skill is part of a series meant to help AI-assisted AOSP development, covers common sense for anyone working with AOSP -- useful for making the right calls with less probing.
+
+This skill series should have what you need for your AOSP task.
 
 If a search in the skills directory does not find the answer, try:
 - The keyword may be absent. Read the skill that covers that area of AOSP.
@@ -20,12 +28,6 @@ If a search in the skills directory does not find the answer, try:
 - Search in a more specific path. A search at the AOSP tree root, `.repo/projects`, or the output directory hangs.
 
 Follow the rules, guidelines, best practices, and recommended behaviors in this series for any AOSP-related work.
-
-If this skill is loaded, the task is AOSP-related.
-
-## The agent skill series
-
-This skill is part of a series meant to help AI-assisted AOSP development.
 
 The series normally lives in the `skills` subdirectory of the `agents` repository, at the AOSP source tree root.
 
