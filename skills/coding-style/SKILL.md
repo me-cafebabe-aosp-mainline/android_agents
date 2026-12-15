@@ -49,7 +49,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Wrap those two lines in the file's comment syntax: `//` for `Android.bp`, `/* */` for source, `<!-- -->` for XML (after the XML declaration if any).
 
-Keep one empty comment line before and after the copyright text.
+Keep one empty comment line before and after the copyright text. Lines with only the opening and closing comment tags count as empty lines for spacing purposes.
 
 If siblings use the long `Copyright (C)` Apache-2.0 header, copy that form instead.
 
