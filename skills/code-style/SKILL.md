@@ -26,6 +26,10 @@ Rust: `Result`/`Option`; no `panic!()` on recoverable errors.
 
 Apps: Kotlin for new app code. User-visible text is a string resource (whole sentence, `xliff:g`, plurals), never assembled in code.
 
+## Language
+
+Write all comments, documentation, commit messages, and other human-readable text in English only.
+
 ## Comments
 
 Comment why, not what. Skip anything the names and types already say.
