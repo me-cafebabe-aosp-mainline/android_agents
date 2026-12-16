@@ -25,7 +25,7 @@ This skill series should have what you need for your AOSP task.
 If a search in the skills directory does not find the answer, try:
 - The keyword may be absent. Read the skill that covers that area of AOSP.
 - Search AOSP-related code search engines, code review sites, or wikis.
-- Search in a more specific path. A search at the AOSP tree root, `.repo/projects`, or the output directory hangs.
+- Search in a more specific path. A search at the AOSP tree root, `.repo/project*`, or the output directory hangs.
 
 Follow the rules, guidelines, best practices, and recommended behaviors in this series for any AOSP-related work.
 
