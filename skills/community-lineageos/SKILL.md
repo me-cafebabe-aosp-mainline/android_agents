@@ -106,6 +106,16 @@ The prerequisites, learnt from the practice:
 If there is a `-common` device tree that suits your device already present in LineageOS, consider using it.
 They're mostly unhappy if you technically can use it but actually don't.
 
+### Maintainer and repository expectations
+
+Beyond the prerequisites above, submissions must meet detailed expectations covering maintainer communication, tree ownership, repository history, licensing, and component-specific requirements (device tree, vendor tree, kernel). These expectations are documented in `pages/submission_expectations.md` in the `lineage_wiki` repository (https://wiki.lineageos.org/submission_expectations.html). Read that page in full before submitting.
+
+Key points from those expectations:
+- Maintainers must write their own replies and understand their trees thoroughly.
+- Repository history must demonstrate capability and be clean (no revert chains, no merges from other ROMs).
+- Vendor trees must be generated entirely by extraction scripts, not hand-edited.
+- Kernel contributions must avoid speculative backports and performance tweaks.
+
 Once you think you're ready to go, send an email to `devrel@lineageos.org` with the details
 that contain a link to your device's repositories, a description of the device's state,
 and your GitHub and Discord accounts.
