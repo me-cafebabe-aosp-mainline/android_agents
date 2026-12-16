@@ -9,14 +9,18 @@
 
 ## Snippet for repo manifest
 
-```
-<project path="agents" name="android_agents" remote="..." revision="master">
-  <linkfile src="AGENTS.md" dest="AGENTS.md" />
-  <linkfile src="AGENTS.md" dest="CLAUDE.md" />
-  <linkfile src="AGENTS.md" dest="GEMINI.md" />
+Use that repo manifest snippet for syncing this repository:
 
-  <linkfile src="skills" dest=".agents/skills" />
-  <linkfile src="skills" dest=".claude/skills" />
-  <linkfile src="skills" dest=".github/skills" />
-</project>
+```xml
+  <remote name="Mainline"
+          fetch="https://github.com/me-cafebabe-aosp-mainline" />
+
+  <project path="agents" name="android_agents" remote="Mainline" revision="master" >
+    <linkfile src="AGENTS.md" dest="AGENTS.md" />
+    <linkfile src="AGENTS.md" dest="CLAUDE.md" />
+    <linkfile src="AGENTS.md" dest="GEMINI.md" />
+
+    <linkfile src="skills" dest=".agents/skills" />
+    <linkfile src="skills" dest=".claude/skills" />
+  </project>
 ```
