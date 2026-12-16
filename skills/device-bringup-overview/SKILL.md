@@ -26,11 +26,8 @@ People familiar with the pre-Project Treble era are welcome to improve it.
 ## Before starting to work on the device
 
 1. Back up personal data.
-
 2. Learn how to recover the device from a bad state, just in case.
-
 3. Unlock the bootloader so a custom OS can load.
-
 4. Back up device-unique data, such as partitions that are not in the public firmware package.
 
 ## While planning for device bringup
@@ -43,63 +40,38 @@ These should be considered before starting to do the actual work:
 ## The main bringup flow
 
 1. Collect as much useful device information as possible while a working OS is still running.
-
 2. Gather the necessary related components: check what is already available locally, then search the internet.
-
 3. Start from a similar device tree of reasonable quality. If none exists or none is feasible, create a repository from scratch.
-
 4. Create the initial directory structure and basic files.
-
 5. Fill in the basics, such as: architecture, boot image, kernel, partitioning, product makefile, debugging tricks.
-
 6. Pull in immediately useful shared pieces, such as SoC-family configurations and SELinux policies.
-
 7. Put minimal effort into booting a minimal Android OS -- usually recovery.
-
 8. Get basic features working, such as: display, input devices, serial port, USB, disk partition access.
-
 9. Put minimal effort into booting the main Android OS.
-
 10. Fix unexpected crashes, shutdowns, and log spam.
-
 11. Clean up temporary changes and hacks; remove anything that turned out to be unnecessary.
-
 12. Bring up each hardware feature one by one, from basic to fancy.
-
 13. Bring up device-specific software features, such as DeviceAsWebcam, external storage mounting, and IMS.
-
 14. Run overall stability testing.
-
 15. Write SELinux policy rules and enforce SELinux.
-
 16. Invite more people to test.
-
 17. Do fine-tuning, such as display cutout and rounded corners.
-
 18. Migrate to as many OSS components as possible; reverse-engineering binaries is fair game when it helps.
 
 ## The flow for upgrading an existing device tree to a higher Android version
 
 1. Put the device tree into a worktree for the higher Android version.
-
 2. Build with a debugging flavor and resolve build errors.
-
 3. Test on the device and collect issues.
-
 4. Fix those issues, then repeat from step 2 until everything is resolved.
 
 ## OSS kernel bringup flow
 
 1. Boot the prebuilt kernel from a working Android OS so you know what to expect.
-
 2. Find the device's already-working kernel source.
-
 3. Rebuild that tested kernel from source and boot it, to confirm the build steps and catch anything missed.
-
 4. Pick the best kernel tree as a base. Weigh Android platform compatibility, code quality, and driver similarity.
-
 5. Add device tree changes and other basics (e.g. clk, regulator, machine setup) to the new tree, then test in a minimal Android OS (e.g. recovery).
-
 6. Add the remaining hardware-related changes and get the rest of the hardware working. Skip changes that are irrelevant to hardware.
 
 ## Things to know before bringing up the device
