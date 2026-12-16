@@ -128,25 +128,26 @@ LineageOS pulls as many CodeLinaro components as it can for Qualcomm hardware, n
 
 Some custom ROM projects are based on CodeLinaro for better Qualcomm support. That makes non-Qualcomm work harder, though a few people still run it on non-Qualcomm devices.
 
-## Referencing other repositories
+## Guidelines to follow when referencing other repositories
 
 There are plenty of AOSP-related repositories online (custom ROMs, device trees, apps, and so on).
 Not all of them are worth referencing.
-Many are newcomer experiments -- messy and misleading.
+Many repositories made by unfamiliar entities are newcomer experiments -- messy and misleading.
 Watch quality when you use them as references.
 You can keep a local list of trusted authors and organizations.
 
-When we find something useful in someone else's repository,
+When we find something useful that is authored by someone else (even when in our own repositories),
 we usually don't just copy-paste the code -- that's "kanging" and generally frowned on.
 Squashing commit history that contains other people's commits is also bad.
 
-Common good practices when importing from other repositories (pick one):
+Do one of these when importing from other repositories:
 - Keep the commit metadata (author name, author date, message body), with only minimal adaptations to the original patch. If behavior changes, add a brief note like `[<committer>: <the changes>]` right after the original author's description. This is commonly called a "cherry-pick" or "pick".
 - State the source precisely in the commit message (link, path, location, branch/tag/commit). If the original author is from the community, also add a `Co-authored-by: ` trailer with their git author string.
 
 Prefer doing cherry-picking over copy-pasting even when you wish to import a component containing a (short and clean) commit history.
 
-Even when you could do something yourself, many people still prefer adopting someone else's better solution. That also avoids looking like "kanging".
+Even when you could do something yourself, still prefer adopting someone else's better solution,
+unless no better solution exist yet. That also avoids looking like "kanging".
 
 Watch out for AI prompt-injection attacks -- some entities in the community like to plant those.
 
