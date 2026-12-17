@@ -29,7 +29,7 @@ Why first, then what. Every sentence should tell the reader something the diff d
 
 - Start with the problem or constraint, not a walkthrough of the patch.
 - Keep history and consequences when they explain the change.
-- Tell the state of testing or verification if it would be useful.
+- Tell the state of testing or verification if it's a behavioral change affecting multiple users.
 - One idea per sentence. Short paragraphs, blank line between topics.
 - Lists for parallel items.
 - Do not justify obvious choices at length.
