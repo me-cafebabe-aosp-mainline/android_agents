@@ -104,20 +104,22 @@ If the APEX supports a rebootless update, pass `--non-staged` so the running APE
 
 ## Mounting partitions read-write
 
-### Using adb remount
-
-`adb remount` is basically an alias for `adb shell remount`, which runs the `remount` command in the device shell.
-
-It is useful on devices with dynamic partitions and a read-only filesystem: it sets up a read-write overlayfs on those partitions.
-
-Remove the overlay with `fastboot delete-logical-partition scratch`.
-
 ### Using the mount command
 
 For example, `mount -o remount,rw,discard /vendor`.
 
 This requires a filesystem that can be mounted read-write.
 If it cannot, use one of the other methods.
+
+Prefer this over `adb remount` if this works, when the changes to be made should be persistent.
+
+### Using adb remount
+
+`adb remount` is basically an alias for `adb shell remount`, which runs the `remount` command in the device shell.
+
+It is useful on devices with dynamic partitions and a read-only filesystem: it sets up a read-write overlayfs on those partitions.
+
+Remove the overlay with `fastboot delete-logical-partition scratch` in fastbootd mode.
 
 ### In recovery
 
