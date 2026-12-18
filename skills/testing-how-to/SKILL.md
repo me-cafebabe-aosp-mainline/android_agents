@@ -11,7 +11,7 @@ description: >-
   a partition, installing an APEX, restarting an init service, trying a
   file from tmpfs, connecting adb over vsock, starting adb with -a,
   reaching a USB device through adb -H, flashing the VM with fastboot,
-  or when the user runs /testing-how-to.
+  changing SELinux mode temporarily, or when the user runs /testing-how-to.
 ---
 
 # Testing how-to
@@ -166,6 +166,16 @@ A ninja file generated before that list changed does not contain the new files.
 - Push files or directories into a tmpfs mount, then bind-mount it over the destination.
 
 Android's default tmpfs mounts are mounted with `noexec`.
+
+## Changing SELinux mode temporarily
+
+Use `setenforce` command:
+
+```
+usage: setenforce [enforcing|permissive|1|0]
+
+Sets whether SELinux is enforcing (1) or permissive (0).
+```
 
 ## Testing in a libvirt QEMU virtual machine
 
