@@ -4,7 +4,7 @@ description: >-
   Maps where components live in an AOSP or LineageOS source tree, and the
   GitHub name for a tree path. Use when locating a framework, HAL
   (hardware/interfaces, hardware/qcom-caf, hardware/lineage, vendor/),
-  sepolicy, init rc, fstab, kernel config, mainline module
+  sepolicy, init rc, fstab, kernel config, APN, mainline module
   (packages/modules), APEX, recovery, prebuilt, or vendor overlay. Use when
   the user asks where a path lives, which tree owns it, or runs
   /source-tree-structure. Use device-tree-structure for the inside of a
@@ -74,4 +74,5 @@ The GitHub repository name is the tree path with `/` replaced by `_`, plus a pre
 | `system/vold` | Mount handling for userdata and external storage |
 | `vendor/<distribution>` | Distribution build rules, customizations, product configuration, aconfigs, and release flags |
 | `vendor/<distribution>/build/tasks/kernel.mk` and `vendor/<distribution>/config/BoardConfigKernel.mk` (LineageOS) | Inline kernel build rules |
+| `vendor/apn` (LineageOS) | APN source files and build support |
 | `vendor/qcom` | Qualcomm HALs and components |
