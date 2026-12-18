@@ -3,8 +3,9 @@ name: proprietary-files
 description: >-
   LineageOS proprietary blob lists and extract-utils. Use when reading or
   editing a proprietary-files list, adapting one from another device,
-  extract-files.py or extract-files.sh, setup-makefiles, blob pinning, or
-  the generated vendor tree.
+  extract-files.py or extract-files.sh, setup-makefiles, blob pinning,
+  the generated vendor tree, or a fixup that redirects a blob's imports
+  to a shim (such as legacy ION on a mainline kernel).
 ---
 
 # Proprietary files
@@ -213,6 +214,81 @@ pulls in a further common tree, is code in that device tree's own script.
 The family template works like this. The device script sets `DEVICE`, `VENDOR`, and `DEVICE_COMMON`,
 then runs the common `extract-files.sh`. The common script sources the device script so both `blob_fixup`
 functions apply, and the device script returns immediately when it is sourced.
+
+## A blob that drives a missing device node itself needs its libc imports redirected
+
+Replacing a `DT_NEEDED` library does not reach a blob that opens a
+device node and issues the ioctls itself. Legacy ION is the usual
+case. Some vendor libraries open `/dev/ion` directly instead of
+linking `libion.so`, and a mainline kernel has no `/dev/ion`. A blob
+that only links `libion.so` needs just `replace_needed`.
+
+Such a blob shows both signs: the device path in its strings, and
+`open`, `__open_2` (the FORTIFY variant), or `ioctl` among its
+undefined dynamic symbols.
+
+The fix points those imports at a shim library. The shim emulates the
+old interface and passes every other path and fd through to libc,
+because the rename catches every call of that name in the blob. The
+fixup does three things:
+
+- Renames the imports with `patchelf --rename-dynamic-symbols`, which
+  reads a map file of `old new` lines. A name the blob does not import
+  is skipped.
+- Clears the version of each new name with
+  `patchelf --clear-symbol-version`. The renamed import keeps its libc
+  version (`ioctl@LIBC`), while the shim exports it unversioned. The
+  prebuilt ELF check in the build matches name and version, and
+  reports `Unresolved symbol` until the version is gone.
+- Adds the shim with `add_needed`.
+
+`blob_fixup` has no method for the first two. `call()` runs a function
+with the signature of the built-in fixups, and passes it a temporary
+directory as `tmp_dir`. Take patchelf from `patchelf_version_path_map`.
+Renaming needs patchelf 0.18 or later. Put the shim's Soong namespace in
+`namespace_imports`.
+
+For legacy ION on a mainline kernel, the shim is `libion_dmaheap` from
+`hardware/mainline/qcom`. It exports `ion_legacy_open`,
+`ion_legacy_open_2`, and `ion_legacy_ioctl`, and serves the ION
+ioctls from dma-buf heaps:
+
+```python
+from os import path
+
+from extract_utils.fixups_blob import (
+    blob_fixup,
+    blob_fixups_user_type,
+)
+from extract_utils.tools import patchelf_version_path_map
+from extract_utils.utils import run_cmd
+
+ion_legacy_symbols = {
+    '__open_2': 'ion_legacy_open_2',
+    'ioctl': 'ion_legacy_ioctl',
+    'open': 'ion_legacy_open',
+}
+
+
+def ion_legacy_impl(ctx, file, file_path, *args, tmp_dir=None, **kwargs):
+    patchelf = patchelf_version_path_map['0_18']
+    map_path = path.join(tmp_dir, 'ion_legacy.map')
+
+    with open(map_path, 'w') as f:
+        for old, new in ion_legacy_symbols.items():
+            f.write(f'{old} {new}\n')
+
+    run_cmd([patchelf, '--rename-dynamic-symbols', map_path, file_path])
+    for new in ion_legacy_symbols.values():
+        run_cmd([patchelf, '--clear-symbol-version', new, file_path])
+
+
+blob_fixups: blob_fixups_user_type = {
+    'vendor/lib64/libQSEEComAPI.so': blob_fixup()
+        .add_needed('libion_dmaheap.so')
+        .call(ion_legacy_impl),
+}  # fmt: skip
+```
 
 ## Avoid using proprietary files with DMCA takedown risk
 
