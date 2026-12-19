@@ -20,6 +20,10 @@ The GitHub repository name is the tree path with `/` replaced by `_`, plus a pre
 - `vendor/oem/device` -> `proprietary_vendor_oem_device`
 - `whatever/else/in/aosp-tree` -> `android_whatever_else_in_aosp-tree`
 
+## Read repo manifests for the full list of repo-managed repositories
+
+See the skill `repositories-management`.
+
 ## Some external modules are invisible to most other modules
 
 Some `external/` modules set Soong `visibility` so only framework components and `//vendor` can depend on them.
