@@ -4,7 +4,8 @@ description: >-
   Implementing a generic HAL in the tree the user named: kernel-backed
   services, legacy wrappers, and vendor extension interfaces. Use when
   writing or extending an open-source HAL, packaging a HAL as an APEX,
-  adding a VINTF fragment, a control interface, or a settings app.
+  adding a VINTF fragment, a control interface, or a settings app, or
+  choosing binder or a socket between an app and a vendor process.
   hardware/mainline/common and hardware/lineage/interfaces are the worked
   examples, not a default destination.
 ---
@@ -192,6 +193,16 @@ With a new HAL in that mainline device tree:
 - Leave the default that existing devices already get.
 
 The optional makefile also installs the pieces that have to travel with the HAL: the product-side compatibility matrix, a privileged product app, an Android TV overlay when `PRODUCT_IS_ATV` is true, and feature XMLs that are true for every device that selects this HAL.
+
+## Prefer binder over a socket
+
+An app and a vendor process that belong to one component talk over binder. The server registers a named service. The client's domain is allowed to `find` that service and `binder_call` the server domain. No other domain is.
+
+A local socket is a file. The client is an app uid, so it is not in the daemon's group. The mode then has to be world-accessible, `0666`, or the app cannot connect. Every local process can open that socket. SELinux is the only check left, and a mode of `0666` is not the access control for the call.
+
+When the server is a vendor process and the client is an app, the interface is VINTF-stable. Shipping both ends in one APEX does not relax that. The control interface section below is that interface.
+
+A socket remains the channel for a peer that runs before servicemanager exists, such as a charger-mode program with no app client, and for a kernel API that is already a socket. Do not add a socket next to a binder service so the client can avoid binder, and do not change the client into a HAL domain only to give the socket a tighter mode.
 
 ## Settings app and control interface
 
