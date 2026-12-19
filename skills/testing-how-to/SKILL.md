@@ -11,7 +11,8 @@ description: >-
   a partition, installing an APEX, restarting an init service, trying a
   file from tmpfs, connecting adb over vsock, starting adb with -a,
   reaching a USB device through adb -H, flashing the VM with fastboot,
-  changing SELinux mode temporarily, or when the user runs /testing-how-to.
+  changing SELinux mode temporarily, reading or setting properties,
+  or when the user runs /testing-how-to.
 ---
 
 # Testing how-to
@@ -176,6 +177,17 @@ usage: setenforce [enforcing|permissive|1|0]
 
 Sets whether SELinux is enforcing (1) or permissive (0).
 ```
+
+## Reading and setting properties
+
+To read properties:
+- `getprop` for all properties
+- `getprop <property>` for specified property
+- `getprop` with `-Z` to read the assigned SELinux label instead of property value
+
+To set properties temporarily: `setprop <property> <value>`.
+
+To set properties on `build.prop` files: Remount the backing partition as read-write, and edit the file.
 
 ## Testing in a libvirt QEMU virtual machine
 
