@@ -38,7 +38,7 @@ Longer comments are for quirks, locking or ordering, invariants, and workarounds
 
 Public-API doc comments only when the signature is not the contract. Design that spans a component goes in `AGENTS.md` or `README.md`.
 
-Section labels in `.mk`, `.rc`, `.te`, `file_contexts`, and similar are short noun phrases (`# Audio`). Put the explanation in comments under the label.
+Section labels are short noun phrases (`# Audio`). Put the explanation in comments under the label.
 
 ## Headers
 
