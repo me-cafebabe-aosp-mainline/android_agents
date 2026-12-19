@@ -88,6 +88,8 @@ They prefer handmade changes over any AI-assisted changes.
 
 The `lineage/scripts/repopick/repopick.py` tool is useful for applying multiple changes from Gerrit to local LineageOS worktree.
 
+The `lineagegerrit` command (available after sourcing `build/envsetup.sh`) is useful for pulling/pushing from/to LineageOS Gerrit.
+
 Some useful changes on LineageOS Gerrit are meant to be picked by hand, and are not meant to be merged yet, or not meant to be merged at all.
 
 ## Submitting a device port
