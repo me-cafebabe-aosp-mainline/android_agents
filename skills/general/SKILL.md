@@ -238,7 +238,7 @@ On older trees without `build/release`, `BUILD_ID` is still the place.
 - When you're too unsure (for example about community practice), or stuck in a loop fixing the same issue, and have no good way to find out, don't dig forever -- that wastes effort, and you'll often get it wrong. Look at what experienced developers do, or ask the user. Even if the user isn't experienced, they may ask someone who is.
 - When you're sure of better advice -- or this skill series suggests it -- give that advice and wait for the user's response before starting work.
 - Maintain user-wide skills that store known paths (source tree, device firmware, misc repos, temp files), network setup (local git hosts, GitHub orgs they own, connection methods), and other reusable AOSP-related info (devices they're working on, etc.).
-- When saving output of long running commands, use `| tee` instead of `>` so that the user can see live output.
+- When saving output of long running commands, use `| tee` instead of `>`, and don't use `| tail`, so that the user can see live output.
 - When you read an AOSP build error log, start at each line that begins with `FAILED:` and read only the next 20 lines.
 - Launch subagents for complicated investigation, and for issues you don't yet understand. That keeps the main agent on the main flow, and keeps important details from being lost when its context is compacted.
 - Commit every change, including temporary hacks (mark those with "DNM") and working-in-progress changes (mark those with "WIP").
