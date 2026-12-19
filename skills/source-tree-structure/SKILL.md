@@ -2,13 +2,15 @@
 name: source-tree-structure
 description: >-
   Maps where components live in an AOSP or LineageOS source tree, and the
-  GitHub name for a tree path. Use when locating a framework, HAL
+  GitHub name for a tree path. Repo manifests are the full list of
+  repo-managed repositories. Use when locating a framework, HAL
   (hardware/interfaces, hardware/qcom-caf, hardware/lineage, vendor/),
   sepolicy, init rc, fstab, kernel config, APN, mainline module
   (packages/modules), APEX, recovery, prebuilt, or vendor overlay. Use when
-  the user asks where a path lives, which tree owns it, or runs
-  /source-tree-structure. Use device-tree-structure for the inside of a
-  device tree, and kernel-general for a kernel tree's own layout.
+  the user asks where a path lives, which tree owns it, which repositories
+  repo manages, or runs /source-tree-structure. Use device-tree-structure
+  for the inside of a device tree, and kernel-general for a kernel tree's
+  own layout.
 ---
 
 # Source tree structure
