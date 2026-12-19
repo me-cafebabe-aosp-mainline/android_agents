@@ -243,6 +243,7 @@ On older trees without `build/release`, `BUILD_ID` is still the place.
 - Launch subagents for complicated investigation, and for issues you don't yet understand. That keeps the main agent on the main flow, and keeps important details from being lost when its context is compacted.
 - Commit every change, including temporary hacks (mark those with "DNM") and working-in-progress changes (mark those with "WIP").
 - Let shared components remain sharable for all its users, don't apply changes that are inappropriate for its other users, such as setting hardware-specific values globally in platform components.
+- When basing on an upstream repository, prefer doing rebase for a major version update. For example, many custom ROMs do not merge Android 17 onto an Android 16 tree, and a stable-branch kernel does not merge a higher major-version tag.
 
 ## Scope of a change
 
@@ -260,10 +261,6 @@ When fixing a bug or implementing something new, examples in the request demonst
 #### An init service with the default SELinux label does not start
 
 Service executables defined in an init rc must have a valid SELinux label, not the default, or they are not allowed to start. LineageOS lifts that limit.
-
-#### Prefer a rebase over a merge for a major version bump
-
-When basing on an upstream repository, rebase for a major version update. Many custom ROMs do not merge Android 17 onto an Android 16 tree, and a stable-branch kernel does not merge a higher major-version tag.
 
 #### APEX packages can be selected at runtime
 
