@@ -10,7 +10,7 @@ The component's agent instructions and the surrounding file win over this skill.
 ## Match the file
 
 - Copy naming, indent, braces, and include order from the file you are editing.
-- On configuration files that already keep lines and sections in alphabetical order, keep that order.
+- On files that already keep lines and sections in alphabetical order, keep that order.
 - Change only what the task needs. Do not reformat unrelated files or lines.
 - For an imported/upstream file, run the formatter on it unmodified first. If that already diffs, match the existing style by hand.
 
