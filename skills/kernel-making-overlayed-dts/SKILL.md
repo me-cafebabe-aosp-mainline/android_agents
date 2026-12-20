@@ -120,28 +120,15 @@ the includes that test it.
 The dts preprocessor must read `include/generated/autoconf.h`,
 or a `CONFIG_*` guard does not follow the kernel being built.
 
-## Point `scripts/dtc/include-prefixes` at the SoC vendor tree
+## Include device tree files from an upper directory
 
 A dtb build runs the C preprocessor with `-I scripts/dtc/include-prefixes` and `-nostdinc`.
-`#include "base/common.dtsi"` is the file next to the file that included it.
-`#include "qcom/soc.dtsi"` opens `scripts/dtc/include-prefixes/qcom/soc.dtsi`.
-The `qcom` entry in that directory is one symlink, so the name can point at only one tree.
+A quoted `#include` is searched in the directory of the file that contains it,
+then in `scripts/dtc/include-prefixes`.
 
-SoC vendor files include each other as `qcom/...`.
-Upstream keeps a different set of boards at `arch/arm64/boot/dts/qcom/`,
-and that directory wants the same `qcom` name.
-The overlay includes the SoC vendor files, so the symlink points at the SoC vendor directory.
-Whenever those two directories share one include name, make the same choice.
-`qcom` is the usual name.
-
-Stop building `arch/arm64/boot/dts/qcom`.
-That directory is the upstream tree the symlink no longer names.
-Its boards are a different set from the ones this device boots.
-The dts Makefile has one `subdir-y` line per SoC.
-Remove the upstream line, and leave `mediatek`, `rockchip`, and the others.
-
-Keep a Kconfig switch that skips the SoC vendor dts directory.
-Turn it on for a build that compiles the upstream boards alone.
+Each entry under `scripts/dtc/include-prefixes` is a symlink to a device tree directory.
+Point a symlink there when the file to include is in an upper directory.
+Write that include as `#include "<name>/..."`, with no `../` in the path.
 
 ## Prove the overlay matches the OEM drop
 
