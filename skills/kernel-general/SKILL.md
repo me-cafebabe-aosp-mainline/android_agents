@@ -94,7 +94,7 @@ Conceptual flow:
 - Existing features ignored and reimplemented unnecessarily
 - A full rewrite of an existing path
 - Changes for hardware this device does not have
-- Changes for third-party external peripherals
+- Changes for third-party peripherals that are not part of the shipping device, such as a partner dock
 - Whole submodules imported with ODM/OEM additions mixed in
 
 ### Licensing and redistribution
