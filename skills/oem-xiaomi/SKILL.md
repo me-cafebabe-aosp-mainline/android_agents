@@ -206,7 +206,7 @@ Xiaomi cleans the tree before publishing:
 - The cleanup sometimes changes logic, so the tree does not behave like the device.
 - Unfinished code for engineering variants that never shipped is still in the tree.
 
-Taking the drop apart and moving onto the public base is in `kernel-general`.
+Taking the drop apart and moving onto the public base is in `kernel-rebasing`.
 
 ### Companion repositories
 
