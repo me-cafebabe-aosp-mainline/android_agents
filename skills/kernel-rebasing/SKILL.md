@@ -157,20 +157,26 @@ stays in this session.
 - Components irrelevant to hardware, such as an added filesystem driver
 - Style-only changes with no behavior change: new code in the wrong style, existing code restyled,
   lines added or removed, whitespace changes, and switches between tabs and spaces
-- An entire subsystem copied so a small device-specific change can live in the copy
 - Log prints made more verbose
 - Build-time options added to the code, unused by any shipping device
 - Components added only for debugging
-- Existing features ignored and reimplemented unnecessarily
-- A full rewrite of an existing path to hold a small change
 - Changes for hardware this device does not have
 - Changes for third-party peripherals that are not part of the shipping device,
   such as a partner dock
+
+## Repair a rewrite, a copied subsystem, or a reimplementation
+
+- A full rewrite of an existing path. Import that rewrite under a different name.
+- An entire subsystem copied so device-specific changes can live in the copy.
+  Apply those changes to the original subsystem instead.
+- An existing feature ignored and reimplemented. Use the existing feature.
 
 ## Carry, rewrite, or drop
 
 The device delta is what you carry forward.
 While curating, drop changes a custom ROM never uses on this device.
+A rewrite, a copied subsystem, or a reimplementation is handled in
+"Repair a rewrite, a copied subsystem, or a reimplementation".
 
 Carry when it still applies:
 - SoC, board, and device DTs, and early bringup (clk, regulator, machine)
@@ -198,10 +204,10 @@ Drop rather than fight:
 - Guard device-specific code changes, for example
   `#if defined(CONFIG_MACH_OEM_DEVICE1) || defined(CONFIG_MACH_OEM_DEVICE2)`.
 
-A copied subsystem or a rewritten path is noise when a tarball made it only to hold a small device
-change. Split the component out when the device delta on it is already large.
+A full rewrite, a copied subsystem, or a reimplementation from a tarball is handled in
+"Repair a rewrite, a copied subsystem, or a reimplementation".
 
-- Import a heavily changed component as a separate component.
+- When you add a heavily changed component, import it as a separate component.
   Do not import those changes into the existing component.
 - Import large device-specific functions into a separate source file,
   and call those functions from the existing file. Do not mix them into existing source files.
