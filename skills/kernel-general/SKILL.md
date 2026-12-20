@@ -3,14 +3,16 @@ name: kernel-general
 description: >-
   Android kernel orientation: pre-GKI vs GKI 1.0/2.0 and related subsystem
   shifts (ION/DMA-BUF, SDCardFS/FUSE, FBE), common AOSP paths for trees,
-  DTs, modules, and defconfigs, OEM kernel tarball intake, keeping
-  deprecated kernels on ACK/SLTS, rebasing device deltas onto ACK/SoC bases
+  DTs, modules, and defconfigs, OEM kernel tarball intake, slicing a
+  large vendor-drop commit from its file list, keeping deprecated
+  kernels on ACK/SLTS, rebasing device deltas onto ACK/SoC bases
   (including GKI image vs vendor modules), keeping that delta maintainable
   (config fragments, overlay dtsi files, guarded code, separate files,
   and clearer component names), and inline builds via CodeLinaro,
   LineageOS, and Kleaf. Use when classifying or locating an Android
-  kernel tree, importing an OEM kernel release tarball, rebasing or
-  updating a device/family kernel, keeping a device delta maintainable,
+  kernel tree, importing an OEM kernel release tarball, splitting that
+  vendor-drop commit into slices, rebasing or updating a device/family
+  kernel, keeping a device delta maintainable,
   maintaining an old major, or wiring inline/Kleaf kernel builds.
 ---
 
@@ -70,11 +72,35 @@ For commit provenance when importing, see `general`.
 Conceptual flow:
 
 1. **Prove the drop** -- unpack, build with the OEM's stated defconfig/fragments, and boot that artifact on a working OS before cleanup or rebase. A tarball that does not rebuild is evidence, not a base.
-2. **Snapshot in git with provenance** -- import as a vendor-drop commit (or tag): download URL or portal name, build/firmware id, date, and path inside the archive. The tarball is a snapshot; do not invent fake history for it.
+2. **Snapshot in git with provenance** -- import as a vendor-drop commit (or tag): download URL or portal name, build/firmware id, date, and path inside the archive. The tarball is a snapshot; do not invent fake history for it. How to split that snapshot without inventing OEM history is "Read the vendor drop one slice at a time".
 3. **Identify the real base** -- kernel version, ACK-like markers, SoC defconfig/techpack layout, and DT style point at an ACK + SoC generation. Use that to pick a public 1+2 base (see rebasing below), not to stay on the dump.
 4. **Separate the device delta** -- SoC, board, and device DTs; defconfigs or config fragments; code changes in the drivers this device uses; and unique drivers/modules for the *shipping* device. While curating, drop changes a custom ROM never uses on this device. The catalog is "Leave these changes out of the device delta" below. That delta is what you carry forward.
-5. **Rebase or re-apply onto a public base** -- replay the delta onto ACK/SoC (or a clean community tree) one part at a time, each part in its own commit. Prefer that over growing commits on top of the raw import forever. Format the imported code and fix its other style issues in their own commits, separate from the behavior change.
+5. **Rebase or re-apply onto a public base** -- replay the delta onto ACK/SoC (or a clean community tree) one slice at a time, each slice in its own commit. See "Read the vendor drop one slice at a time". Prefer that over growing commits on top of the raw import forever. Format the imported code and fix its other style issues in their own commits, separate from the behavior change.
 6. **Stop depending on the tarball** -- once the public-base tree builds and boots, the OEM drop is reference material, not the day-to-day tree.
+
+### Read the vendor drop one slice at a time
+
+A vendor-drop commit is often the whole OEM delta in one diff. That diff fills an agent session before any curation. Read the file list, split the delta into small commits, and judge one slice at a time.
+
+Two shapes:
+
+- The OEM names the public SoC tag and puts the import commit on top of it. Xiaomi does this; see `oem-xiaomi`. The OEM delta is that one commit. Its file list is `git show --name-only` on the import. `git diff <parent> <import>` is the same delta.
+- Most OEMs publish a flattened tree whose import commit has no such parent. Step 3 picks the public base. The file list is `git diff --name-only <base> <drop>` between the two trees. When that import is the root commit, `git show` on it is the whole kernel. A three-dot range (`A...B`) needs a merge base, so use it only when the import's parent is the public base.
+
+Tag the untouched import before changing it. That tag is the provenance snapshot from step 2.
+
+On a branch that starts at the public base, split the delta into smaller commits before any carry, rewrite, or drop judgment. Decide each slice from the file list, not from the hunks. A slice is one component as the paths name it: one device DT plus the dtsi it includes, one defconfig or fragment, one driver directory. A DT, a defconfig fragment, and a driver are one slice when the names show one feature. A directory whose name list is still many components is not a slice yet. Go one level down, and commit only then. Each split commit says it was split from that tag. The tag remains the OEM snapshot. The split commits are not the OEM's history.
+
+After the split, the small commit's own file list is the scope of that slice. Judge it with the carry set in "What to carry, rewrite, or drop", with "Leave these changes out of the device delta", and with "What tarballs often get wrong". A path on the drop list needs that name list and a "drop" line in the notes, not a full read of the diff. Record the path, the decision, and the commit that landed it in the handover notes `general` asks for, outside the kernel repo. The next pass starts from those notes and the next untouched slice.
+
+Format the imported code in its own commit, from the replayed result.
+
+Not every agent can launch a subagent. Do this work in the current session when it cannot: finish one slice, write the decision down, then open the next. When the agent can launch subagents, use one for a job that would bring a large diff back into this session:
+
+- The whole-delta name list is too large to group here. The subagent takes one directory's names and returns the slice groups. It does not return file contents.
+- A split commit is large enough that its diff would crowd this session. The subagent returns carry, rewrite, or drop, plus one line of why. It does not return the diff, and it does not commit on this branch. Several of these can run at once, because they only read.
+
+This session keeps the notes and lands the commits, in order, on one tree. A name list that already fits, or a slice of a few files about to be committed, stays in this session.
 
 ### What tarballs often get wrong
 
@@ -154,7 +180,7 @@ Drop rather than fight:
 - Device DT, local config fragments, and unique drivers: favor your side, then re-check against new bindings and configs.
 - Do not resolve by blanket `-X ours` / `-X theirs`. A rebase that "completes" with the wrong side kept is worse than a conflict left open.
 
-Large histories full of noise are often clearer to *re-apply as a curated patch series* on the new base than to `git rebase` every commit blindly. Preserve useful commit metadata when you can (see `general` on importing from other repositories); the goal is a readable device delta on a known base, not a perfect replay of every dead end.
+Large histories full of noise are often clearer to *re-apply as a curated patch series* on the new base than to `git rebase` every commit blindly. Draw each slice from the file list first ("Read the vendor drop one slice at a time"). Preserve useful commit metadata when you can (see `general` on importing from other repositories); the goal is a readable device delta on a known base, not a perfect replay of every dead end.
 
 ### Keep the device delta maintainable
 
