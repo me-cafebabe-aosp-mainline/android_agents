@@ -118,6 +118,10 @@ When the OEM tree only turns a node off, set `status = "disabled"`.
 Do not delete a node the OEM blob still contains.
 Delete when the property or node is absent in that blob.
 
+When every child of a bus is deleted and the OEM node also drops `#address-cells` and `#size-cells`,
+delete those properties on that bus.
+A child that still carries `reg` keeps the cells. dtc checks `reg` against them.
+
 ## Do not delete a node to make a small edit
 
 Override the properties that change.
