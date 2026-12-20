@@ -85,6 +85,11 @@ When that file would hold variants that are never on the board together, such as
 put each variant in its own `.dtsi` under the subsystem.
 The device includes the variant it ships.
 
+## Indent with tabs only
+
+Indent with tabs. One tab is one nesting level.
+Do not indent with spaces, and do not mix spaces into the indent.
+
 ## Enter an existing node by its label
 
 If the node has a label, amend it with `&label { ... }`.
