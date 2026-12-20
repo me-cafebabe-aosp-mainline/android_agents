@@ -95,6 +95,10 @@ Hardware the SoC vendor tree does not describe is a new node under the parent th
 Repeat `&label` once per source block.
 Do not mix two sources in one brace block.
 
+In a `/plugin/` file, write `&label { ... }` the same way.
+dtc turns that reference into a fragment.
+Leave `fragment@N`, `target`, and `__overlay__` for dtc to generate.
+
 ## Name the source of a block
 
 Put one comment line immediately above the block.
