@@ -144,6 +144,14 @@ the includes that test it.
 The dts preprocessor must read `include/generated/autoconf.h`,
 or a `CONFIG_*` guard does not follow the kernel being built.
 
+## A macro may expand to a node
+
+The dts preprocessor is the C preprocessor, so a `#define` may expand to a node.
+Call the macro where that node belongs, inside its parent.
+Use a macro when several nodes share one shape and differ by its arguments.
+A node that appears once is written out.
+The macro body uses tabs, including each line continued with `\`.
+
 ## Include device tree files from an upper directory
 
 A dtb build runs the C preprocessor with `-I scripts/dtc/include-prefixes` and `-nostdinc`.
