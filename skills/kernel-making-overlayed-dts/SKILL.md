@@ -86,6 +86,8 @@ Each subsystem is its own `.dtsi`, included from the device or from the shared f
 
 If the node has a label, amend it with `&label { ... }`.
 If it has none, optionally add a label on the SoC vendor node and use that.
+When the SoC vendor file cannot take a label, enter the node by its path, `&{/path/to/node}`.
+A path reference breaks when the node moves.
 Do not paste a second copy of the node.
 
 Hardware the SoC vendor tree does not describe is a new node under the parent that owns it.
