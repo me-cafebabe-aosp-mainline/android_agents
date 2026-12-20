@@ -1,7 +1,8 @@
 ---
 name: source-tree-structure
 description: >-
-  Maps where components live in an AOSP or LineageOS source tree, and the
+  Maps where components live in an AOSP or LineageOS source tree,
+  enter the component's git repository before using git, and the
   GitHub name for a tree path. Repo manifests are the full list of
   repo-managed repositories. Use when locating a framework, HAL
   (hardware/interfaces, hardware/qcom-caf, hardware/lineage, vendor/),
@@ -21,6 +22,15 @@ The GitHub repository name is the tree path with `/` replaced by `_`, plus a pre
 
 - `vendor/oem/device` -> `proprietary_vendor_oem_device`
 - `whatever/else/in/aosp-tree` -> `android_whatever_else_in_aosp-tree`
+
+## Enter the component's git repository before using git
+
+An AOSP source tree is a forest of git repositories,
+not a monorepo containing every components.
+
+For example, running `git log frameworks/base` at root of the source tree
+will not work (reports `fatal: not a git repository` error), and you should do
+`cd frameworks/base && git log` instead.
 
 ## Read repo manifests for the full list of repo-managed repositories
 
