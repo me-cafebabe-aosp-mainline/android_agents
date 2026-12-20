@@ -57,6 +57,12 @@ with the shared fragments beside them.
 Build the same products the OEM drop built.
 A base plus a dtbo is not a substitute for one flattened blob, or the reverse.
 
+## Build only the device this config selects
+
+Gate each board's dtb and dtbo with a `CONFIG_MACH_*` option, or the option this tree already uses.
+`make dtbs` then builds that device.
+A dts Makefile that lists every board with no option builds every board in the directory.
+
 ## Include the SoC vendor tree, then the overlay
 
 The top-level file includes the SoC vendor device tree first.
