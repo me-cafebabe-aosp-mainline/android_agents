@@ -72,8 +72,8 @@ Conceptual flow:
 1. **Prove the drop** -- unpack, build with the OEM's stated defconfig/fragments, and boot that artifact on a working OS before cleanup or rebase. A tarball that does not rebuild is evidence, not a base.
 2. **Snapshot in git with provenance** -- import as a vendor-drop commit (or tag): download URL or portal name, build/firmware id, date, and path inside the archive. The tarball is a snapshot; do not invent fake history for it.
 3. **Identify the real base** -- kernel version, ACK-like markers, SoC defconfig/techpack layout, and DT style point at an ACK + SoC generation. Use that to pick a public 1+2 base (see rebasing below), not to stay on the dump.
-4. **Separate the device delta** -- board/device DTs, defconfig fragments, and unique drivers/modules for the *shipping* device. While curating, drop EVT/DVT leftovers, random upstream cherry-picks, and OEM-framework-only optimizations; that delta is what you carry forward.
-5. **Rebase or re-apply onto a public base** -- replay the delta onto ACK/SoC (or a clean community tree). Prefer that over growing commits on top of the raw import forever.
+4. **Separate the device delta** -- SoC, board, and device DTs; defconfigs or config fragments; code changes in the drivers this device uses; and unique drivers/modules for the *shipping* device. While curating, drop EVT/DVT leftovers, random upstream cherry-picks, changes for hardware this device does not have, components and changes irrelevant to hardware, components added only for debugging, and anything else a custom ROM never uses on this device. That delta is what you carry forward.
+5. **Rebase or re-apply onto a public base** -- replay the delta onto ACK/SoC (or a clean community tree) one part at a time, each part in its own commit. Prefer that over growing commits on top of the raw import forever. Format the imported code and fix its other style issues in that same pass.
 6. **Stop depending on the tarball** -- once the public-base tree builds and boots, the OEM drop is reference material, not the day-to-day tree.
 
 ### What tarballs often get wrong
@@ -86,6 +86,17 @@ Conceptual flow:
 - Random cherry-picks from upstreams, often without clear reason or commit metadata
 - Leftover code for early engineering device variants (EVT/DVT and similar) that never shipped
 - Optimizations written only for the OEM's own Android framework
+- Components irrelevant to hardware, such as an added filesystem driver
+- New code in the wrong style, or existing code restyled with no behavior change
+- Style-only diff noise, such as lines added or removed, whitespace added or removed, and switches between tabs and spaces
+- An entire subsystem copied so device-specific changes can live in the copy
+- Log prints made more verbose
+- Build-time options added to the code, unused by any shipping device
+- Existing features ignored and reimplemented unnecessarily
+- A full rewrite of an existing path
+- Changes for hardware this device does not have
+- Changes for third-party external peripherals
+- Whole submodules imported with ODM/OEM additions mixed in
 
 ### Licensing and redistribution
 
@@ -130,7 +141,7 @@ Rewrite on the new base when APIs or subsystems moved (common across majors: ION
 Drop rather than fight:
 - Drivers and configs for hardware this device does not have
 - Leftover EVT/DVT (or other engineering-variant) code that came along with an OEM tarball
-- Opaque upstream cherry-picks and OEM-framework-only optimizations that AOSP does not need
+- Opaque upstream cherry-picks, and changes irrelevant to hardware that AOSP does not need
 - OEM kernel hacks that only existed to paper over a bad userspace
 - Stale build glue that the new tree or inline/Kleaf setup replaces
 
