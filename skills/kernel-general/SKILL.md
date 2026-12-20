@@ -78,7 +78,7 @@ Conceptual flow:
 
 ### What tarballs often get wrong
 
-- Incomplete trees: out-of-tree modules only as `vendor` prebuilts, or headers without matching sources
+- Incomplete trees: Missing specific drivers or submodules
 - No useful history: ACK/SoC/OEM changes flattened into one tree
 - Not bit-identical to the shipped boot image, even when the drop looks "complete"
 - Proprietary DT under `dts/vendor` (or equivalent) with little upstream-style DT alongside it
