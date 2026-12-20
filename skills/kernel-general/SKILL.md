@@ -91,6 +91,7 @@ Conceptual flow:
 - An entire subsystem copied so a small device-specific change can live in the copy
 - Log prints made more verbose
 - Build-time options added to the code, unused by any shipping device
+- Build-time options the shipping device needs that stay at the OEM's internal default, or that are enabled only in a defconfig you are not building
 - Existing features ignored and reimplemented unnecessarily
 - A full rewrite of an existing path to hold a small change
 - Changes for hardware this device does not have
