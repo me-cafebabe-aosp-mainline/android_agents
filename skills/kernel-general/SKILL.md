@@ -88,11 +88,11 @@ Conceptual flow:
 - Optimizations written only for the OEM's own Android framework
 - Components irrelevant to hardware, such as an added filesystem driver
 - Style-only changes with no behavior change: new code in the wrong style, existing code restyled, lines added or removed, whitespace changes, and switches between tabs and spaces
-- An entire subsystem copied so device-specific changes can live in the copy
+- An entire subsystem copied so a small device-specific change can live in the copy
 - Log prints made more verbose
 - Build-time options added to the code, unused by any shipping device
 - Existing features ignored and reimplemented unnecessarily
-- A full rewrite of an existing path
+- A full rewrite of an existing path to hold a small change
 - Changes for hardware this device does not have
 - Changes for third-party peripherals that are not part of the shipping device, such as a partner dock
 - Whole submodules imported with ODM/OEM additions mixed in, so the device delta cannot be separated from the upstream base
@@ -158,6 +158,9 @@ Large histories full of noise are often clearer to *re-apply as a curated patch 
 - Add config changes as fragments, and include those fragments in the build. Do not edit existing configs directly.
 - Add device-tree changes as overlay `.dtsi` files, and include those files in the device-specific DT. Do not edit existing device trees directly.
 - Guard device-specific code changes, for example `#if defined(CONFIG_MACH_OEM_DEVICE1) || defined(CONFIG_MACH_OEM_DEVICE2)`.
+
+A copied subsystem or a rewritten path is noise when a tarball made it only to hold a small device change. Split the component out when the device delta on it is already large.
+
 - Import a heavily changed component as a separate component. Do not import those changes into the existing component.
 - Import large device-specific functions into a separate source file, and call those functions from the existing file. Do not mix them into existing source files.
 - Organize device-specific components, and rename any whose name is confusing.
