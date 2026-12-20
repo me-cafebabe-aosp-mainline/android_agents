@@ -294,16 +294,14 @@ Components:
 - Health HAL (AOSP example HAL works as fallback)
 - Init and ueventd configuration files
 - Keymaster/KeyMint HAL (AOSP example HAL works as fallback)
-- Memtrack HAL (AOSP example HAL works as fallback) // TODO: really necessary? try without it.
 - OpenGL ES 2.0+ (can use ANGLE to translate from Vulkan)
-- Power HAL (AOSP example HAL works as fallback) // TODO: really necessary? try without it.
+- Power HAL (AOSP example HAL works as fallback)
 - Vulkan (if using the Vulkan renderer)
 
 Permissions (for `/vendor/etc/permissions`):
 - One of the `*_core_hardware.xml` files
 - `android.hardware.wifi.prebuilt.xml`
 - `android.software.credentials.xml`
-- `android.software.midi.xml` // TODO: really necessary? try without it.
 
 Applicable entries above must actually work;
 invalid ones cause boot failures.
