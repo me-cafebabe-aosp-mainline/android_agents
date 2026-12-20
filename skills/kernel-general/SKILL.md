@@ -81,7 +81,7 @@ Conceptual flow:
 - Incomplete trees: Missing specific drivers or submodules
 - No useful history: ACK/SoC/OEM changes flattened into one tree
 - Not bit-identical to the shipped boot image, even when the drop looks "complete"
-- Proprietary DT under `dts/vendor` (or equivalent) with little upstream-style DT alongside it
+- Proprietary DT under `dts/vendor` (or equivalent) which is outside of the kernel tree
 - Build glue aimed at the OEM's internal Android version, not yours
 - Random cherry-picks from upstreams, often without clear reason or commit metadata
 - Leftover code for early engineering device variants (EVT/DVT and similar) that never shipped
