@@ -87,8 +87,7 @@ Conceptual flow:
 - Leftover code for early engineering device variants (EVT/DVT and similar) that never shipped
 - Optimizations written only for the OEM's own Android framework
 - Components irrelevant to hardware, such as an added filesystem driver
-- New code in the wrong style, or existing code restyled with no behavior change
-- Style-only diff noise, such as lines added or removed, whitespace added or removed, and switches between tabs and spaces
+- Style-only changes with no behavior change: new code in the wrong style, existing code restyled, lines added or removed, whitespace changes, and switches between tabs and spaces
 - An entire subsystem copied so device-specific changes can live in the copy
 - Log prints made more verbose
 - Build-time options added to the code, unused by any shipping device
