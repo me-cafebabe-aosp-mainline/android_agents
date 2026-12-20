@@ -8,12 +8,14 @@ description: >-
   Use when classifying or locating an Android kernel tree, maintaining an
   old major, or wiring inline/Kleaf kernel builds.
   Rebasing and OEM tarball intake are kernel-rebasing.
+  Overlay device trees on SoC vendor trees are kernel-making-overlayed-dts.
 ---
 
 # Kernel general
 
 For device kernel bringup and choosing a base kernel, see `device-bringup-overview`.
 For rebasing a device or family kernel, and for OEM tarball intake, see `kernel-rebasing`.
+For device trees kept as overlays on the SoC vendor trees, see `kernel-making-overlayed-dts`.
 
 ## Kernel categories
 

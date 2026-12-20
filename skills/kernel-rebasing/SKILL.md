@@ -14,6 +14,7 @@ description: >-
 
 Move a device or family kernel onto a public ACK plus SoC base.
 Kernel categories, tree paths, and inline builds are `kernel-general`.
+Device trees as overlays on the SoC vendor trees are `kernel-making-overlayed-dts`.
 Choosing a base during bringup is "OSS kernel bringup flow" in `device-bringup-overview`.
 Commit provenance when importing is `general`.
 
@@ -199,8 +200,8 @@ Drop rather than fight:
 - Adapt the device to follow common behaviors and to use common components when possible.
 - Add config changes as fragments, and include those fragments in the build.
   Do not edit existing configs directly.
-- Add device-tree changes as overlay `.dtsi` files,
-  and include those files in the device-specific DT. Do not edit existing device trees directly.
+- Add device-tree changes as overlays on the SoC vendor trees
+  (`kernel-making-overlayed-dts`).
 - Guard device-specific code changes, for example
   `#if defined(CONFIG_MACH_OEM_DEVICE1) || defined(CONFIG_MACH_OEM_DEVICE2)`.
 
