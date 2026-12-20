@@ -153,7 +153,7 @@ Reboot. Init loads the policy from those files at boot.
 A file copied onto the partition is labeled from the policy that is loaded now,
 not from `file_contexts` that is not loaded yet.
 When the new file should have a label from those `file_contexts`,
-push the new file after the new policy is loaded,
+push the new file after the new policy is loaded and run `restorecon` if necessary,
 or set it with `chcon` before the new policy is loaded.
 
 When the set of policy files changes, the build rules change with that set.
