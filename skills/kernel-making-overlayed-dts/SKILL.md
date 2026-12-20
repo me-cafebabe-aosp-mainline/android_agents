@@ -81,6 +81,9 @@ A one-line difference is an override in that device's directory, on the shared n
 It is not a copy of the shared file.
 
 Each subsystem is its own `.dtsi`, included from the device or from the shared file that needs it.
+When that file would hold variants that are never on the board together, such as alternate panels,
+put each variant in its own `.dtsi` under the subsystem.
+The device includes the variant it ships.
 
 ## Enter an existing node by its label
 
