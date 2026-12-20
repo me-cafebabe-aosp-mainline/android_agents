@@ -33,10 +33,10 @@ Do not use a guard to change properties. Change those from the overlay.
 
 ## Keep the overlay tree in its own directory
 
-Put overlay sources in a new directory under the architecture's dts tree.
+Put overlay sources in a new directory.
 Do not add them beside the SoC vendor files.
 
-The files the dts Makefile builds stay at that directory's top.
+The files the dts Makefile builds may stay at that directory's top.
 Fragments go in subdirectories.
 
 A base dtb plus a dtbo splits that directory into `base/` and `dtbo/` before any device directory.
@@ -70,6 +70,7 @@ Keep `model`, `compatible`, and the SoC vendor board-id properties in that top-l
 
 A fragment two devices still share lives in one file, included from each of them.
 Do not copy it into each device directory.
+
 A one-line difference is an override in that device's directory, on the shared node.
 It is not a copy of the shared file.
 
@@ -78,10 +79,10 @@ Each subsystem is its own `.dtsi`, included from the device or from the shared f
 ## Enter an existing node by its label
 
 If the node has a label, amend it with `&label { ... }`.
-If it has none, add a label on the SoC vendor node and use that.
+If it has none, optionally add a label on the SoC vendor node and use that.
 Do not paste a second copy of the node.
 
-Hardware the SoC vendor tree does not describe is a new node under the labeled parent that owns it.
+Hardware the SoC vendor tree does not describe is a new node under the parent that owns it.
 
 Repeat `&label` once per source block.
 Do not mix two sources in one brace block.
@@ -111,11 +112,12 @@ Use `/delete-property/` when the property must be gone.
 
 ## Guards and kernel config in device tree sources
 
-C preprocessor guards are allowed in overlay files, and on SoC vendor includes as above.
+C preprocessor guards are allowed in device tree files.
+
 A per-board choice that is not a `CONFIG_*` option is a macro defined in the top-level file before
 the includes that test it.
 
-The dts preprocessor must see `include/generated/autoconf.h`,
+The dts preprocessor must read `include/generated/autoconf.h`,
 or a `CONFIG_*` guard does not follow the kernel being built.
 
 ## Point includes at the SoC vendor tree
