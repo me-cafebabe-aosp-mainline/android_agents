@@ -132,9 +132,10 @@ Choosing that newer 1+2 is the same judgment as picking a base in the OSS kernel
 ### What to carry, rewrite, or drop
 
 Carry when it still applies:
-- Device and board DTs, early bringup (clk, regulator, machine), and required drivers
-- Device/family defconfig fragments and known-good config deltas
-- Out-of-tree modules that the hardware still needs (paths often move; the *capability* is what you carry)
+- SoC, board, and device DTs, and early bringup (clk, regulator, machine)
+- Defconfigs or config fragments, and known-good config deltas
+- Code changes in the drivers this device uses
+- Unique drivers/modules for the *shipping* device, including out-of-tree modules the hardware still needs (paths often move; the *capability* is what you carry)
 
 Rewrite on the new base when APIs or subsystems moved (common across majors: ION <-> DMA-BUF, SDCardFS -> FUSE, techpack/layout churn, GKI module boundaries).
 
