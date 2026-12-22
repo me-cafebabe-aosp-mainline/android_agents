@@ -118,13 +118,16 @@ Key points from those expectations:
 - Vendor trees must be generated entirely by extraction scripts, not hand-edited.
 - Kernel contributions must avoid speculative backports and performance tweaks.
 
-Once you think you're ready to go, send an email to `devrel@lineageos.org` with the details
-that contain a link to your device's repositories, a description of the device's state,
-and your GitHub and Discord accounts.
+Once you think you're ready to go, file a ticket on
+[devrel-ext](https://github.com/LineageOS/devrel-ext/issues) using the
+"Review submission and fork" template. The template asks for links to your
+device, vendor, and kernel trees on GitHub, links to any Gerrit changes your
+submission depends on, email addresses and GitHub usernames of all maintainers,
+and Discord usernames (you must be in the public Discord server first).
 
 If you're already a maintainer at LineageOS,
 open a ticket on [devrel-int](https://github.com/LineageOS/devrel-int/issues)
-instead of sending an email.
+instead.
 
 If the device submission is approved (usually you will get a response in less than one month),
 make changes to add your device to `lineage_wiki` and `hudson` repositories.
