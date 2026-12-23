@@ -156,7 +156,7 @@ Phone, Redmi, and POCO kernel source is under [MiCode](https://github.com/MiCode
 
 ### Index
 
-`README.md` on that branch is the catalog. One row is one drop.
+`README.md` on the `README` branch is the catalog. One row is one drop.
 
 | Column | Meaning |
 |--------|---------|
