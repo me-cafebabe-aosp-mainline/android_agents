@@ -42,6 +42,8 @@ Section labels are short noun phrases (`# Audio`). Put the explanation in commen
 
 ## Headers
 
+Don't modify the copyright/license header for imported source files, even if it has none.
+
 Copy the copyright/license header from an existing file in the same directory.
 
 If this is the first file, use SPDX with this project's copyright holder:
