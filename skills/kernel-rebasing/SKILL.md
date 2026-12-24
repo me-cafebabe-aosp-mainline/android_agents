@@ -229,6 +229,7 @@ Drop rather than fight:
 
 Import in this order, so a later slice can depend on an earlier one:
 - Platform Kconfig
+- defconfigs and config fragments
 - `drivers/of`
 - Device trees
 - Early kernel setup
