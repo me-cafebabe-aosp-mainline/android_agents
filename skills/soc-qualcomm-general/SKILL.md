@@ -252,6 +252,13 @@ Upgrades usually show up on some low-end SoCs, probably because those SoCs are u
 - Display stack: MDSS (fbdev) -> DRM stack, since the Snapdragon 845 generation
 - Wi-Fi: `prima` / `pronto` -> `qcacld`, since the Snapdragon 820 generation // FIXME
 
+In the Qualcomm BSP, techpack driver repos sync to `vendor/qcom/opensource/*-kernel`
+and are symlinked into `techpack/*` in the kernel repo.
+The vendor device-tree repo syncs to `vendor/qcom/proprietary/devicetrees`
+and is symlinked into `arch/arm64/boot/dts/vendor`.
+The same layout is in `kernel-general`.
+Extracting a device delta from an OEM drop that flattened those trees is `kernel-rebasing`.
+
 ## Common Qualcomm-specific disk partitions
 
 - `abl`: Android bootloader in the Qualcomm EFI bootloader stack
