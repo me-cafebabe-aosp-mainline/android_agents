@@ -184,7 +184,8 @@ Phone, Redmi, and POCO kernel source is under [MiCode](https://github.com/MiCode
 
 ### Which drops exist
 
-- Most devices have a row. No row means no published drop.
+- Most devices have a row. No row means that board has no drop of its own.
+  Its sources may still live in a sibling's drop.
 - The table lags the launch. A phone can be on sale with no branch yet.
 - The next Android letter is a new branch when Xiaomi publishes one (`cepheus-p-oss`, then `cepheus-q-oss`). Many devices stay on the first drop.
 - Commits titled "Updating kernel opensource" belong to that same drop.
