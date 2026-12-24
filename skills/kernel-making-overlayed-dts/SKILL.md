@@ -113,6 +113,19 @@ In a `/plugin/` file, write `&label { ... }` the same way.
 dtc turns that reference into a fragment.
 Leave `fragment@N`, `target`, and `__overlay__` for dtc to generate.
 
+## A newer dtc rejects what a flat build tolerated
+
+Building the device tree as an overlay with the current dtc can fail
+where the OEM's older or flat build passed.
+
+When one `&label` block appears twice, or a node sets a property twice,
+the overlay dtc merges them into one fragment and errors
+`duplicate_property_names`. A flat dtc kept the last value.
+
+Reconcile to that flat result. Fold the repeated `&label` blocks into one,
+and remove the earlier copy of a duplicated property,
+so the merged node equals the flat build.
+
 ## Name the source of a block
 
 Put one comment line immediately above the block.
