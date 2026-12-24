@@ -200,6 +200,13 @@ Phone, Redmi, and POCO kernel source is under [MiCode](https://github.com/MiCode
 
 Xiaomi's own delta is usually one commit, `Kernel: Xiaomi kernel changes for ...`, sometimes plus a small fixup. Xiaomi publishes no development history. History under that commit is the public base.
 
+A drop usually ships the device trees for every board on its BSP branch.
+The device-specific drivers and the defconfig usually cover only the named board
+and the siblings that share its hardware.
+A board's own driver, such as its touch panel, charger, or camera,
+comes from that board's own drop.
+Enumerate what each board uses from its device tree, then pull the matching drops.
+
 Xiaomi cleans the tree before publishing:
 
 - The source the shipping kernel was built from can be missing.
