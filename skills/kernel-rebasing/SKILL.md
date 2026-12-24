@@ -220,6 +220,10 @@ Drop rather than fight:
 - OEM kernel hacks that only existed to paper over a bad userspace
 - Stale build glue that the new tree or inline/Kleaf setup replaces
 
+A shipping ODM/OEM device uses that vendor's own display and touch panels.
+Panel drivers inherited from SoC vendor engineering devices are usually leftovers.
+Drop them unless this device still uses those panels.
+
 ## Keep the device delta maintainable
 
 - Adapt the device to follow common behaviors and to use common components when possible.
