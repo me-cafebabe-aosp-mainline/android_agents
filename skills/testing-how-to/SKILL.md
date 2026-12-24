@@ -6,13 +6,15 @@ description: >-
   building only the modules under test, adb push, init stop and start,
   APEX install, read-write remounts, temporary tmpfs and overlay mounts,
   serving a USB adb device from a host adb server on the network
-  (adb -a), and flashing a VM with fastboot over IPv4. Use when testing
-  on a device or VM, reading logcat, pushing a file with adb, remounting
-  a partition, installing an APEX, restarting an init service, trying a
-  file from tmpfs, connecting adb over vsock, starting adb with -a,
-  reaching a USB device through adb -H, flashing the VM with fastboot,
-  changing SELinux mode temporarily, reading or setting properties,
-  or when the user runs /testing-how-to.
+  (adb -a), flashing a VM with fastboot over IPv4, and repacking a boot
+  image to edit boot parameters. Use when testing on a device or VM,
+  reading logcat, pushing a file with adb, remounting a partition,
+  installing an APEX, restarting an init service, trying a file from
+  tmpfs, connecting adb over vsock, starting adb with -a, reaching a USB
+  device through adb -H, flashing the VM with fastboot, changing SELinux
+  mode temporarily, reading or setting properties, testing a boot
+  parameter without rebuilding or flashing, or when the user runs
+  /testing-how-to.
 ---
 
 # Testing how-to
@@ -188,6 +190,57 @@ To read properties:
 To set properties temporarily: `setprop <property> <value>`.
 
 To set properties on `build.prop` files: Remount the backing partition as read-write, and edit the file.
+
+## Testing boot parameter changes without rebuilding or flashing
+
+Boot parameters are baked into the boot images at build time from board variables such as
+`BOARD_KERNEL_CMDLINE` and `BOARD_BOOTCONFIG`; the bootloader only appends its own,
+such as the slot suffix and the verified boot state.
+Editing those build variables costs an image rebuild.
+To try a parameter change once, edit the built image instead,
+and boot it from RAM without flashing it.
+
+`fastboot boot <boot.img>` downloads the image and boots it directly,
+writing nothing to any partition.
+The next regular reboot is back to the flashed content, so an experiment needs no restore step.
+It needs an unlocked bootloader: a patched or repacked image no longer matches its AVB hash,
+which only an unlocked bootloader tolerates.
+
+When only the kernel command line of boot.img changes, skip the repack and override it at boot time:
+
+```bash
+fastboot boot boot.img --cmdline="<original command line> <new parameter>"
+```
+
+`--cmdline` replaces the whole command line field in the boot image header in memory,
+so the original parameters must be included as well; `unpack_bootimg` prints them.
+The override fails when it does not fit the field, 512 bytes on header v2 and 1536 on v3 and up,
+and on header v2 it leaves the tail of a longer original command line untouched in the extra field.
+
+To edit any other boot parameter, repack with `unpack_bootimg`
+and `mkbootimg` from `system/tools/mkbootimg`, which the build also installs under
+`out/host/linux-x86/bin/`:
+
+```bash
+unpack_bootimg --boot_img boot.img --out boot --format=mkbootimg
+```
+
+The output is the mkbootimg argument list that reconstructs the image.
+Edit the arguments, for example `--cmdline`, then run them with an output file added:
+
+```bash
+mkbootimg <edited arguments> --output boot-repacked.img
+fastboot boot boot-repacked.img
+```
+
+On GKI devices the parameters are split across images: boot.img holds the GKI command line,
+while vendor_boot.img holds the vendor command line and the bootconfig.
+`fastboot boot` and `--cmdline` only reach boot.img. Init imports `androidboot.*`
+parameters from both the kernel command line and the bootconfig into `ro.boot.*`
+properties, so injecting a new `androidboot.`
+parameter through the boot.img command line still works on a bootconfig device.
+When the same key comes from several sources, the first one set wins, in the order: device tree,
+bootconfig, kernel command line.
 
 ## Testing in a libvirt QEMU virtual machine
 
