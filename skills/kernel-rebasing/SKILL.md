@@ -337,7 +337,3 @@ The layout is in `kernel-general` and `soc-qualcomm-general`.
 If the kernel-repo portion of an OEM drop contains a whole techpack module
 or a whole vendor device-tree directory, import those changes onto the matching
 version of the matching repos, then extract the device delta.
-
-An OEM dump of those vendor device trees is still proprietary BSP material.
-Publication by an OEM is a source for the delta, not a license to republish
-those trees.
