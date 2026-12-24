@@ -210,9 +210,12 @@ scheme.
 
 ## Avoid the build stopping right after an error
 
-Pass `-k 0` to `make`, `m`, or `mka` command,
+Pass `-k 0` to `make`, `m`, or `mka` for the AOSP build,
 so that the build system continues building the
 remaining buildable targets when an error occurs.
+That flag is for the AOSP ninja or siso wrapper.
+A plain sub-make, such as an inline kernel `make`, parses `0` as a target
+and fails. Use plain `-k` there.
 
 ## The build output
 
