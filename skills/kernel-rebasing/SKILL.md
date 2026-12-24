@@ -211,8 +211,9 @@ Still read them. Do not drop them unread.
 Do not drop a driver from its name alone.
 Check whether this device uses it, for example in the device trees.
 
-Keep Makefile `obj` order when a later driver depends on hardware state,
-or on procfs or sysfs entries, left by the driver loaded before it.
+Keep Makefile `obj` order, and GKI `modules.load` or `modules.order`,
+when a later driver depends on hardware state, or on procfs or sysfs
+entries, left by the driver loaded before it.
 
 Rewrite on the new base when APIs or subsystems moved (common across majors:
 ION <-> DMA-BUF, SDCardFS -> FUSE, techpack/layout churn, GKI module boundaries).
