@@ -224,6 +224,33 @@ A shipping ODM/OEM device uses that vendor's own display and touch panels.
 Panel drivers inherited from SoC vendor engineering devices are usually leftovers.
 Drop them unless this device still uses those panels.
 
+## Import the device delta in dependency order
+
+Import in this order, so a later slice can depend on an earlier one:
+- Platform Kconfig
+- `drivers/of`
+- Device trees
+- Early kernel setup
+- CPU
+- `drivers/clk`
+- GPIO and pinctrl
+- Regulator
+- Serial
+- Storage
+- Thermal
+- Other SoC changes
+- Power supply
+- USB
+- Other PMIC changes
+- Firmware
+- I2C and SPI
+- Backlight
+- Display
+- Touchscreen
+- Audio
+- Camera
+- Everything else
+
 ## Keep the device delta maintainable
 
 - Adapt the device to follow common behaviors and to use common components when possible.
