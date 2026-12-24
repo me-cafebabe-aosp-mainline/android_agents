@@ -259,7 +259,7 @@ Import in this order, so a later slice can depend on an earlier one:
 - Add device-tree changes as overlays on the SoC vendor trees
   (`kernel-making-overlayed-dts`).
 - Guard device-specific code changes, for example
-  `#if defined(CONFIG_MACH_OEM_DEVICE1) || defined(CONFIG_MACH_OEM_DEVICE2)`.
+  `#if IS_ENABLED(CONFIG_MACH_OEM_DEVICE1) || IS_ENABLED(CONFIG_MACH_OEM_DEVICE2)`.
 
 A full rewrite, a copied subsystem, or a reimplementation from a tarball is handled in
 "Repair a rewrite, a copied subsystem, or a reimplementation".
