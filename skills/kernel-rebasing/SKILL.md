@@ -216,7 +216,7 @@ when a later driver depends on hardware state, or on procfs or sysfs
 entries, left by the driver loaded before it.
 
 Rewrite on the new base when APIs or subsystems moved (common across majors:
-ION <-> DMA-BUF, SDCardFS -> FUSE, techpack/layout churn, GKI module boundaries).
+ION <-> DMA-BUF, techpack/layout churn, GKI module boundaries).
 
 Work on one subsystem at a time.
 
