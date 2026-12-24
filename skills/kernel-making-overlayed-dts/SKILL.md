@@ -165,8 +165,12 @@ A quoted `#include` is searched in the directory of the file that contains it,
 then in `scripts/dtc/include-prefixes`.
 
 Each entry under `scripts/dtc/include-prefixes` is a symlink to a device tree directory.
-Point a symlink there when the file to include is in an upper directory.
-Write that include as `#include "<name>/..."`, with no `../` in the path.
+The per-arch symlink is already there, for example `arm64` to `arch/arm64/boot/dts`.
+An overlay under that arch can include a SoC-vendor file through that existing
+symlink. Write that include as `#include "<arch>/..."`, with no `../` in the path.
+
+Point a new symlink there only when the same upper directory is included often
+enough to want a short name.
 
 ## Prove the overlay matches the OEM drop
 
