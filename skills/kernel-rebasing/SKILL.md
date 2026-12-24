@@ -5,7 +5,7 @@ description: >-
   Covers OEM or ODM tarball intake, reading a vendor-drop commit one
   slice at a time, what to carry, rewrite, or drop, the order to import
   that delta, keeping it maintainable, community trees as references,
-  Qualcomm techpack and vendor device-tree layout, and keeping a GKI
+  restoring Qualcomm techpack and vendor device-tree repos, and keeping a GKI
   image update separate from the device rebase. Use when importing an
   OEM kernel tarball, splitting a vendor-drop commit, rebasing or
   updating a device kernel, or cleaning a device delta.
@@ -315,25 +315,15 @@ from the OEM device delta.
 Keep the OEM driver interface as the device delta.
 Later community refactors are optional follow-up work.
 
-## Qualcomm techpack modules and vendor device trees sit outside the kernel repo
+## Restore Qualcomm techpack and vendor device-tree repos before extracting the delta
 
-Starting with the `msm-4.9` kernel, Qualcomm moved whole subsystem drivers,
-for example audio, into out-of-tree repositories.
-Starting with the `msm-4.19` kernel, vendor device trees moved into a repository
-that belongs to the proprietary BSP.
-
-In the Qualcomm BSP, those driver repos sync to `vendor/qcom/opensource/*-kernel`
-and are symlinked into `techpack/*` in the kernel repo.
-The vendor device-tree repo syncs to `vendor/qcom/proprietary/devicetrees`
-and is symlinked into `arch/arm64/boot/dts/vendor`.
-
-Qualcomm does not publish the vendor device trees.
-Some OEMs, for example Motorola, publish those trees with commit history,
-together with the device delta, in the device OSS release.
-
-The community usually prefers these repos as subtrees inside the kernel repo,
-so one kernel repo is enough to carry.
+Qualcomm techpack modules and vendor device trees sit outside the kernel repo.
+The layout is in `kernel-general` and `soc-qualcomm-general`.
 
 If the kernel-repo portion of an OEM drop contains a whole techpack module
 or a whole vendor device-tree directory, import those changes onto the matching
 version of the matching repos, then extract the device delta.
+
+An OEM dump of those vendor device trees is still proprietary BSP material.
+Publication by an OEM is a source for the delta, not a license to republish
+those trees.
