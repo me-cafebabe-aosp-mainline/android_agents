@@ -66,7 +66,7 @@ Some Chinese blogs list more of these terms.
 - SoC part-name style evolved as `msm89XX` -> `sdmXXX` -> `smXXXX`.
 - For part names that start with `apq` or `msm`, the digits after the prefix do not tell you the series, family, or generation.
 - For part names that start with `sdm` or `sm`, the first digit is the series. For example, `sm4xxx` is a Snapdragon 4 series SoC.
-- For part names that start with `sm`, the second digit is the generation. For example, `sm6150`, `sm7150`, and `sm8150` are the same generation. They are different series and families, but they share similar technologies and software versions.
+- For part names that start with `sm`, the second digit is usually the generation. For example, `sm6150`, `sm7150`, and `sm8150` are the same generation. They are different series and families, but they share similar technologies and software versions. `sm6115` and `sm6225` are exceptions.
 - For part names that start with `sm`, the last two digits identify the variant in that generation. `50` is usually the original variant. For example, `sm7225` and `sm7250` belong to the same family and generation, and so do `sm8450` and `sm8475`.
 - For three-digit market names, used before the `Snapdragon X Gen Y` format, the original variant usually ends in 5, and an upgraded variant adds 5 to that number. For example, Snapdragon 850 is an upgrade of 845, and 870 is an upgrade of 865.
 - Legacy family market names do not map onto `sdm` part names. For example, treating Snapdragon 430 (`msm8937`) as `sdm435` is invalid.
