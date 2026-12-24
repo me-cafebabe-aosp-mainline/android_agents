@@ -29,8 +29,8 @@ Prefer rebasing device (or family) commits onto a newer base over merging the ne
 Do not merge a higher major kernel version onto a lower major "stable" branch.
 Retarget the branch to the new major instead.
 
-Replay the kept delta one slice at a time, each slice in its own commit.
-Prefer that over growing commits on top of the raw import forever.
+After intake, curate the kept delta by slice.
+That procedure is "Read the vendor drop one slice at a time".
 
 ## Prove the drop, then keep it as a snapshot
 
@@ -54,6 +54,7 @@ not the day-to-day tree.
 ## A blind import may come first
 
 It is fine to import the drop blindly first, then do fixup and cleanup later.
+Do not stay on that raw import. Curate it by slice afterwards.
 
 ## Replay the device delta onto ACK plus the SoC tree
 
@@ -68,8 +69,8 @@ A rebase takes layer 4, and only the still-useful parts of layer 3,
 and replays them onto a newer layer 1+2.
 Kernel version, ACK-like markers, SoC defconfig/techpack layout, and DT style point at an ACK + SoC
 generation. Use that to pick the public 1+2 base, not to stay on the dump.
-Choosing that newer 1+2 is the same judgment as picking a base in the OSS kernel bringup flow:
-Android platform fit, tree quality, and driver similarity.
+Choosing that newer 1+2 uses the same judgment as "OSS kernel bringup flow"
+in `device-bringup-overview`.
 
 ## Check sibling device branches for a family kernel
 
@@ -119,7 +120,7 @@ one defconfig or fragment, one driver directory.
 A DT, a defconfig fragment, and a driver are one slice when the names show one feature.
 A directory whose name list is still many components is not a slice yet.
 Go one level down, and commit only then. Each split commit says it was split from that tag.
-The tag remains the OEM snapshot. The split commits are not the OEM's history.
+The split commits are not the OEM's history.
 
 After the split, the small commit's own file list is the scope of that slice.
 Judge it with "Carry, rewrite, or drop", with "Leave these changes out of the device delta",
@@ -209,26 +210,11 @@ A rewrite, a copied subsystem, or a reimplementation is handled in
 Carry when it still applies:
 - SoC, board, and device DTs, and early bringup (clk, regulator, machine)
 - Defconfigs or config fragments, and known-good config deltas
-- Code changes in the drivers this device uses
+- Code changes in the drivers this device uses,
+  especially in the audio, camera, and display stacks
 - Unique drivers/modules for the *shipping* device,
   including out-of-tree modules the hardware still needs (paths often move;
   the *capability* is what you carry)
-
-Do not ignore code changes inside drivers that already exist.
-This is especially important for the audio, camera, and display stacks.
-
-## Reconcile OEM edits to drivers the base already has
-
-Split the delta into drivers the new base lacks, and drivers it already has.
-Import a missing driver. Do not import the OEM's older copy of a driver
-the base already carries. That copy downgrades the base.
-
-Isolate the OEM's real change, then apply it to the base's newer file
-as a guarded, additions-only edit.
-When the drop flattened a whole subsystem, diff the drop's copy against
-the same upstream baseline the OEM started from, then carry only that
-difference.
-"Favor the side that owns the file" still decides conflicts.
 
 ODM/OEM edits to SoC components they barely customize, such as the GPU,
 are usually optimizations and often optional.
@@ -256,6 +242,19 @@ Drop rather than fight:
 - Changes listed in "Leave these changes out of the device delta"
 - OEM kernel hacks that only existed to paper over a bad userspace
 - Stale build glue that the new tree or inline/Kleaf setup replaces
+
+## Reconcile OEM edits to drivers the base already has
+
+Split the delta into drivers the new base lacks, and drivers it already has.
+Import a missing driver. Do not import the OEM's older copy of a driver
+the base already carries. That copy downgrades the base.
+
+Isolate the OEM's real change, then apply it to the base's newer file
+as a guarded, additions-only edit.
+When the drop flattened a whole subsystem, diff the drop's copy against
+the same upstream baseline the OEM started from, then carry only that
+difference.
+"Favor the side that owns the file" still decides conflicts.
 
 ## Import the device delta in dependency order
 
@@ -303,9 +302,6 @@ a new component. Only code formatting is allowed there.
   `IS_ENABLED()` is still the kernel test if that option ever becomes a tristate.
   Ideally, these should only show up as additions on `git diff`, not deletions.
 
-A full rewrite, a copied subsystem, or a reimplementation from a tarball is handled in
-"Repair a rewrite, a copied subsystem, or a reimplementation".
-
 - When you add a heavily changed component, import it as a separate component.
   Do not import those changes into the existing component.
 - Import large device-specific functions into a separate source file,
@@ -349,10 +345,8 @@ Keep those updates separate, and test the ABI surface explicitly.
 Community trees often refactor interfaces that ODM/OEM drivers expose,
 and sometimes reimplement those pieces.
 
-When you use a community kernel as a reference, separate those later changes
-from the OEM device delta.
-Keep the OEM driver interface as the device delta.
-Later community refactors are optional follow-up work.
+When you use a community kernel as a reference, keep the OEM driver interface
+as the device delta. Later community refactors are optional follow-up work.
 
 ## Restore Qualcomm techpack and vendor device-tree repos before extracting the delta
 
