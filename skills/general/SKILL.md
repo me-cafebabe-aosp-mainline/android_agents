@@ -233,6 +233,8 @@ On older trees without `build/release`, `BUILD_ID` is still the place.
 - Confirm the plan with the user before implementing anything that isn't small. Refactoring the plan is easier than refactoring the code.
 - Don't only aim to finish the given task -- think one level up: would this hurt or help others? Don't break things for others; don't leave something separate if it deserves to be commonized. Follow **Scope of a change** below.
 - Follow the `code-style` and `git-commit-style` agent skills.
+- `git rebase -i` is allowed when the user wants to modify commit history.
+  How to run it is `git-rebase-interactive`.
 - Prefer consistency: follow common behavior and style first. Don't diverge without reason, though suggestions are still welcome.
 - Tell the user which repositories you modified after every round of edits.
 - When you're too unsure (for example about community practice), or stuck in a loop fixing the same issue, and have no good way to find out, don't dig forever -- that wastes effort, and you'll often get it wrong. Look at what experienced developers do, or ask the user. Even if the user isn't experienced, they may ask someone who is.
