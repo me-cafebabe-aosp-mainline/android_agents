@@ -51,6 +51,10 @@ Prefer moving unique device work onto a clearly redistributable public base.
 Once the public-base tree builds and boots, the OEM drop is reference material,
 not the day-to-day tree.
 
+## A blind import may come first
+
+It is fine to import the drop blindly first, then do fixup and cleanup later.
+
 ## Replay the device delta onto ACK plus the SoC tree
 
 Most Android device kernels are layered roughly like this (bottom -> top):
