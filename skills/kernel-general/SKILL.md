@@ -74,6 +74,22 @@ so one kernel repo is enough to carry.
 Extracting a device delta from an OEM drop that flattened those trees
 is `kernel-rebasing`.
 
+## An OEM driver pack under techpack needs a global include path
+
+To keep OEM drivers self-contained, put them in a new `techpack/<name>/`
+that mirrors the in-tree layout.
+`techpack/Kbuild` globs `techpack/*/` into the build.
+A multi-level `obj-$(CONFIG_...) += drivers/<subsys>/<leaf>/` descent works.
+
+The pack's own `<linux/...>` headers need the pack's `include/` on the global
+include path. Add `-I$(srctree)/techpack/<name>/include` to `LINUXINCLUDE`
+in the top-level Makefile.
+A `LINUXINCLUDE +=` or `subdir-ccflags-y` inside the pack's Makefile does not
+reach a multi-level-descended leaf.
+
+Keep infrastructure drivers before the drivers that register with them
+in the pack's `obj-*` order. Built-in init follows that order.
+
 ## Keeping deprecated kernels alive
 
 In addition to "Minimal kernel requirements" in `device-bringup-overview`:
