@@ -212,6 +212,19 @@ Carry when it still applies:
 Do not ignore code changes inside drivers that already exist.
 This is especially important for the audio, camera, and display stacks.
 
+## Reconcile OEM edits to drivers the base already has
+
+Split the delta into drivers the new base lacks, and drivers it already has.
+Import a missing driver. Do not import the OEM's older copy of a driver
+the base already carries. That copy downgrades the base.
+
+Isolate the OEM's real change, then apply it to the base's newer file
+as a guarded, additions-only edit.
+When the drop flattened a whole subsystem, diff the drop's copy against
+the same upstream baseline the OEM started from, then carry only that
+difference.
+"Favor the side that owns the file" still decides conflicts.
+
 ODM/OEM edits to SoC components they barely customize, such as the GPU,
 are usually optimizations and often optional.
 Still read them. Do not drop them unread.
