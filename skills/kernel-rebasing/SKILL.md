@@ -309,3 +309,26 @@ and sometimes reimplement those pieces.
 
 When you use a community kernel as a reference, separate those later changes
 from the OEM device delta.
+
+## Qualcomm techpack modules and vendor device trees sit outside the kernel repo
+
+Starting with the `msm-4.9` kernel, Qualcomm moved whole subsystem drivers,
+for example audio, into out-of-tree repositories.
+Starting with the `msm-4.19` kernel, vendor device trees moved into a repository
+that belongs to the proprietary BSP.
+
+In the Qualcomm BSP, those driver repos sync to `vendor/qcom/opensource/*-kernel`
+and are symlinked into `techpack/*` in the kernel repo.
+The vendor device-tree repo syncs to `vendor/qcom/proprietary/devicetrees`
+and is symlinked into `arch/arm64/boot/dts/vendor`.
+
+Qualcomm does not publish the vendor device trees.
+Some OEMs, for example Motorola, publish those trees with commit history,
+together with the device delta, in the device OSS release.
+
+The community usually prefers these repos as subtrees inside the kernel repo,
+so one kernel repo is enough to carry.
+
+If the kernel-repo portion of an OEM drop contains a whole techpack module
+or a whole vendor device-tree directory, import those changes onto the matching
+version of the matching repos, then extract the device delta.
