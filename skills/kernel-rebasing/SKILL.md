@@ -149,6 +149,7 @@ stays in this session.
   so the device delta cannot be separated from the upstream base
 - Build-time options the shipping device needs that stay at the OEM's internal default,
   or that are enabled only in a defconfig you are not building
+- Some files use CR/LF line endings wrongly, so run `dos2unix` on them
 
 ## Leave these changes out of the device delta
 
