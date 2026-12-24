@@ -6,15 +6,16 @@ description: >-
   building only the modules under test, adb push, init stop and start,
   APEX install, read-write remounts, temporary tmpfs and overlay mounts,
   serving a USB adb device from a host adb server on the network
-  (adb -a), flashing a VM with fastboot over IPv4, and repacking a boot
-  image to edit boot parameters. Use when testing on a device or VM,
+  (adb -a), flashing a VM with fastboot over IPv4, repacking a boot
+  image to edit boot parameters, and the androidboot.boot_timeout boot
+  monitor. Use when testing on a device or VM,
   reading logcat, pushing a file with adb, remounting a partition,
   installing an APEX, restarting an init service, trying a file from
   tmpfs, connecting adb over vsock, starting adb with -a, reaching a USB
   device through adb -H, flashing the VM with fastboot, changing SELinux
   mode temporarily, reading or setting properties, testing a boot
-  parameter without rebuilding or flashing, or when the user runs
-  /testing-how-to.
+  parameter without rebuilding or flashing, debugging a hung boot,
+  or when the user runs /testing-how-to.
 ---
 
 # Testing how-to
@@ -241,6 +242,46 @@ properties, so injecting a new `androidboot.`
 parameter through the boot.img command line still works on a bootconfig device.
 When the same key comes from several sources, the first one set wins, in the order: device tree,
 bootconfig, kernel command line.
+
+## Making a hung boot panic with androidboot.boot_timeout
+
+A lockup early in boot leaves the device stuck with no new logs,
+before RescueParty's bootloop detection can act.
+The boot parameter `androidboot.boot_timeout=<seconds>`,
+which init exposes as the `ro.boot.boot_timeout` property,
+makes second-stage init run a boot monitor that turns such a hang into a kernel panic.
+It is implemented in `SecondStageBootMonitor()` in `system/core/init/init.cpp`.
+
+The monitor:
+
+- Runs only on debuggable builds, where `ro.debuggable` is true.
+- Waits for `sys.boot_completed` to become `1`. The deadline is the given number of seconds after
+  kernel boot, not after init started, so a value lower than the time a normal boot needs panics
+  even a working boot.
+- On timeout, waits 200 ms for logs to flush, then triggers a kernel panic by writing `c` to
+  `/proc/sysrq-trigger`.
+- Skips recovery boots, where `sys.boot_completed` is never set.
+
+The panic makes the hang debuggable: the kernel log around it lands in pstore/ramoops when the
+device has it, readable from `/sys/fs/pstore/` after a reboot,
+and the device reboots by itself when the kernel panic timeout is set,
+such as through the `panic=` boot parameter.
+Inject the parameter through the boot image as described above; upstream tries values like 30
+and 180 seconds, and some bootloaders accept appending it without touching the image,
+for example Pixel's `fastboot oem cmdline set androidboot.boot_timeout=30`.
+
+Where the panic reboot lands is decided by the device kernel's reset driver under
+`drivers/power/reset`, not by init.
+A panic notifier there marks the reboot as caused by a panic,
+and the restart handler programs the reboot target that the bootloader reads.
+Devices launched with Android generally support configuring that target in the driver,
+where it is normally hardcoded.
+Stock Qualcomm `msm-poweroff.c`, for example, sends panic reboots to download mode (EDL). When
+debugging a boot hang, adjust the panic target so the device lands where it can be inspected,
+such as recovery or the bootloader, instead of EDL or looping back into the same broken boot.
+
+When the panic target is a normal reboot, each panic consumes one unsuccessful boot attempt in the
+bootloader's A/B retry logic: repeated timeouts can exhaust the slot retry count and switch slots.
 
 ## Testing in a libvirt QEMU virtual machine
 
