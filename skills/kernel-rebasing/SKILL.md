@@ -166,6 +166,15 @@ stays in this session.
 - Changes for third-party peripherals that are not part of the shipping device,
   such as a partner dock
 
+Usually drop changes under these paths:
+- `fs`, except `fs/pstore/`
+- `kernel/sched`
+- `mm`
+- `net`
+
+Usually drop changes to these components:
+- Android Binder
+
 ## Repair a rewrite, a copied subsystem, or a reimplementation
 
 - A full rewrite of an existing path. Import that rewrite under a different name.
