@@ -54,6 +54,12 @@ Do not add a third top-level directory that mixes base and dtbo fragments.
 When there is no dtbo, the device directories sit directly under the overlay directory,
 with the shared fragments beside them.
 
+When the device adds only a dtbo on top of an unchanged SoC-vendor base dtb,
+there is no `base/` side. Put each device directory directly under the overlay
+directory, with the shared dtbo fragments beside them.
+Do not invent an empty `base/`.
+The dts Makefile maps each dtbo to the SoC base blobs with `<name>.dtbo-base`.
+
 Build the same products the OEM drop built.
 A base plus a dtbo is not a substitute for one flattened blob, or the reverse.
 
