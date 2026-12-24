@@ -310,6 +310,8 @@ and sometimes reimplement those pieces.
 
 When you use a community kernel as a reference, separate those later changes
 from the OEM device delta.
+Keep the OEM driver interface as the device delta.
+Later community refactors are optional follow-up work.
 
 ## Qualcomm techpack modules and vendor device trees sit outside the kernel repo
 
