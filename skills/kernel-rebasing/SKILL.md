@@ -164,6 +164,8 @@ stays in this session.
 - Build-time options added to the code, unused by any shipping device
 - Components added only for debugging
 - Changes for hardware this device does not have
+- Display and touch panel drivers inherited from SoC vendor engineering devices,
+  unless this device still uses those panels
 - Changes for third-party peripherals that are not part of the shipping device,
   such as a partner dock
 
@@ -220,10 +222,6 @@ Drop rather than fight:
 - Changes listed in "Leave these changes out of the device delta"
 - OEM kernel hacks that only existed to paper over a bad userspace
 - Stale build glue that the new tree or inline/Kleaf setup replaces
-
-A shipping ODM/OEM device uses that vendor's own display and touch panels.
-Panel drivers inherited from SoC vendor engineering devices are usually leftovers.
-Drop them unless this device still uses those panels.
 
 ## Import the device delta in dependency order
 
