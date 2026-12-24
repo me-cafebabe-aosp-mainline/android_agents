@@ -151,6 +151,7 @@ stays in this session.
 - Build-time options the shipping device needs that stay at the OEM's internal default,
   or that are enabled only in a defconfig you are not building
 - Some files use CR/LF line endings wrongly, so run `dos2unix` on them
+- A UTF-8 BOM, UTF-16, or a flipped executable bit on some files
 
 ## Leave these changes out of the device delta
 
