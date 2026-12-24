@@ -22,6 +22,12 @@ Contribute content when you have the knowledge to fill them.
 
 ## Documentation in mainline device trees
 
+## Getting external patches for mainline device trees
+
+Two places: LineageOS, and the forks of our repos visible from GitHub.
+
+## How to add and maintain upstream repositories
+
 ## Guidelines for maintaining mainline HALs and other components
 
 - Follow guidelines in `general` skill
