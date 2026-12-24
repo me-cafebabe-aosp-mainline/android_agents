@@ -261,6 +261,8 @@ Import in this order, so a later slice can depend on an earlier one:
   (`kernel-making-overlayed-dts`).
 - Guard device-specific code changes, for example
   `#if IS_ENABLED(CONFIG_MACH_OEM_DEVICE1) || IS_ENABLED(CONFIG_MACH_OEM_DEVICE2)`.
+  `CONFIG_MACH_*` is usually bool, so `defined()` and `IS_ENABLED()` match today.
+  `IS_ENABLED()` is still the kernel test if that option ever becomes a tristate.
 
 A full rewrite, a copied subsystem, or a reimplementation from a tarball is handled in
 "Repair a rewrite, a copied subsystem, or a reimplementation".
