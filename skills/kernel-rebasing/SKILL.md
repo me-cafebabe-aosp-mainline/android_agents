@@ -125,8 +125,6 @@ diff.
 Record the path, the decision, and the commit that landed it in the handover notes `general` asks
 for, outside the kernel repo. The next pass starts from those notes and the next untouched slice.
 
-Format the imported code in its own commit, from the replayed result.
-
 Not every agent can launch a subagent.
 Do this work in the current session when it cannot: finish one slice, write the decision down,
 then open the next.
@@ -258,6 +256,11 @@ Import in this order, so a later slice can depend on an earlier one:
 - Audio
 - Camera
 - Everything else
+
+## The commit that introduces a new component stays that component
+
+Do not mix build fixes or behavioral changes into the commit that introduces
+a new component. Only code formatting is allowed there.
 
 ## Keep the device delta maintainable
 
