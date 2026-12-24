@@ -91,7 +91,7 @@ Pure AOSP does not support building kernels inline;
 it only accepts kernels built with its dedicated kernel build system.
 
 CodeLinaro keeps most of the inline kernel build rules in `AndroidKernel.mk` at the root of its
-kernel trees.
+kernel trees, it's normally unused for custom ROMs.
 
 For LineageOS-based distributions, see `vendor/<distribution>/{build,config}/` for the inline kernel
 build rules.
