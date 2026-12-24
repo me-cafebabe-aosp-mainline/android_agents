@@ -80,6 +80,17 @@ In addition to "Minimal kernel requirements" in `device-bringup-overview`:
 
 - Bring compatibility fixes for latest Clang/LLVM toolchain, device-tree compiler, OpenSSL library,
   and other build dependencies.
+  Current clang rejects constructs an older OEM toolchain allowed. Expect, per driver:
+  - `-Wstrict-prototypes`: a definition with an empty `()` parameter list. Write `(void)`.
+  - `-Wpointer-to-int-cast`: a truncating `(int)ptr`. Print the pointer with `%p`,
+    or cast to `uintptr_t`.
+  - `-Wfortify-source`: `snprintf`, `sscanf`, or `strlcpy` given the source size
+    or `PAGE_SIZE` for a smaller fixed destination. Pass `sizeof(dest)`.
+    Fix only the flagged sites. A sysfs `.show` callback may pass `PAGE_SIZE`
+    with a `char *buf`.
+  - `-Wimplicit-int`: a declaration missing its type. Add the type.
+  These are toolchain-compat fixes, not behavior changes.
+  Keep them out of the import commit.
 - Bring CVE fixes from a supported ACK branch.
 - Take SLTS updates from organizations such as CIP and OpenELA.
 
