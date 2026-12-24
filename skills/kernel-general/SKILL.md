@@ -113,3 +113,12 @@ build system during build bootstrap.
 Building an old kernel generally requires specifying an older toolchain,
 or applying the necessary backports and fixes in the kernel tree.
 Without one of those, the build fails with a large number of errors.
+
+A vendor defconfig under `arch/<arch>/configs/vendor/` is selected as
+`vendor/<name>_defconfig`.
+Config fragments merge with `scripts/kconfig/merge_config.sh`, then `olddefconfig`.
+That is the same mechanism LineageOS `TARGET_KERNEL_CONFIG` uses.
+
+`-k 0` belongs to the AOSP `m` / `mka` wrapper.
+Plain kernel `make` parses `0` as a target. Use plain `-k` for the kernel.
+The AOSP `-k 0` rule is in `building-how-to`.
