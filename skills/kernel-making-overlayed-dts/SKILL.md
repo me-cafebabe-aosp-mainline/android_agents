@@ -69,6 +69,9 @@ Gate each board's dtb and dtbo with a `CONFIG_MACH_*` option, or the option this
 `make dtbs` then builds that device.
 A dts Makefile that lists every board with no option builds every board in the directory.
 
+A dtbo target may name a subdirectory path.
+kbuild descends that path, and `<name>.dtbo-base` still resolves.
+
 ## Include the SoC vendor tree, then the overlay
 
 The top-level file includes the SoC vendor device tree first.
