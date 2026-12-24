@@ -160,6 +160,11 @@ stays in this session.
   or that are enabled only in a defconfig you are not building
 - Some files use CR/LF line endings wrongly, so run `dos2unix` on them
 - A UTF-8 BOM, UTF-16, or a flipped executable bit on some files
+- A Kconfig or patch committed with stray leading `+` diff markers, so it will not parse
+- A dangling `#include` of a file the OEM cleaned out and did not publish
+
+Repair packaging damage as part of getting a usable import.
+Those defects are not the device delta.
 
 ## Leave these changes out of the device delta
 
