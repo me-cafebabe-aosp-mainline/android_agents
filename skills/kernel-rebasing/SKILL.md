@@ -197,6 +197,16 @@ Carry when it still applies:
   including out-of-tree modules the hardware still needs (paths often move;
   the *capability* is what you carry)
 
+Do not ignore code changes inside drivers that already exist.
+This is especially important for the audio, camera, and display stacks.
+
+ODM/OEM edits to SoC components they barely customize, such as the GPU,
+are usually optimizations and often optional.
+Still read them. Do not drop them unread.
+
+Do not drop a driver from its name alone.
+Check whether this device uses it, for example in the device trees.
+
 Rewrite on the new base when APIs or subsystems moved (common across majors: ION <-> DMA-BUF,
 SDCardFS -> FUSE, techpack/layout churn, GKI module boundaries).
 
