@@ -220,6 +220,10 @@ Taking the drop apart and moving onto the public base is in `kernel-rebasing`.
 
 On newer platforms the kernel is split. The branch name is the same in each repo. Each repo's default branch carries the same kind of table, with fewer rows. An older drop can still be one tree inside `Xiaomi_Kernel_OpenSource`. A missing companion branch means that piece stayed in the kernel tree, or was never published.
 
+A given drop may flatten some companion pieces into the kernel tree and leave
+others only in the companion repo. Check each component: the source may be in
+the kernel drop, or only in the companion.
+
 | Repository | Piece |
 |------------|-------|
 | `kernel_devicetree` | Device tree |
