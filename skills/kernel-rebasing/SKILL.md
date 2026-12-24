@@ -277,6 +277,7 @@ a new component. Only code formatting is allowed there.
   `#if IS_ENABLED(CONFIG_MACH_OEM_DEVICE1) || IS_ENABLED(CONFIG_MACH_OEM_DEVICE2)`.
   `CONFIG_MACH_*` is usually bool, so `defined()` and `IS_ENABLED()` match today.
   `IS_ENABLED()` is still the kernel test if that option ever becomes a tristate.
+  Ideally, these should only show up as additions on `git diff`, not deletions.
 
 A full rewrite, a copied subsystem, or a reimplementation from a tarball is handled in
 "Repair a rewrite, a copied subsystem, or a reimplementation".
