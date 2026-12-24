@@ -237,6 +237,12 @@ Still read them. Do not drop them unread.
 Do not drop a driver from its name alone.
 Check whether this device uses it, for example in the device trees.
 
+A leftover config symbol is inert while its driver is absent.
+It goes live when that driver or its Kconfig is imported,
+and then builds a driver the board does not use.
+After importing a driver, re-check each board fragment against that board's
+device tree.
+
 Keep Makefile `obj` order, and GKI `modules.load` or `modules.order`,
 when a later driver depends on hardware state, or on procfs or sysfs
 entries, left by the driver loaded before it.
