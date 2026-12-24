@@ -56,6 +56,24 @@ Kernel configurations:
 - Device-specific config fragments: `<device family>.config` and `<device>.config` in-tree,
   in subdirs, or out-of-tree
 
+## Qualcomm techpack modules and vendor device trees
+
+Starting with the `msm-4.9` kernel, Qualcomm keeps whole subsystem drivers,
+for example audio, in out-of-tree repositories.
+In the Qualcomm BSP those repos sync to `vendor/qcom/opensource/*-kernel`
+and are symlinked into `techpack/*` in the kernel repo.
+
+Starting with the `msm-4.19` kernel, vendor device trees live in a repository
+that belongs to the proprietary BSP.
+That repo syncs to `vendor/qcom/proprietary/devicetrees`
+and is symlinked into `arch/arm64/boot/dts/vendor`.
+
+The community usually prefers these repos as subtrees inside the kernel repo,
+so one kernel repo is enough to carry.
+
+Extracting a device delta from an OEM drop that flattened those trees
+is `kernel-rebasing`.
+
 ## Keeping deprecated kernels alive
 
 In addition to "Minimal kernel requirements" in `device-bringup-overview`:
