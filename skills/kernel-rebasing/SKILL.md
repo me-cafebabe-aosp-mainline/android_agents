@@ -67,6 +67,12 @@ generation. Use that to pick the public 1+2 base, not to stay on the dump.
 Choosing that newer 1+2 is the same judgment as picking a base in the OSS kernel bringup flow:
 Android platform fit, tree quality, and driver similarity.
 
+## Check sibling device branches for a family kernel
+
+When making a device family kernel, also check the other devices' branches
+for missing changes or components.
+Prefer the newest branches.
+
 ## Rebase when the base is what changed
 
 - The current major can no longer meet the target Android version (FCM, BPF,
