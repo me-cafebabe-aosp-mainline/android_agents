@@ -3,11 +3,12 @@ name: kernel-rebasing
 description: >-
   Rebase an Android device or family kernel onto a public ACK/SoC base.
   Covers OEM or ODM tarball intake, reading a vendor-drop commit one
-  slice at a time, what to carry, rewrite, or drop, keeping that delta
-  maintainable, and keeping a GKI image update separate from the device
-  rebase. Use when importing an OEM kernel tarball, splitting a
-  vendor-drop commit, rebasing or updating a device kernel, or cleaning
-  a device delta.
+  slice at a time, what to carry, rewrite, or drop, the order to import
+  that delta, keeping it maintainable, community trees as references,
+  Qualcomm techpack and vendor device-tree layout, and keeping a GKI
+  image update separate from the device rebase. Use when importing an
+  OEM kernel tarball, splitting a vendor-drop commit, rebasing or
+  updating a device kernel, or cleaning a device delta.
 ---
 
 # Kernel rebasing
