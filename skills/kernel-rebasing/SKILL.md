@@ -301,3 +301,11 @@ different cadences.
 Updating vendor modules for a new GKI ABI is not the same problem as rebasing a classic monolithic
 device kernel onto a new ACK/SoC tag.
 Keep those updates separate, and test the ABI surface explicitly.
+
+## A community kernel is not the OEM delta
+
+Community trees often refactor interfaces that ODM/OEM drivers expose,
+and sometimes reimplement those pieces.
+
+When you use a community kernel as a reference, separate those later changes
+from the OEM device delta.
