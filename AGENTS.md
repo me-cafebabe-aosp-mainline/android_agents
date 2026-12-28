@@ -35,6 +35,8 @@ Gather the information you need from these skills first; prefer that over discov
 
 If you would only skim these skills, open the relevant `SKILL.md` files and read them in full as project documentation, the same way you read this file. Do not skim sections or cap the read (for example, setting `limit:`).
 
+There is no need to reload the skills which you already remember its full content.
+
 ## Maintaining the skills
 
 Before modifying the agent skills, you MUST read the `AGENTS.md` file at the skills root directory first.
