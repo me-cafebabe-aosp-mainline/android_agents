@@ -251,6 +251,7 @@ On older trees without `build/release`, `BUILD_ID` is still the place.
   fix that cause instead of adding a hack or workaround.
 - Reuse as many AOSP mechanisms as possible; otherwise make a minimal change on top of AOSP
   components, or keep the change separate from them.
+- Prefer a common and generic approach, over an approach that resolves only the given task.
 
 ## Scope of a change
 
