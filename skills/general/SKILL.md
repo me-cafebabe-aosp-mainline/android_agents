@@ -247,6 +247,10 @@ On older trees without `build/release`, `BUILD_ID` is still the place.
 - Let shared components remain sharable for all its users, don't apply changes that are inappropriate for its other users, such as setting hardware-specific values globally in platform components.
 - When basing on an upstream repository, prefer doing rebase for a major version update. For example, many custom ROMs do not merge Android 17 onto an Android 16 tree, and a stable-branch kernel does not merge a higher major-version tag.
 - Re-read the relevant skills and notes as long as you don't have its full content anymore in memory, which happens commonly after context compaction.
+- When we control the source files that contain the root cause,
+  fix that cause instead of adding a hack or workaround.
+- Reuse as many AOSP mechanisms as possible; otherwise make a minimal change on top of AOSP
+  components, or keep the change separate from them.
 
 ## Scope of a change
 
