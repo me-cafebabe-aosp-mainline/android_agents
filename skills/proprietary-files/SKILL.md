@@ -145,9 +145,12 @@ A failing common entry stops the full run and leaves `--only-target` unaffected.
 - A prebuilt that selects over a source module of the same base name has to install to the same partition. Soong fails with `partition is different`, naming both partitions and both modules. The prebuilt's partition comes from its path. A `vendor` prebuilt paired with a `system_ext_specific` source module is one case. Rename one module, or do not select the prebuilt over that source.
 - Scan for name collisions before a build. Compare the `name:` values in the generated `Android.bp` with the namespaces in `PRODUCT_SOONG_NAMESPACES`. Soong reports one failure per run, so a scan finds the rest at once.
 
-### Comments
+### Comments only name the section and the source of the blobs
 
-`#` lines are how these lists are usually annotated.
+Do not write explanatory comments in a list, such as what a blob does, why it is listed, pinned, or
+patched, or what was removed. Put that in the commit message.
+
+These are the comments a list has:
 
 - The header says where the unpinned blobs came from: a build fingerprint (`<product>-user <release> <id> release-keys`), a CAF tag (`LA.UM.<...>`), or a sentence naming the device and the package version. Further header lines name other dumps that contributed blobs. "unless pinned" on that line means a pinned entry can come from somewhere else.
 - A section title is the subsystem or component (`# Audio`, `# GNSS configs`, `# Bluetooth (A2DP)`). A blank line comes before it. That text is the `--section` name.
