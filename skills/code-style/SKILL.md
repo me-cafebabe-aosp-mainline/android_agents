@@ -1,6 +1,6 @@
 ---
 name: code-style
-description: Code style for AOSP source tree. Use when writing, editing, formatting, or reviewing code, comments, license headers, Android.bp, Makefiles, or SELinux policy.
+description: Code style for AOSP source tree. Use when writing, editing, formatting, or reviewing code, comments, license headers, Android.bp, Makefiles, SELinux policy, or resource overlays (static or RRO).
 ---
 
 # Code style
@@ -39,6 +39,18 @@ Longer comments are for quirks, locking or ordering, invariants, and workarounds
 Public-API doc comments only when the signature is not the contract. Design that spans a component goes in `AGENTS.md` or `README.md`.
 
 Section labels are short noun phrases (`# Audio`). Put the explanation in comments under the label.
+
+## Comments above overlaid resources come from the original file
+
+In a resource overlay, static or RRO, copy the comment above each resource from the file that
+defines that resource. This applies to every resource type, such as `bool`, `integer`, `string`,
+`dimen`, and arrays.
+
+Copy it verbatim. Do not shorten it, reword it, or replace it with the reason for the new value.
+If the original has no comment, do not make one up.
+
+The original is in the `res/values*/` of the package that the overlay targets,
+for example `frameworks/base/core/res/res/values/config.xml` for `android`.
 
 ## Headers
 
