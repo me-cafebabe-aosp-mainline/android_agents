@@ -306,7 +306,7 @@ Soong namespace is primarily used to isolate different subtrees that have `Andro
 
 It is similar to the `ifeq ($(USE_THIS_PROJECT),true) ... endif` guard on Makefiles.
 
-Use `//<namespace>/<module>` to reference a module from a non-imported soong namespace.
+Use `//<namespace>:<module>` to reference a module from a non-imported soong namespace.
 
 A soong namespace can import other soong namespaces,
 then it can reference modules from the imported soong namespace without the `//<namespace>` prefix.
