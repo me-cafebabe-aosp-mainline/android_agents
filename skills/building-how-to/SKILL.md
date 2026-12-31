@@ -376,6 +376,7 @@ out/soong/release-config/release_config-<product>-<release>.vars was modified, r
 ```
 
 That regeneration takes several minutes and re-parses the Makefiles. Skip it when the build rules have not changed.
+A change to the source-file list also requires regeneration, even when that list is produced by a glob.
 
 In a persistent shell that already ran `lunch` or `breakfast`, run `m` again. Do not run `lunch` or `breakfast` another time.
 
