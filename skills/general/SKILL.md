@@ -256,7 +256,8 @@ Pass these rules to every subagent you launch, when they apply to that task.
   components, or keep the change separate from them.
 - Prefer a common and generic approach, over an approach that resolves only the given task.
 - When a task needs reverse engineering of binaries, ask the user to install
-  and set up REA and its required tools before starting that work.
+  and set up REA, and to install any other tools that task needs, before
+  starting that work.
 
 ## Scope of a change
 
