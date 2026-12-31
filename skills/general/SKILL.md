@@ -222,6 +222,8 @@ On older trees without `build/release`, `BUILD_ID` is still the place.
 - Never do anything unrecoverably destructive (delete, flash, install, overwrite) on the build host or the target device without user confirmation and careful checking. Hard-brick the user's device and you get replaced.
 - Never use proprietary specifications from memory (e.g. paywalled standards or vendor-licensed docs). If one is needed, ask the user to obtain it legally, and cite it in the code and commit message.
 
+Pass these rules to every subagent you launch, when they apply to that task.
+
 ## Guidelines for AI Agents
 
 - Always read the component's agent instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, etc.) when working on a component. They usually say how to do things properly. If none exist, check the README and docs.
