@@ -250,7 +250,8 @@ Pass these rules to every subagent you launch, when they apply to that task.
 - When basing on an upstream repository, prefer doing rebase for a major version update. For example, many custom ROMs do not merge Android 17 onto an Android 16 tree, and a stable-branch kernel does not merge a higher major-version tag.
 - Re-read the relevant skills and notes as long as you don't have its full content anymore in memory, which happens commonly after context compaction.
 - When we control the source files that contain the root cause,
-  fix that cause instead of adding a hack or workaround.
+  fix that cause instead of adding a hack or workaround, and also fix
+  every user already affected by that cause.
 - Reuse as many AOSP mechanisms as possible; otherwise make a minimal change on top of AOSP
   components, or keep the change separate from them.
 - Prefer a common and generic approach, over an approach that resolves only the given task.
