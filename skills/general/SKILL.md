@@ -252,6 +252,9 @@ Pass these rules to every subagent you launch, when they apply to that task.
 - When we control the source files that contain the root cause,
   fix that cause instead of adding a hack or workaround, and also fix
   every user already affected by that cause.
+- Be skeptical of anything that looks awkward, weird, or improper.
+  Keep investigating why it was needed, then remove it and fix the
+  problem in a proper way instead.
 - Reuse as many AOSP mechanisms as possible; otherwise make a minimal change on top of AOSP
   components, or keep the change separate from them.
 - Prefer a common and generic approach, over an approach that resolves only the given task.
