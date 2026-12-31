@@ -77,7 +77,7 @@ If siblings use the long `Copyright (C)` Apache-2.0 header, copy that form inste
 
 Run on the files you touched:
 
-- C++: `clang-format -i --style=file <files>` uses the project's `.clang-format`. Canonical styles are `build/soong/scripts/system-clang-format` (4-space, most platform and HAL code) and `build/soong/scripts/system-clang-format-2` (2-space). If there is no project file, pass `--style=file:<one of those>` matching nearby indent. Use `prebuilts/clang/host/linux-x86/clang-r*/bin/clang-format` when the host binary is missing or too old.
+- C++: `clang-format -i --style=file <files>` uses the project's `.clang-format`. Canonical styles are `build/soong/scripts/system-clang-format` (4-space, most platform and HAL code) and `build/soong/scripts/system-clang-format-2` (2-space). If there is no project file, pass `--style=file:<one of those>` matching nearby indent.
 - Rust: `rustfmt <files>` with the project's `rustfmt.toml` if present
 - Kotlin: `java -jar prebuilts/build-tools/common/framework/ktfmt.jar --kotlinlang-style <files>`
 - `Android.bp`: `out/host/linux-x86/bin/bpfmt -w <files>` (host build output; if it is missing, skip and say so)
